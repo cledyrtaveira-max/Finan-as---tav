@@ -402,8 +402,103 @@ if (_origRenderConfig) {
   renderConfig = function() {
     _rcNotif();
     renderConfigNotificacoes();
+    // C: carregar lista de categorias customizadas
+    if (typeof renderCatsCustomLista === 'function') renderCatsCustomLista();
+    if (typeof popularSelectsCat === 'function') popularSelectsCat();
   };
 }
+
+// ── Notificações locais agendadas (sem FCM, sem servidor) ─────────
+// Agenda um lembrete diário para registrar lançamentos via setTimeout +
+// Service Worker showNotification. Funciona offline, sem dependência externa.
+function agendarLembreteLocal() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  if (!navigator.serviceWorker) return;
+
+  const CHAVE = 'finvo_lembrete_local_' + (usuarioAtivo || 'anon');
+  const cfg = appCfg || {};
+
+  // Configuração salva: { hora: 9, min: 0, ativo: true }
+  let lembrCfg = { hora: 9, min: 0, ativo: true };
+  try { const s = localStorage.getItem(CHAVE); if (s) lembrCfg = { ...lembrCfg, ...JSON.parse(s) }; } catch(e) {}
+  if (!lembrCfg.ativo) return;
+
+  // Calcular ms até próximo disparo
+  const agora = new Date();
+  const proximo = new Date(agora);
+  proximo.setHours(lembrCfg.hora, lembrCfg.min, 0, 0);
+  if (proximo <= agora) proximo.setDate(proximo.getDate() + 1); // amanhã
+  const msAte = proximo - agora;
+
+  // Evitar duplicatas: só agendar se não agendou hoje
+  const hoje = agora.toISOString().slice(0,10);
+  let agendado = '';
+  try { agendado = localStorage.getItem(CHAVE + '_agendado') || ''; } catch(e) {}
+  if (agendado === hoje) return;
+  try { localStorage.setItem(CHAVE + '_agendado', hoje); } catch(e) {}
+
+  setTimeout(async () => {
+    if (Notification.permission !== 'granted') return;
+    // Checar se tem lançamentos hoje
+    const _hj = new Date();
+    const mesHoje = MESES[_hj.getMonth()];
+    const anoHoje = _hj.getFullYear();
+    const lancsHoje = (appData && appData.lancamentos) ? appData.lancamentos.filter(l => l.mes === mesHoje && l.ano === anoHoje).length : 0;
+
+    // Escolher mensagem contextual
+    let titulo, corpo;
+    const vencHoje = typeof getVencimentosHoje === 'function' ? getVencimentosHoje(0) : [];
+    if (vencHoje.length > 0) {
+      titulo = `🔴 ${vencHoje[0].desc} vence hoje!`;
+      corpo = `Dia ${vencHoje[0].diaVenc}${vencHoje[0].val ? ' — R$ ' + Number(vencHoje[0].val).toLocaleString('pt-BR',{minimumFractionDigits:2}) : ''} · Abra o Finanvô`;
+    } else if (lancsHoje < 2) {
+      titulo = '💰 Lembrete Finanvô';
+      corpo = 'Registre seus gastos de hoje para não perder o controle 📊';
+    } else {
+      titulo = '✅ Finanvô — tudo registrado?';
+      corpo = `Você tem ${lancsHoje} lançamentos em ${mesHoje}. Continue assim! 🎯`;
+    }
+
+    try {
+      const sw = await navigator.serviceWorker.ready;
+      sw.showNotification(titulo, {
+        body: corpo,
+        icon: '/logo.svg',
+        badge: '/logo.svg',
+        tag: 'finvo-lembrete-' + new Date().toISOString().slice(0,10),
+        requireInteraction: false,
+        data: { url: '/' }
+      });
+    } catch(e) {
+      // Fallback: Notification direta
+      try { new Notification(titulo, { body: corpo, icon: '/logo.svg' }); } catch(e2) {}
+    }
+    // Re-agendar para amanhã
+    try { localStorage.removeItem(CHAVE + '_agendado'); } catch(e) {}
+    setTimeout(agendarLembreteLocal, 60000); // tenta reagendar em 1 min
+  }, msAte);
+}
+
+window.ativarLembreteLocal = function(hora, min) {
+  const CHAVE = 'finvo_lembrete_local_' + (usuarioAtivo || 'anon');
+  try { localStorage.setItem(CHAVE, JSON.stringify({ hora: hora||9, min: min||0, ativo: true })); } catch(e) {}
+  localStorage.removeItem(CHAVE + '_agendado'); // forçar reagendamento
+  agendarLembreteLocal();
+  mostrarToast && mostrarToast(`⏰ Lembrete ativado para ${String(hora||9).padStart(2,'0')}h${min?String(min).padStart(2,'0'):''} todo dia`);
+};
+
+window.desativarLembreteLocal = function() {
+  const CHAVE = 'finvo_lembrete_local_' + (usuarioAtivo || 'anon');
+  try { localStorage.setItem(CHAVE, JSON.stringify({ ativo: false })); } catch(e) {}
+  mostrarToast && mostrarToast('🔕 Lembrete diário desativado');
+};
+
+// Auto-ativar lembrete quando o app carrega (se permissão já concedida)
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    if (Notification.permission === 'granted') agendarLembreteLocal();
+  }, 3000);
+});
 
 // Expor para uso global
 window.renderBannerVencimentos = renderBannerVencimentos;
@@ -1599,6 +1694,7 @@ body.vals-ocultos .valor-ocultavel { filter: blur(6px); user-select: none; point
 .cat-bar-icon { font-size: 20px; width: 32px; text-align: center; flex-shrink: 0; display: flex; align-items: center; justify-content: center }
 /* M38: bloco de ícone estilo app */
 @keyframes gamePop { from { opacity: 0; transform: translateX(-50%) scale(.8) } to { opacity: 1; transform: translateX(-50%) scale(1) } }
+@keyframes coachIn { from { opacity: 0; transform: translateX(-50%) translateY(16px) scale(.96) } to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1) } }
 .cat-tile { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,.18) }
 .cat-bar-body { flex: 1; min-width: 0 }
 .cat-bar-top { display: flex; justify-content: space-between; margin-bottom: 4px; align-items: baseline }
@@ -2045,7 +2141,26 @@ body.vals-ocultos .valor-ocultavel { filter: blur(6px); user-select: none; point
   :root { --sidebar-w: 0px }
   .sidebar { display: none }
   .content { padding: 16px; padding-bottom: 84px }
-  .kpi-row { grid-template-columns: 1fr 1fr }
+  /* A: dashboard mobile — KPIs menores e mais compactos */
+  .kpi-row { grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px }
+  .kpi-card { padding: 12px 12px 10px; border-radius: 12px }
+  .kpi-value { font-size: 18px; letter-spacing: -.5px }
+  .kpi-label { font-size: 10px }
+  .kpi-sub { font-size: 10px }
+  /* dhc (dashboard header card) mais compacto no mobile */
+  .dash-header-card { padding: 16px 16px 14px; border-radius: 16px }
+  .dhc-saldo-val { font-size: 26px; letter-spacing: -1px }
+  .dhc-greeting-name { font-size: 15px }
+  .dhc-kpi-item { padding: 10px 8px }
+  .dhc-kpi-label { font-size: 9px }
+  .dhc-kpi-val { font-size: 12px }
+  .dhc-kpi-icon { width: 26px; height: 26px; font-size: 12px; border-radius: 8px; margin-bottom: 5px }
+  /* sfam grid — 2 colunas ainda mas menor padding */
+  .sfam-grid { gap: 8px }
+  .sfam-card { padding: 10px 10px 8px }
+  .sfam-val { font-size: 14px }
+  /* Score de saúde menor */
+  #dash-score-saude { margin-top: 10px }
   .divida-grid { grid-template-columns: 1fr }
   .ano-grid { grid-template-columns: 1fr 1fr }
   .page-title { font-size: 14px }
@@ -2673,14 +2788,15 @@ body.vals-ocultos .valor-ocultavel { filter: blur(6px); user-select: none; point
       <div id="f-recorrencia-opts" style="display:none;margin-top:8px;padding:10px 12px;background:var(--surface2);border-radius:8px;border:1px solid var(--border)">
         <div style="font-size:11px;color:var(--fg3);margin-bottom:6px">Quantas vezes repetir (incluindo este mês)?</div>
         <div style="display:flex;align-items:center;gap:10px">
-          <select id="f-recorrencia-qtd" style="width:80px;padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--fg1);font-size:13px">
+          <select id="f-recorrencia-qtd" style="width:100px;padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--fg1);font-size:13px" onchange="toggleRecorrenciaParaSempre()">
             <option value="2">2×</option><option value="3">3×</option><option value="4">4×</option>
             <option value="6">6×</option><option value="12" selected>12×</option><option value="24">24×</option>
+            <option value="0">∞ Para sempre</option>
           </select>
-          <span style="font-size:12px;color:var(--fg3)">meses consecutivos a partir do mês escolhido</span>
+          <span style="font-size:12px;color:var(--fg3)" id="f-rec-label">meses consecutivos</span>
         </div>
-        <div style="margin-top:8px;font-size:11px;color:var(--fg3);line-height:1.5">
-          💡 <strong>Dica:</strong> Para gastos que se repetem todo mês indefinidamente (aluguel, academia…), use <strong>Despesas Fixas</strong> em vez de recorrência — aparecem automaticamente em todos os meses sem precisar repetir.
+        <div id="f-rec-parasempre-info" style="display:none;margin-top:8px;padding:8px 10px;background:rgba(79,127,255,0.08);border-radius:6px;border:1px solid rgba(79,127,255,0.2);font-size:11px;color:var(--accent,#4f7fff);line-height:1.5">
+          ♾️ <strong>Para sempre:</strong> Cria 24 meses de uma vez. Você pode cancelar a recorrência em <em>Lançamentos → Recorrentes Ativos</em>.
         </div>
       </div>
     </div>
@@ -2757,6 +2873,9 @@ body.vals-ocultos .valor-ocultavel { filter: blur(6px); user-select: none; point
         </div>
         <div class="nav-item" onclick="navTo('exportar', this)">
           <span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v10M6 8l4 4 4-4"/><rect x="3" y="14" width="14" height="4" rx="1.5"/></svg></span> Exportar
+        </div>
+        <div class="nav-item" onclick="navTo('simulador', this)">
+          <span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M7 10h6M10 7v6"/></svg></span> Simulador
         </div>
       </div>
     </div>
@@ -3076,6 +3195,9 @@ body.vals-ocultos .valor-ocultavel { filter: blur(6px); user-select: none; point
             <!-- Alertas de categoria -->
             <div id="dash-alertas-cat" style="margin-bottom:4px"></div>
 
+            <!-- Score de Saúde Financeira -->
+            <div id="dash-score-saude" style="margin-top:16px;margin-bottom:4px"></div>
+
             <!-- Botão exportar -->
             <div style="margin-top:16px;margin-bottom:4px">
               <button onclick="abrirModalExportarDash()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(79,127,255,0.08);border:1px solid rgba(79,127,255,0.2);color:var(--accent);border-radius:10px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s" onmouseover="this.style.background='rgba(79,127,255,0.15)'" onmouseout="this.style.background='rgba(79,127,255,0.08)'">
@@ -3216,7 +3338,10 @@ body.vals-ocultos .valor-ocultavel { filter: blur(6px); user-select: none; point
           <button class="lanc-filtro-btn" id="filtro-entrada" onclick="setFiltroTipo('entrada')">💰 Entradas</button>
           <button class="lanc-filtro-btn" id="filtro-saida" onclick="setFiltroTipo('saida')">💸 Saídas</button>
           <button class="lanc-filtro-btn" id="filtro-divida" onclick="setFiltroTipo('divida')">💳 Dívidas</button>
+          <button class="lanc-filtro-btn" id="filtro-recorrentes" onclick="setFiltroTipo('recorrentes')" style="margin-left:4px">♾️ Recorrentes</button>
         </div>
+        <!-- Painel de recorrentes ativos (visível só no filtro recorrentes) -->
+        <div id="lanc-recorrentes-panel" style="display:none"></div>
         <!-- Lista de lançamentos -->
         <div id="lanc-lista" class="lanc-lista"></div>
       </div>
@@ -3252,6 +3377,46 @@ body.vals-ocultos .valor-ocultavel { filter: blur(6px); user-select: none; point
           <div id="div-lista"></div>
         </div>
 
+      </div>
+
+      <!-- ══ VIEW: SIMULADOR DE QUITAÇÃO ══ -->
+      <div class="view" id="view-simulador">
+        <div style="max-width:560px;margin:0 auto">
+          <div style="font-size:18px;font-weight:800;color:var(--fg1);margin-bottom:4px">🧮 Simulador de Quitação</div>
+          <div style="font-size:13px;color:var(--fg3);margin-bottom:20px">Descubra quanto tempo para quitar uma dívida pagando uma parcela fixa por mês.</div>
+
+          <!-- Inputs -->
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;display:flex;flex-direction:column;gap:14px">
+            <div class="field" style="margin:0">
+              <label style="font-size:12px;font-weight:600;color:var(--fg2);margin-bottom:6px;display:block">💰 Valor total da dívida</label>
+              <input type="number" id="sim-total" placeholder="Ex: 15000" min="0" step="100" oninput="calcSimulador()" style="width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--fg1);font-size:15px;font-weight:600">
+            </div>
+            <div class="field" style="margin:0">
+              <label style="font-size:12px;font-weight:600;color:var(--fg2);margin-bottom:6px;display:block">💳 Juros mensais (%)</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px" id="sim-juros-presets">
+                <button onclick="document.getElementById('sim-juros').value=0;calcSimulador()" style="padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--fg2);font-size:12px;cursor:pointer">0% (sem juros)</button>
+                <button onclick="document.getElementById('sim-juros').value=1.99;calcSimulador()" style="padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--fg2);font-size:12px;cursor:pointer">1,99% (cartão)</button>
+                <button onclick="document.getElementById('sim-juros').value=3.99;calcSimulador()" style="padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--fg2);font-size:12px;cursor:pointer">3,99% (rotativo)</button>
+                <button onclick="document.getElementById('sim-juros').value=12.99;calcSimulador()" style="padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--fg2);font-size:12px;cursor:pointer">12,99% (cheque especial)</button>
+              </div>
+              <input type="number" id="sim-juros" placeholder="Ex: 1.99" min="0" max="99" step="0.1" oninput="calcSimulador()" style="width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--fg1);font-size:15px;font-weight:600" value="0">
+            </div>
+            <div class="field" style="margin:0">
+              <label style="font-size:12px;font-weight:600;color:var(--fg2);margin-bottom:6px;display:block">📆 Pagamento mensal</label>
+              <input type="number" id="sim-parcela" placeholder="Ex: 500" min="0" step="50" oninput="calcSimulador()" style="width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--fg1);font-size:15px;font-weight:600">
+              <div id="sim-parcela-minima" style="font-size:11px;color:var(--fg3);margin-top:5px"></div>
+            </div>
+          </div>
+
+          <!-- Resultado -->
+          <div id="sim-resultado" style="display:none"></div>
+
+          <!-- Comparador de cenários -->
+          <div id="sim-cenarios" style="display:none;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:12px">
+            <div style="font-size:13px;font-weight:700;color:var(--fg1);margin-bottom:12px">📊 E se você pagar mais?</div>
+            <div id="sim-cenarios-lista"></div>
+          </div>
+        </div>
       </div>
 
       <!-- ══ VIEW: ESTRATÉGIA ══ -->
@@ -3668,6 +3833,15 @@ Abraços!</div>
             <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px">
               <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
                 <div>
+                  <div style="font-size:14px;font-weight:700;color:var(--fg1);margin-bottom:4px">📄 PDF — Relatório Visual</div>
+                  <div style="font-size:12px;color:var(--fg3)">Relatório formatado para imprimir ou guardar</div>
+                </div>
+                <button onclick="exportarPDF()" style="background:var(--accent);color:#fff;border:none;border-radius:9px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap">⬇ Baixar PDF</button>
+              </div>
+            </div>
+            <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                <div>
                   <div style="font-size:14px;font-weight:700;color:var(--fg1);margin-bottom:4px">📧 Resumo por E-mail</div>
                   <div style="font-size:12px;color:var(--fg3)">Enviar resumo do período para o seu e-mail</div>
                 </div>
@@ -3874,6 +4048,17 @@ Abraços!</div>
           <div class="section-title" style="margin-top:32px">👨‍👩‍👧 Modo casal / família</div>
           <div id="cfg-familia-section" style="max-width:560px"></div>
 
+          <!-- C: CATEGORIAS CUSTOMIZADAS -->
+          <div class="section-title" style="margin-top:32px">🏷️ Categorias personalizadas</div>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;max-width:560px;margin-bottom:16px">
+            <p style="font-size:12px;color:var(--fg3);margin:0 0 12px">Adicione categorias próprias que aparecerão nos seletores de lançamento.</p>
+            <div id="cfg-cats-custom-lista" style="margin-bottom:12px"></div>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="cfg-cat-nova" placeholder="Nome da nova categoria…" maxlength="32" style="flex:1;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--fg1);font-size:13px" onkeydown="if(event.key==='Enter')adicionarCatCustom()">
+              <button onclick="adicionarCatCustom()" style="padding:8px 16px;border-radius:8px;background:var(--accent);color:#fff;border:none;font-size:13px;font-weight:600;cursor:pointer">＋ Adicionar</button>
+            </div>
+          </div>
+
           <!-- NOTIFICAÇÕES -->
           <div class="section-title" style="margin-top:32px">🔔 Notificações de vencimento</div>
           <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:20px;max-width:560px;margin-bottom:16px">
@@ -3885,6 +4070,20 @@ Abraços!</div>
               🔔 Ativar notificações push
             </button>
             <div id="cfg-itens-vencimento" style="margin-top:14px"></div>
+            <!-- Lembrete local agendado -->
+            <div id="cfg-lembrete-local" style="margin-top:16px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:12px">
+              <div style="font-size:13px;font-weight:600;color:var(--fg1);margin-bottom:8px">⏰ Lembrete diário</div>
+              <div style="font-size:12px;color:var(--fg3);margin-bottom:10px">Receba um lembrete no celular todo dia para registrar seus gastos — funciona mesmo sem internet.</div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <label style="font-size:12px;color:var(--fg2)">Horário:</label>
+                <select id="lembrete-hora" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--fg1);font-size:12px">
+                  <option value="7">07h</option><option value="8">08h</option><option value="9" selected>09h</option>
+                  <option value="10">10h</option><option value="12">12h</option><option value="18">18h</option><option value="20">20h</option>
+                </select>
+                <button onclick="ativarLembreteLocal(parseInt(document.getElementById('lembrete-hora').value),0);renderConfigNotificacoes();" style="padding:6px 14px;border-radius:20px;background:var(--accent,#4f7fff);color:#fff;border:none;font-size:12px;font-weight:600;cursor:pointer">⏰ Ativar lembrete</button>
+                <button onclick="desativarLembreteLocal();renderConfigNotificacoes();" style="padding:6px 14px;border-radius:20px;background:var(--surface2);color:var(--fg2);border:1px solid var(--border);font-size:12px;cursor:pointer">🔕 Desativar</button>
+              </div>
+            </div>
           </div>
 
           <!-- INSTALAR APP -->
@@ -4517,14 +4716,14 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.23'; // metas view + projeções + exportar CSV/TXT + navegação
+const APP_VERSION = 'v5.28'; // dashboard mobile + simulador dívidas + categorias custom + PDF melhorado
 const APP_NOTAS = [
-  'Dashboard completamente redesenhado em 3 cards separados',
-  'Header com saudação, nome da família e saldo em destaque',
-  'Card de KPIs (Receita / Despesas / Dívidas) com cores por categoria',
-  'Histórico de 6 meses agora colapsável e com gráfico refinado',
-  'Bug de meta de saídas corrigido — cada mês tem sua própria meta',
-  'Parcelamento de dívidas: valor unitário calculado automaticamente',
+  '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
+  '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
+  '💡 Coach marks — dicas contextuais na primeira visita a Lançamentos, Metas e Projeções',
+  '⏰ Lembrete diário local — agendado no celular sem depender de internet ou servidor',
+  '📊 Score de Saúde Financeira mantido com histórico de 6 meses',
+  '🗓️ Modal de fechamento do mês nos primeiros 5 dias',
 ];
 
 function verificarVersaoApp(uid) {
@@ -5409,6 +5608,7 @@ function navTo(view, el) {
     metas: ['Planejamento','Metas'],
     projecoes: ['Planejamento','Projeções'],
     exportar: ['Relatórios','Exportar'],
+    simulador: ['Planejamento','Simulador'],
     indicacao: ['Comunidade','Indique e Ganhe'],
     afiliados: ['Comunidade','Afiliados'],
     familia: ['Comunidade','Modo Família'],
@@ -5430,6 +5630,59 @@ function navTo(view, el) {
   if (view === 'familia') iniciarViewFamilia();
   if (view === 'metas') renderMetasView();
   if (view === 'projecoes') renderProjecoesView();
+  if (view === 'simulador') { /* inicializa vazio; calcSimulador é chamado pelo oninput */ }
+  // Coach marks — dicas contextuais na primeira visita
+  setTimeout(() => mostrarCoachMark(view), 400);
+}
+
+// ── Coach marks contextuais ───────────────────────────────────────
+const _COACH_MARKS = {
+  lancamentos: {
+    emoji: '💡', titulo: 'Seus lançamentos ficam aqui',
+    texto: 'Registre entradas, saídas e dívidas. Use o botão <strong>+</strong> no canto inferior direito para adicionar. Você pode repetir um lançamento todo mês usando <strong>♾️ Para sempre</strong>.',
+    ancora: 'lanc-lista'
+  },
+  metas: {
+    emoji: '🎯', titulo: 'Defina suas metas financeiras',
+    texto: 'Crie metas de economia, reserva ou conquistas. O progresso é calculado automaticamente com base nos seus lançamentos do mês.',
+    ancora: 'view-metas'
+  },
+  projecoes: {
+    emoji: '📈', titulo: 'Veja o futuro do seu dinheiro',
+    texto: 'As projeções usam a média dos últimos 3 meses para estimar seu patrimônio, dívidas e metas. Quanto mais lançamentos você tiver, mais preciso fica.',
+    ancora: 'view-projecoes'
+  },
+  exportar: {
+    emoji: '📊', titulo: 'Exporte seus dados',
+    texto: 'Baixe em CSV para Excel, TXT para leitura ou PDF para imprimir. Os relatórios respeitam o filtro de período selecionado.',
+    ancora: 'view-exportar'
+  }
+};
+
+function mostrarCoachMark(view) {
+  if (!appCfg._onboardingDone) return; // só após onboarding
+  const mark = _COACH_MARKS[view];
+  if (!mark) return;
+  const chave = 'finvo_coach_' + view + '_' + (usuarioAtivo || 'anon');
+  try { if (localStorage.getItem(chave)) return; } catch(e) { return; }
+  // Marcar como visto
+  try { localStorage.setItem(chave, '1'); } catch(e) {}
+  // Criar overlay
+  const ancora = document.getElementById(mark.ancora);
+  if (!ancora) return;
+  const div = document.createElement('div');
+  div.id = 'coach-mark-overlay';
+  div.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9999;max-width:340px;width:calc(100% - 32px);background:var(--accent,#4f7fff);color:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 8px 32px rgba(0,0,0,0.25);animation:coachIn .35s ease';
+  div.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+    <div style="flex:1">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px">${mark.emoji} ${mark.titulo}</div>
+      <div style="font-size:12px;line-height:1.6;opacity:0.92">${mark.texto}</div>
+    </div>
+    <button onclick="document.getElementById('coach-mark-overlay')?.remove()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:-2px">✕</button>
+  </div>`;
+  document.body.appendChild(div);
+  // Fechar automaticamente após 7s
+  setTimeout(() => { const el = document.getElementById('coach-mark-overlay'); if (el) el.style.opacity='0'; setTimeout(() => document.getElementById('coach-mark-overlay')?.remove(), 400); }, 7000);
 }
 
 // ── Bottom nav (mobile) ────────────────────────────────────────────
@@ -5466,6 +5719,7 @@ function bnNav(view) {
   if (view === 'estrategia') renderEstrategia();
   if (view === 'metas') renderMetasView();
   if (view === 'projecoes') renderProjecoesView();
+  if (view === 'simulador') { /* calcSimulador é oninput */ }
 
   // Atualiza estado visual da bottom nav
   BN_MAIN.forEach(v => {
@@ -5519,6 +5773,8 @@ function abrirModal(tipo, mes, ano) {
       if (selA.options[i].value === anoPref || selA.options[i].text === anoPref) { selA.selectedIndex = i; break; }
     }
   }
+  // C: adicionar categorias customizadas ao select
+  if (typeof popularSelectsCat === 'function') popularSelectsCat();
 }
 function abrirModalContexto() {
   // Detecta qual view está ativa
@@ -5547,6 +5803,16 @@ function toggleRecorrencia() {
   const cb = document.getElementById('f-recorrente');
   const opts = document.getElementById('f-recorrencia-opts');
   if (opts) opts.style.display = cb && cb.checked ? 'block' : 'none';
+  toggleRecorrenciaParaSempre();
+}
+function toggleRecorrenciaParaSempre() {
+  const sel = document.getElementById('f-recorrencia-qtd');
+  const info = document.getElementById('f-rec-parasempre-info');
+  const label = document.getElementById('f-rec-label');
+  if (!sel) return;
+  const paraSempre = sel.value === '0';
+  if (info) info.style.display = paraSempre ? 'block' : 'none';
+  if (label) label.textContent = paraSempre ? '' : 'meses consecutivos';
 }
 
 function toggleCatCustom(selId, inputId) {
@@ -6254,6 +6520,12 @@ function renderDashboard() {
 
   // ── Banner de vencimentos próximos ───────────────────────────
   if (typeof renderBannerVencimentos === 'function') renderBannerVencimentos();
+
+  // ── Score de Saúde Financeira ─────────────────────────────────
+  if (typeof renderScoreSaude === 'function') renderScoreSaude();
+
+  // ── Fechamento do mês (uma vez por mês, nos primeiros 5 dias) ─
+  if (typeof checarFechamentoMes === 'function') setTimeout(checarFechamentoMes, 1500);
 
   // ── Label do header: saldo real + previsto ────────────────────
   const dhcPeriodoLabel = document.getElementById('dhc-periodo-label');
@@ -8239,7 +8511,8 @@ function lancItemHtml(l, opts={}) {
   const statusKey = opts.statusKey || null;
   const statusHtml = statusKey !== null ? statusBtnHtml(statusKey, tipo) : '';
   const contaLabel = conta ? `<span style="color:var(--fg3);font-size:10px">${conta}</span>` : '';
-  return `<div class="lanc-item${isManual?' is-manual':' is-base'}" data-tipo="${tipo}">
+  const recMark = l._recId ? ` data-recid="${l._recId}"` : '';
+  return `<div class="lanc-item${isManual?' is-manual':' is-base'}" data-tipo="${tipo}"${recMark}>
     ${iconHtml}
     <div class="lanc-info">
       <div class="lanc-desc">${esc(desc)}</div>
@@ -9440,7 +9713,11 @@ window.salvarLancamentoSynced = function() {
 
   // Item 13: Recorrência — gerar lançamentos para meses seguintes
   const recorrente = document.getElementById('f-recorrente')?.checked;
-  const qtdRec = recorrente ? (parseInt(document.getElementById('f-recorrencia-qtd')?.value) || 1) : 1;
+  const selQtd = document.getElementById('f-recorrencia-qtd');
+  const rawQtd = recorrente ? (parseInt(selQtd?.value) || 1) : 1;
+  const paraSempre = recorrente && selQtd?.value === '0';
+  const qtdRec = paraSempre ? 24 : rawQtd; // ∞ = 24 meses de uma vez
+  const recId = paraSempre ? ('rec_' + Date.now()) : null; // ID para agrupar recorrentes
 
   // I27 FIX: verificar limite do plano para cada mês da recorrência
   if (qtdRec > 1) {
@@ -9473,8 +9750,10 @@ window.salvarLancamentoSynced = function() {
     const mesIdx = (MESES_LIST.indexOf(mes) + i) % 12;
     const anoRec = ano + Math.floor((MESES_LIST.indexOf(mes) + i) / 12);
     const id = String(tsBase + i);
-    const sufixo = qtdRec > 1 ? ` (${i+1}/${qtdRec})` : '';
-    lancamentos.push({ id, desc: desc + sufixo, val, tipo, mes: MESES_LIST[mesIdx], ano: anoRec, cat, conta });
+    const sufixo = qtdRec > 1 && !paraSempre ? ` (${i+1}/${qtdRec})` : '';
+    const lanc = { id, desc: desc + sufixo, val, tipo, mes: MESES_LIST[mesIdx], ano: anoRec, cat, conta };
+    if (recId) { lanc._recId = recId; lanc._recDesc = desc; }
+    lancamentos.push(lanc);
   }
 
   if (dbRef) {
@@ -9494,7 +9773,8 @@ window.salvarLancamentoSynced = function() {
   // Resetar recorrência
   const cbRec = document.getElementById('f-recorrente');
   if (cbRec) { cbRec.checked = false; toggleRecorrencia(); }
-  if (qtdRec > 1) mostrarToast(`✅ ${qtdRec} lançamentos criados (recorrência)`);
+  if (paraSempre) mostrarToast(`♾️ Recorrência criada para 24 meses — gerencie em Lançamentos → Recorrentes`);
+  else if (qtdRec > 1) mostrarToast(`✅ ${qtdRec} lançamentos criados (recorrência)`);
 };
 
 // ══════════════════════════════════════════════════════════════════
@@ -10707,12 +10987,79 @@ let filtroTipoAtivo = 'todos';
 
 function setFiltroTipo(tipo) {
   filtroTipoAtivo = tipo;
-  ['todos','entrada','saida','divida'].forEach(t => {
+  ['todos','entrada','saida','divida','recorrentes'].forEach(t => {
     const el = document.getElementById('filtro-' + t);
     if (el) el.classList.toggle('active', t === tipo);
   });
+  // Mostrar/ocultar painel de recorrentes
+  const panel = document.getElementById('lanc-recorrentes-panel');
+  if (panel) {
+    panel.style.display = tipo === 'recorrentes' ? 'block' : 'none';
+    if (tipo === 'recorrentes') renderRecorrentesPanel();
+  }
   renderLancamentos();
 }
+
+function renderRecorrentesPanel() {
+  const panel = document.getElementById('lanc-recorrentes-panel');
+  if (!panel) return;
+  const lancs = (appData && appData.lancamentos) ? appData.lancamentos : [];
+  // Agrupar por _recId
+  const grupos = {};
+  lancs.forEach(l => {
+    if (!l._recId) return;
+    if (!grupos[l._recId]) grupos[l._recId] = { desc: l._recDesc || l.desc, itens: [], val: l.val, tipo: l.tipo };
+    grupos[l._recId].itens.push(l);
+  });
+  const ids = Object.keys(grupos);
+  if (ids.length === 0) {
+    panel.innerHTML = `<div style="padding:16px;background:var(--surface2);border-radius:12px;margin-bottom:12px;text-align:center;color:var(--fg3);font-size:13px">
+      Nenhuma recorrência ativa. Ao criar um lançamento com <strong>♾️ Para sempre</strong>, ele aparece aqui.
+    </div>`;
+    return;
+  }
+  const brl = v => 'R$ ' + Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const corTipo = t => t === 'entrada' ? 'var(--green)' : t === 'divida' ? 'var(--accent)' : 'var(--red)';
+  panel.innerHTML = `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:12px">
+    <div style="font-size:13px;font-weight:700;color:var(--fg1);margin-bottom:12px">♾️ Recorrências Ativas</div>
+    ${ids.map(id => {
+      const g = grupos[id];
+      const proximos = g.itens.sort((a,b)=>(a.ano*12+MESES.indexOf(a.mes))-(b.ano*12+MESES.indexOf(b.mes)));
+      const proximo = proximos.find(l => (l.ano*12+MESES.indexOf(l.mes)) >= (anoSelecionado*12+MESES.indexOf(mesSelecionado)));
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:600;color:var(--fg1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.desc)}</div>
+          <div style="font-size:11px;color:var(--fg3)">${g.itens.length} mês(es) criados${proximo ? ' · próximo: ' + proximo.mes + '/' + proximo.ano : ''}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+          <span style="font-size:13px;font-weight:700;color:${corTipo(g.tipo)}">${brl(g.val)}</span>
+          <button onclick="cancelarRecorrencia('${id}')" style="padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--fg2);font-size:11px;cursor:pointer;font-weight:600">✕ Cancelar</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+window.cancelarRecorrencia = async function(recId) {
+  if (!recId) return;
+  const lancs = (appData && appData.lancamentos) ? appData.lancamentos : [];
+  const mesAtualIdx = anoSelecionado * 12 + MESES.indexOf(mesSelecionado);
+  // Remove lançamentos futuros desta recorrência (mantém passados)
+  const aRemover = lancs.filter(l => l._recId === recId && (l.ano*12+MESES.indexOf(l.mes)) > mesAtualIdx);
+  if (aRemover.length === 0) {
+    mostrarToast && mostrarToast('Não há meses futuros para cancelar.');
+    return;
+  }
+  if (!confirm(`Cancelar ${aRemover.length} lançamentos futuros desta recorrência?`)) return;
+  if (dbRef) {
+    aRemover.forEach(l => userCol('lancamentos').doc(l.id).delete().catch(()=>{}));
+  } else {
+    appData.lancamentos = lancs.filter(l => !aRemover.find(r => r.id === l.id));
+    saveData(appData);
+  }
+  mostrarToast && mostrarToast(`♾️ ${aRemover.length} meses futuros cancelados`);
+  setTimeout(() => { renderRecorrentesPanel(); renderDashboard(); }, 500);
+};
 
 // Patch: injeta filtros na renderLancamentos (aplicado ao final)
 const _renderLancamentosOrig = renderLancamentos;
@@ -10734,7 +11081,9 @@ renderLancamentos = function() {
     if (filtroTipoAtivo !== 'todos') {
       // Usa data-tipo adicionado por lancItemHtml() — confiável e independente de emoji/CSS
       const dataTipo = item.dataset?.tipo || item.getAttribute('data-tipo') || '';
-      if (dataTipo) {
+      if (filtroTipoAtivo === 'recorrentes') {
+        tipoOk = !!(item.dataset?.recid || item.getAttribute('data-recid'));
+      } else if (dataTipo) {
         tipoOk = dataTipo === filtroTipoAtivo;
       } else {
         // Fallback legacy para itens sem data-tipo (caso algum seja renderizado por outro caminho)
@@ -11667,133 +12016,165 @@ function exportarPDF() {
   const saldoCor = saldo >= 0 ? '#16a34a' : '#dc2626';
   const semaforo = pct <= 60 ? '🟢 No azul' : pct <= 85 ? '🟡 Atenção' : '🔴 No vermelho';
 
+  // D: despesas fixas (baseVis do período)
+  const despFixas = baseVis.filter(l => ['saida','divida'].includes(appCfg.tipos?.[String(l._baseIdx)] || l.tipo));
+
+  // D: SVG bar chart para categorias
+  const TOP_CATS = cats.slice(0, 8);
+  const maxCatVal = TOP_CATS.length ? TOP_CATS[0][1] : 1;
+  const BAR_W = 420, BAR_H = 20, BAR_GAP = 10;
+  const svgH = TOP_CATS.length * (BAR_H + BAR_GAP);
+  const PALETTE = ['#4f7fff','#7c3aed','#06b6d4','#f59e0b','#10b981','#f43f5e','#8b5cf6','#ec4899'];
+  const svgChart = TOP_CATS.length > 0 ? `
+  <svg width="${BAR_W}" height="${svgH}" xmlns="http://www.w3.org/2000/svg" style="display:block;max-width:100%">
+    ${TOP_CATS.map(([cat, val], i) => {
+      const w = Math.max(2, Math.round((val / maxCatVal) * (BAR_W - 140)));
+      const y = i * (BAR_H + BAR_GAP);
+      const col = PALETTE[i % PALETTE.length];
+      const pctCat = renda > 0 ? ((val/renda)*100).toFixed(1) : '0.0';
+      return `<g>
+        <text x="0" y="${y + 14}" font-family="-apple-system,sans-serif" font-size="11" fill="#374151" text-anchor="start">${cat.length > 16 ? cat.slice(0,15)+'…' : cat}</text>
+        <rect x="130" y="${y + 4}" width="${w}" height="${BAR_H - 8}" rx="4" fill="${col}" opacity="0.85"/>
+        <text x="${130 + w + 6}" y="${y + 14}" font-family="monospace,sans-serif" font-size="10" fill="#6b7280">${pctCat}%</text>
+      </g>`;
+    }).join('')}
+  </svg>` : '';
+
   const html = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiM0ZjdmZmYiLz48cG9seWxpbmUgcG9pbnRzPSIyMCw0MCAzMiwyMiA0NCw0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48bGluZSB4MT0iMTkiIHkxPSI0NCIgeDI9IjQ1IiB5Mj0iNDQiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjciLz48L3N2Zz4=">
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
 <title>Relatório Finanvô — ${mes} ${ano}</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1a1a2e; background: #fff; padding: 32px; font-size: 13px; }
-  .header { display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 3px solid #4f7fff; padding-bottom: 16px; margin-bottom: 24px; }
-  .logo { font-size: 24px; font-weight: 900; color: #4f7fff; letter-spacing: -0.5px; }
-  .logo span { color: #7c3aed; }
-  .header-right { text-align: right; }
-  .periodo { font-size: 18px; font-weight: 700; color: #1a1a2e; }
-  .gerado { font-size: 10px; color: #94a3b8; margin-top: 2px; }
-  .user-tag { font-size: 11px; color: #64748b; }
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
-  .kpi { background: #f8faff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 12px; text-align: center; }
-  .kpi-label { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1e293b; background: #fff; font-size: 13px; }
+  /* ── Capa com gradiente ── */
+  .cover { background: linear-gradient(135deg, #1e3a8a 0%, #4f46e5 50%, #7c3aed 100%); color: #fff; padding: 36px 40px 32px; position: relative; overflow: hidden; }
+  .cover::before { content:''; position:absolute; top:-60px; right:-60px; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,0.06); }
+  .cover::after  { content:''; position:absolute; bottom:-80px; left:30%; width:160px; height:160px; border-radius:50%; background:rgba(255,255,255,0.04); }
+  .cover-logo { font-size: 28px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 20px; }
+  .cover-logo em { font-style:normal; opacity:.7; }
+  .cover-title { font-size: 15px; font-weight: 600; opacity: .75; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 6px; }
+  .cover-periodo { font-size: 36px; font-weight: 900; letter-spacing: -1px; line-height: 1; margin-bottom: 20px; }
+  .cover-meta { font-size: 11px; opacity: .6; }
+  /* ── Conteúdo ── */
+  .body { padding: 28px 40px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+  .kpi { background: #f8faff; border: 1px solid #dde6ff; border-radius: 12px; padding: 16px 12px; text-align: center; }
+  .kpi-label { font-size: 9px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 6px; }
   .kpi-value { font-size: 16px; font-weight: 800; }
-  .kpi-value.green { color: #16a34a; }
-  .kpi-value.red { color: #dc2626; }
-  .kpi-value.blue { color: #4f7fff; }
-  .kpi-value.purple { color: #7c3aed; }
-  .section { margin-bottom: 24px; }
-  .section-title { font-size: 12px; font-weight: 800; color: #4f7fff; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
-  .section-title::after { content: ''; flex: 1; height: 1px; background: #e2e8f0; }
+  .green { color: #16a34a; } .red { color: #dc2626; } .blue { color: #4f7fff; } .purple { color: #7c3aed; }
+  .section { margin-bottom: 26px; }
+  .section-title { font-size: 10px; font-weight: 800; color: #4f7fff; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg,#dde6ff,transparent); }
+  .semaforo { display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; padding: 10px 16px; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .sem-verde  { background:#f0fdf4; border:1.5px solid #86efac; color:#15803d; }
+  .sem-amarelo{ background:#fefce8; border:1.5px solid #fde68a; color:#92400e; }
+  .sem-vermelho{ background:#fef2f2; border:1.5px solid #fca5a5; color:#991b1b; }
   table { width: 100%; border-collapse: collapse; }
-  th { font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: .5px; padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-  td { padding: 7px 8px; border-bottom: 1px solid #f1f5f9; font-size: 12px; }
-  td:last-child { text-align: right; font-family: monospace; font-weight: 600; }
+  th { font-size: 9px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: .8px; padding: 6px 8px; border-bottom: 2px solid #f1f5f9; text-align: left; }
+  td { padding: 7px 8px; border-bottom: 1px solid #f8fafc; font-size: 12px; vertical-align: middle; }
+  td.num { text-align: right; font-family: 'Courier New', monospace; font-weight: 700; }
+  tr:hover td { background: #fafbff; }
   tr:last-child td { border-bottom: none; }
-  .bar-wrap { background: #f1f5f9; border-radius: 4px; height: 6px; flex: 1; overflow: hidden; }
-  .bar-fill { height: 100%; background: linear-gradient(90deg, #4f7fff, #7c3aed); border-radius: 4px; }
-  .cat-row td { vertical-align: middle; }
-  .semaforo { display: inline-block; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 700; color: #15803d; margin-bottom: 16px; }
-  .semaforo.amarelo { background: #fefce8; border-color: #fde68a; color: #92400e; }
-  .semaforo.vermelho { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
-  .footer { margin-top: 32px; border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; justify-content: space-between; }
+  .footer { border-top: 1px solid #e2e8f0; padding: 14px 40px; display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
   .footer-left { font-size: 10px; color: #94a3b8; }
   .footer-right { font-size: 10px; color: #4f7fff; font-weight: 700; }
   @media print {
-    body { padding: 16px; }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .cover { background: linear-gradient(135deg, #1e3a8a 0%, #4f46e5 50%, #7c3aed 100%) !important; }
     .no-print { display: none !important; }
-    @page { margin: 1cm; size: A4; }
+    @page { margin: 0; size: A4; }
   }
-  .print-btn { position: fixed; bottom: 24px; right: 24px; background: #4f7fff; color: #fff; border: none; border-radius: 12px; padding: 12px 24px; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 20px rgba(79,127,255,.4); }
-  .print-btn:hover { background: #3d6be8; }
+  .print-btn { position: fixed; bottom: 24px; right: 24px; background: linear-gradient(135deg,#4f46e5,#7c3aed); color: #fff; border: none; border-radius: 14px; padding: 13px 26px; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 24px rgba(79,70,229,.45); font-family: inherit; }
+  .print-btn:hover { opacity:.9; }
+  .chip { display:inline-block; border-radius:6px; padding:2px 7px; font-size:10px; font-weight:700; }
+  .chip-entrada { background:#dcfce7; color:#15803d; }
+  .chip-saida   { background:#fee2e2; color:#991b1b; }
+  .chip-divida  { background:#ede9fe; color:#6d28d9; }
 </style>
 </head>
 <body>
-<div class="header">
-  <div>
-    <div class="logo">Finan<span>vô</span></div>
-    <div class="gerado">Gerado em ${geradoEm}</div>
-    ${userName ? `<div class="user-tag">${userName}</div>` : ''}
-  </div>
-  <div class="header-right">
-    <div class="periodo">${mes} ${ano}</div>
-    <div class="gerado">Relatório Mensal</div>
-  </div>
+
+<!-- ── CAPA ── -->
+<div class="cover">
+  <div class="cover-logo">Finan<em>vô</em></div>
+  <div class="cover-title">Relatório Mensal</div>
+  <div class="cover-periodo">${mes} ${ano}</div>
+  <div class="cover-meta">Gerado em ${geradoEm}${userName ? ' · ' + userName : ''}</div>
 </div>
 
+<!-- ── KPIs ── -->
+<div class="body">
 <div class="kpis">
-  <div class="kpi">
-    <div class="kpi-label">Receita</div>
-    <div class="kpi-value blue">${brl(renda)}</div>
-  </div>
-  <div class="kpi">
-    <div class="kpi-label">Despesas</div>
-    <div class="kpi-value red">${brl(desp)}</div>
-  </div>
-  <div class="kpi">
-    <div class="kpi-label">Dívidas</div>
-    <div class="kpi-value purple">${brl(divs)}</div>
-  </div>
-  <div class="kpi">
-    <div class="kpi-label">Saldo</div>
-    <div class="kpi-value" style="color:${saldoCor}">${brl(saldo)}</div>
-  </div>
+  <div class="kpi"><div class="kpi-label">Receita</div><div class="kpi-value blue">${brl(renda)}</div></div>
+  <div class="kpi"><div class="kpi-label">Despesas</div><div class="kpi-value red">${brl(desp)}</div></div>
+  <div class="kpi"><div class="kpi-label">Dívidas</div><div class="kpi-value purple">${brl(divs)}</div></div>
+  <div class="kpi"><div class="kpi-label">Saldo</div><div class="kpi-value" style="color:${saldoCor}">${brl(saldo)}</div></div>
 </div>
 
+<!-- ── STATUS ── -->
 <div class="section">
-  <div class="section-title">Status do mês</div>
-  <div class="semaforo ${pct > 85 ? 'vermelho' : pct > 60 ? 'amarelo' : ''}">${semaforo} — ${pct}% da renda comprometida</div>
+  <div class="section-title">Saúde financeira do mês</div>
+  <div class="semaforo ${pct > 85 ? 'sem-vermelho' : pct > 60 ? 'sem-amarelo' : 'sem-verde'}">${semaforo} — ${pct}% da renda comprometida</div>
 </div>
 
-${cats.length > 0 ? `
+${TOP_CATS.length > 0 ? `
+<!-- ── GRÁFICO SVG DE CATEGORIAS ── -->
 <div class="section">
   <div class="section-title">Gastos por categoria</div>
-  <table>
-    <thead><tr><th>Categoria</th><th>Progresso</th><th>Total</th></tr></thead>
+  ${svgChart}
+  <table style="margin-top:12px">
+    <thead><tr><th>Categoria</th><th class="num">Valor</th><th class="num">% da Renda</th></tr></thead>
     <tbody>
       ${cats.map(([cat, val]) => {
-        const pctCat = renda > 0 ? Math.min((val/renda)*100, 100) : 0;
-        return `<tr class="cat-row">
-          <td>${cat}</td>
-          <td style="width:40%"><div style="display:flex;align-items:center;gap:6px"><div class="bar-wrap"><div class="bar-fill" style="width:${pctCat.toFixed(1)}%"></div></div><span style="font-size:10px;color:#64748b;width:28px;text-align:right">${pctCat.toFixed(0)}%</span></div></td>
-          <td>${brl(val)}</td>
-        </tr>`;
+        const pctCat = renda > 0 ? ((val/renda)*100).toFixed(1) : '—';
+        return `<tr><td>${cat}</td><td class="num">${brl(val)}</td><td class="num">${pctCat}%</td></tr>`;
       }).join('')}
     </tbody>
   </table>
-</div>
-` : ''}
+</div>` : ''}
+
+${despFixas.length > 0 ? `
+<!-- ── DESPESAS FIXAS ── -->
+<div class="section">
+  <div class="section-title">Despesas fixas do período</div>
+  <table>
+    <thead><tr><th>Descrição</th><th>Categoria</th><th class="num">Valor</th></tr></thead>
+    <tbody>
+      ${despFixas.map(l => `<tr>
+        <td>${esc(l.desc || l._recDesc || '—')}</td>
+        <td>${l.cat || '—'}</td>
+        <td class="num red">−${brl(l.val)}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>
+</div>` : ''}
 
 ${lanVariaveis.length > 0 ? `
+<!-- ── LANÇAMENTOS VARIÁVEIS ── -->
 <div class="section">
-  <div class="section-title">Lançamentos variáveis do mês</div>
+  <div class="section-title">Lançamentos do mês</div>
   <table>
-    <thead><tr><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th></tr></thead>
+    <thead><tr><th>Descrição</th><th>Categoria</th><th>Tipo</th><th class="num">Valor</th></tr></thead>
     <tbody>
       ${lanVariaveis.map(l => `<tr>
         <td>${esc(l.desc)}</td>
         <td>${l.cat || '—'}</td>
-        <td style="color:${l.tipo==='entrada'?'#16a34a':'#dc2626'}">${l.tipo==='entrada'?'↑ Entrada':'↓ Saída'}</td>
-        <td style="color:${l.tipo==='entrada'?'#16a34a':'#dc2626'}">${l.tipo==='entrada'?'+':'−'}${brl(l.val)}</td>
+        <td><span class="chip chip-${l.tipo}">${l.tipo==='entrada'?'↑ Entrada':'↓ Saída'}</span></td>
+        <td class="num ${l.tipo==='entrada'?'green':'red'}">${l.tipo==='entrada'?'+':'−'}${brl(l.val)}</td>
       </tr>`).join('')}
     </tbody>
   </table>
-</div>
-` : ''}
+</div>` : ''}
+
+</div><!-- /body -->
 
 <div class="footer">
-  <div class="footer-left">Finanvô · Controle financeiro familiar</div>
-  <div class="footer-right">finanvo.app</div>
+  <div class="footer-left">Finanvô · Controle financeiro familiar · appfinanvo.com.br</div>
+  <div class="footer-right">© ${new Date().getFullYear()} Finanvô</div>
 </div>
 
 <button class="print-btn no-print" onclick="window.print()">🖨️ Salvar como PDF</button>
@@ -13531,6 +13912,242 @@ window.mostrarModalUpgrade = function(feature, planoNecessario) {
 };
 
 // ══════════════════════════════════════════════════════════════
+// MÓDULO: SCORE DE SAÚDE FINANCEIRA
+// ══════════════════════════════════════════════════════════════
+
+function calcScoreSaude(mes, ano) {
+  const d = getDadosPeriodo(mes, ano);
+  const { entradas, saidas, gastos, dividasMes, saldo, categorias, lancamentos } = d;
+  let score = 0;
+  const dicas = [];
+  const brl = v => 'R$ ' + Number(v||0).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+
+  // 1. Saldo positivo (0-30 pts)
+  if (entradas > 0) {
+    const pctSaldo = saldo / entradas;
+    if (pctSaldo >= 0.2) { score += 30; }
+    else if (pctSaldo >= 0.1) { score += 20; }
+    else if (pctSaldo > 0) { score += 10; dicas.push({ tipo:'warn', txt:`Saldo de apenas ${Math.round(pctSaldo*100)}% da renda. Tente poupar pelo menos 10%.` }); }
+    else { score += 0; dicas.push({ tipo:'danger', txt:`Mês no vermelho: gastos maiores que a renda em ${brl(Math.abs(saldo))}.` }); }
+  }
+
+  // 2. Dívidas controladas (0-25 pts)
+  if (entradas > 0) {
+    const pctDiv = dividasMes / entradas;
+    if (pctDiv === 0) { score += 25; }
+    else if (pctDiv <= 0.15) { score += 20; }
+    else if (pctDiv <= 0.30) { score += 12; dicas.push({ tipo:'warn', txt:`Parcelas consomem ${Math.round(pctDiv*100)}% da renda. O ideal é abaixo de 30%.` }); }
+    else { score += 0; dicas.push({ tipo:'danger', txt:`Dívidas comprometem ${Math.round(pctDiv*100)}% da sua renda — situação crítica.` }); }
+  } else { score += 25; }
+
+  // 3. Diversidade de categorias não excessiva (0-15 pts) — evitar gastos em 1 única categoria
+  const nCats = Object.keys(categorias||{}).length;
+  if (nCats >= 3) { score += 15; }
+  else if (nCats === 2) { score += 10; }
+  else if (nCats === 1) { score += 5; dicas.push({ tipo:'info', txt:'Registre seus gastos em mais categorias para ter controle melhor.' }); }
+  else if (lancamentos && lancamentos.length === 0) { dicas.push({ tipo:'info', txt:'Adicione lançamentos para calcular seu score.' }); }
+
+  // 4. Tem meta ativa (0-15 pts)
+  const metas = loadMetas().filter(m => m.mes === mes && (m.ano || new Date().getFullYear()) === ano);
+  if (metas.length >= 2) { score += 15; }
+  else if (metas.length === 1) { score += 10; dicas.push({ tipo:'info', txt:'Crie mais metas mensais para maximizar seu planejamento.' }); }
+  else { score += 0; dicas.push({ tipo:'info', txt:'Defina metas financeiras para este mês em Planejamento → Metas.' }); }
+
+  // 5. Lançamentos registrados (0-15 pts) — engajamento
+  const nLanc = (lancamentos||[]).filter(l => l.mes === mes && l.ano === ano).length;
+  if (nLanc >= 10) { score += 15; }
+  else if (nLanc >= 5) { score += 10; }
+  else if (nLanc >= 1) { score += 5; dicas.push({ tipo:'info', txt:`Apenas ${nLanc} lançamento(s) registrado(s). Registre mais para análises precisas.` }); }
+  else { score += 0; }
+
+  score = Math.min(100, Math.max(0, Math.round(score)));
+
+  let nivel, cor, emoji;
+  if (score >= 85) { nivel = 'Excelente'; cor = '#22c55e'; emoji = '🏆'; }
+  else if (score >= 70) { nivel = 'Muito bom'; cor = '#4f7fff'; emoji = '😊'; }
+  else if (score >= 50) { nivel = 'Regular'; cor = '#f59e0b'; emoji = '😐'; }
+  else if (score >= 30) { nivel = 'Atenção'; cor = '#f97316'; emoji = '⚠️'; }
+  else { nivel = 'Crítico'; cor = '#ef4444'; emoji = '🔴'; }
+
+  return { score, nivel, cor, emoji, dicas };
+}
+
+function renderScoreSaude() {
+  const wrap = document.getElementById('dash-score-saude');
+  if (!wrap) return;
+
+  const { score, nivel, cor, emoji, dicas } = calcScoreSaude(mesSelecionado, anoSelecionado);
+  if (!score && dicas.length === 0) { wrap.innerHTML = ''; return; }
+
+  const arcAngle = (score / 100) * 180; // 0-180 graus
+  // SVG semicírculo
+  const r = 54, cx = 70, cy = 70;
+  const toRad = deg => deg * Math.PI / 180;
+  const arcX = cx + r * Math.cos(toRad(180 - arcAngle));
+  const arcY = cy - r * Math.sin(toRad(180 - arcAngle));
+  const largArc = arcAngle > 180 ? 1 : 0;
+
+  // Histórico dos últimos 6 meses
+  const hist = [];
+  for (let i = 5; i >= 0; i--) {
+    let m = mesSelecionado - i, a = anoSelecionado;
+    if (m <= 0) { m += 12; a--; }
+    const s = calcScoreSaude(m, a);
+    hist.push({ mes: m, ano: a, score: s.score, cor: s.cor });
+  }
+  const maxH = Math.max(...hist.map(h => h.score), 1);
+  const histHTML = hist.map(h => `
+    <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1">
+      <div style="width:100%;max-width:28px;height:${Math.max(4,Math.round((h.score/maxH)*40))}px;background:${h.cor};border-radius:3px 3px 0 0;opacity:${h.mes===mesSelecionado&&h.ano===anoSelecionado?'1':'0.45'};transition:height .6s"></div>
+      <div style="font-size:9px;color:var(--fg3)">${MESES[h.mes-1].slice(0,3)}</div>
+      <div style="font-size:9px;font-weight:700;color:${h.cor}">${h.score}</div>
+    </div>`).join('');
+
+  const dicaIcons = { danger:'🔴', warn:'🟡', info:'💡' };
+  const dicasHTML = dicas.slice(0,3).map(d => `
+    <div style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--fg2);line-height:1.4;padding:6px 0;border-bottom:1px solid var(--border)">
+      <span style="flex-shrink:0">${dicaIcons[d.tipo]||'💡'}</span>
+      <span>${d.txt}</span>
+    </div>`).join('');
+
+  wrap.innerHTML = `
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;cursor:pointer" onclick="this.querySelector('.score-dicas').classList.toggle('hidden')">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
+        <div style="font-size:11px;font-weight:800;color:var(--fg3);text-transform:uppercase;letter-spacing:.08em">Score de Saúde Financeira</div>
+        <div style="font-size:11px;color:var(--fg3)">▼ ver dicas</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <div style="flex-shrink:0">
+          <svg width="140" height="82" viewBox="0 0 140 82">
+            <path d="M 16 70 A 54 54 0 0 1 124 70" fill="none" stroke="var(--surface)" stroke-width="10" stroke-linecap="round"/>
+            ${score > 0 ? `<path d="M 16 70 A 54 54 0 ${largArc} 1 ${arcX.toFixed(1)} ${arcY.toFixed(1)}" fill="none" stroke="${cor}" stroke-width="10" stroke-linecap="round"/>` : ''}
+            <text x="70" y="68" text-anchor="middle" font-size="26" font-weight="900" fill="${cor}" font-family="system-ui">${score}</text>
+            <text x="70" y="80" text-anchor="middle" font-size="10" fill="var(--fg3)" font-family="system-ui">/100</text>
+          </svg>
+        </div>
+        <div style="flex:1;min-width:100px">
+          <div style="font-size:22px;margin-bottom:4px">${emoji}</div>
+          <div style="font-size:17px;font-weight:800;color:${cor}">${nivel}</div>
+          <div style="font-size:11px;color:var(--fg3);margin-top:3px">${MESES[mesSelecionado-1]}/${anoSelecionado}</div>
+        </div>
+        <!-- Mini histórico -->
+        <div style="display:flex;align-items:flex-end;gap:4px;height:60px;flex-shrink:0;padding-bottom:4px">
+          ${histHTML}
+        </div>
+      </div>
+      <div class="score-dicas hidden" style="margin-top:8px">
+        ${dicasHTML || '<div style="font-size:12px;color:var(--fg3);padding:8px 0">Nenhuma dica — continue assim! 🎉</div>'}
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// MÓDULO: FECHAMENTO DO MÊS — modal automático no início do mês
+// ══════════════════════════════════════════════════════════════
+
+function checarFechamentoMes() {
+  if (!usuarioAtivo) return;
+  const hoje = new Date();
+  const diaAtual = hoje.getDate();
+  // Só nos primeiros 5 dias do mês
+  if (diaAtual > 5) return;
+
+  const mesAnterior = hoje.getMonth() === 0 ? 12 : hoje.getMonth();
+  const anoAnterior = hoje.getMonth() === 0 ? hoje.getFullYear() - 1 : hoje.getFullYear();
+  const chave = `finvo_fechamento_${usuarioAtivo}_${mesAnterior}_${anoAnterior}`;
+
+  try {
+    if (localStorage.getItem(chave) === '1') return; // já mostrou este mês
+  } catch(e) {}
+
+  const d = getDadosPeriodo(mesAnterior, anoAnterior);
+  if (!d.lancamentos || d.lancamentos.length === 0) return; // sem dados
+
+  const { score, nivel, cor, emoji } = calcScoreSaude(mesAnterior, anoAnterior);
+  const brl = v => 'R$ ' + Number(v||0).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  const saldo = d.entradas - d.saidas;
+  const mesNome = MESES[mesAnterior - 1];
+
+  const catMap = {};
+  (d.lancamentos||[]).filter(l=>l.tipo!=='entrada').forEach(l => {
+    const c = l.cat||'Outros'; catMap[c]=(catMap[c]||0)+(l.val||0);
+  });
+  const topCats = Object.entries(catMap).sort((a,b)=>b[1]-a[1]).slice(0,3);
+
+  const modal = document.createElement('div');
+  modal.id = 'modal-fechamento-mes';
+  modal.className = 'modal-overlay';
+  modal.style.zIndex = '9998';
+  modal.onclick = e => { if (e.target === modal) fecharFechamento(); };
+
+  modal.innerHTML = `
+    <div class="modal" style="max-width:420px">
+      <div style="text-align:center;margin-bottom:16px">
+        <div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:4px">📅 Fechamento do mês</div>
+        <div style="font-size:22px;font-weight:900;color:var(--fg1)">${mesNome}/${anoAnterior}</div>
+        <div style="font-size:12px;color:var(--fg3);margin-top:4px">Como você se saiu no mês passado?</div>
+      </div>
+
+      <!-- Score -->
+      <div style="background:linear-gradient(135deg,rgba(79,127,255,0.08),rgba(124,58,237,0.06));border:1px solid rgba(79,127,255,0.2);border-radius:12px;padding:14px;text-align:center;margin-bottom:12px">
+        <div style="font-size:36px;margin-bottom:4px">${emoji}</div>
+        <div style="font-size:28px;font-weight:900;color:${cor}">${score}<span style="font-size:14px;color:var(--fg3)">/100</span></div>
+        <div style="font-size:13px;font-weight:700;color:${cor}">${nivel}</div>
+        <div style="font-size:11px;color:var(--fg3);margin-top:3px">Score de saúde financeira</div>
+      </div>
+
+      <!-- Resumo financeiro -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center">
+          <div style="font-size:9px;color:var(--fg3);font-weight:600;text-transform:uppercase;margin-bottom:3px">Entradas</div>
+          <div style="font-size:13px;font-weight:800;color:#22c55e">${brl(d.entradas)}</div>
+        </div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center">
+          <div style="font-size:9px;color:var(--fg3);font-weight:600;text-transform:uppercase;margin-bottom:3px">Saídas</div>
+          <div style="font-size:13px;font-weight:800;color:#f87171">${brl(d.saidas)}</div>
+        </div>
+        <div style="background:var(--surface2);border:1px solid ${saldo>=0?'rgba(34,197,94,0.3)':'rgba(248,113,113,0.3)'};border-radius:10px;padding:10px;text-align:center">
+          <div style="font-size:9px;color:var(--fg3);font-weight:600;text-transform:uppercase;margin-bottom:3px">Saldo</div>
+          <div style="font-size:13px;font-weight:800;color:${saldo>=0?'#22c55e':'#f87171'}">${brl(saldo)}</div>
+        </div>
+      </div>
+
+      <!-- Top categorias -->
+      ${topCats.length ? `
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px">
+        <div style="font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;margin-bottom:8px">Top gastos</div>
+        ${topCats.map(([c,v])=>`
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--fg2);padding:3px 0">
+          <span>${c}</span><span style="font-weight:700">${brl(v)}</span>
+        </div>`).join('')}
+      </div>` : ''}
+
+      <div style="display:flex;gap:8px">
+        <button onclick="fecharFechamento()" style="flex:1;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer">
+          Ver detalhes →
+        </button>
+        <button onclick="fecharFechamento(false)" style="background:var(--surface2);color:var(--fg2);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:13px;cursor:pointer">
+          Fechar
+        </button>
+      </div>
+    </div>`;
+
+  document.body.appendChild(modal);
+
+  window.fecharFechamento = function(irParaMes = false) {
+    modal.remove();
+    try { localStorage.setItem(chave, '1'); } catch(e) {}
+    if (irParaMes) {
+      // Navegar para o mês anterior no Mês a Mês
+      mesSelecionado = mesAnterior;
+      anoSelecionado = anoAnterior;
+      const item = document.querySelector('.nav-item[onclick*="\'mensal\'"]');
+      if (item) navTo('mensal', item);
+    }
+  };
+}
+
+// ══════════════════════════════════════════════════════════════
 // MÓDULO: VIEW DEDICADA DE METAS
 // ══════════════════════════════════════════════════════════════
 
@@ -13544,6 +14161,187 @@ window.setMetasFiltro = function(f) {
   });
   renderMetasView();
 };
+
+// ── B: Simulador de Quitação de Dívidas ──────────────────────────
+window.calcSimulador = function() {
+  const total   = parseFloat(document.getElementById('sim-total')?.value) || 0;
+  const jurosPct= parseFloat(document.getElementById('sim-juros')?.value) || 0;
+  const parcela = parseFloat(document.getElementById('sim-parcela')?.value) || 0;
+  const resEl   = document.getElementById('sim-resultado');
+  const cenEl   = document.getElementById('sim-cenarios');
+  const parMinEl= document.getElementById('sim-parcela-minima');
+  if (!resEl) return;
+
+  const juros = jurosPct / 100;
+  const brl = v => 'R$ ' + Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+  // Parcela mínima = apenas juros (nunca quita)
+  const parMin = total * juros;
+  if (parMinEl) {
+    if (jurosPct > 0 && total > 0) {
+      parMinEl.innerHTML = `⚠️ Pagamento mínimo para cobrir juros: <strong>${brl(parMin)}</strong> — abaixo disso a dívida cresce`;
+    } else { parMinEl.textContent = ''; }
+  }
+
+  if (!total || total <= 0) { resEl.style.display='none'; if(cenEl)cenEl.style.display='none'; return; }
+  if (!parcela || parcela <= 0) { resEl.style.display='none'; if(cenEl)cenEl.style.display='none'; return; }
+  if (jurosPct > 0 && parcela <= parMin) {
+    resEl.style.display='block';
+    resEl.innerHTML = `<div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);border-radius:12px;padding:16px;text-align:center;color:var(--red)">
+      <div style="font-size:22px;margin-bottom:6px">⛔</div>
+      <div style="font-weight:700;font-size:14px">Pagamento insuficiente</div>
+      <div style="font-size:12px;margin-top:4px">Com ${brl(parcela)}/mês e juros de ${jurosPct}%, a dívida <strong>nunca será quitada</strong> — os juros superam o pagamento. Você precisa pagar pelo menos <strong>${brl(parMin * 1.01)}</strong>/mês.</div>
+    </div>`;
+    if(cenEl)cenEl.style.display='none'; return;
+  }
+
+  // Simular mês a mês
+  let saldo = total;
+  let meses = 0;
+  let totalPago = 0;
+  const MAX_MESES = 600; // 50 anos max
+  while (saldo > 0.01 && meses < MAX_MESES) {
+    const jurosMs = saldo * juros;
+    const pag = Math.min(parcela, saldo + jurosMs);
+    saldo = saldo + jurosMs - pag;
+    totalPago += pag;
+    meses++;
+  }
+
+  const jurosTotal = totalPago - total;
+  const anos = Math.floor(meses / 12);
+  const mesesR = meses % 12;
+  const tempoLabel = anos > 0
+    ? `${anos} ano${anos>1?'s':''} e ${mesesR} mês${mesesR!==1?'es':''}`
+    : `${meses} mês${meses!==1?'es':''}`;
+  const corSaldo = jurosPct === 0 ? 'var(--green)' : jurosTotal > total*0.3 ? 'var(--red)' : 'var(--orange)';
+
+  resEl.style.display = 'block';
+  resEl.innerHTML = `<div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px">
+    <div style="font-size:13px;font-weight:700;color:var(--fg2);margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px">Resultado da simulação</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div style="text-align:center;padding:12px;background:var(--surface2);border-radius:10px">
+        <div style="font-size:10px;color:var(--fg3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Quitado em</div>
+        <div style="font-size:20px;font-weight:800;color:var(--accent)">${tempoLabel}</div>
+        <div style="font-size:11px;color:var(--fg3);margin-top:3px">${meses} parcelas de ${brl(Math.min(parcela, total))}</div>
+      </div>
+      <div style="text-align:center;padding:12px;background:var(--surface2);border-radius:10px">
+        <div style="font-size:10px;color:var(--fg3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Total pago</div>
+        <div style="font-size:20px;font-weight:800;color:var(--fg1)">${brl(totalPago)}</div>
+        <div style="font-size:11px;color:${corSaldo};margin-top:3px">${jurosTotal > 0 ? '+ '+brl(jurosTotal)+' de juros' : '✅ Sem juros'}</div>
+      </div>
+    </div>
+    ${jurosPct > 0 ? `<div style="background:rgba(239,68,68,0.06);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--fg2)">
+      💡 Os juros representam <strong style="color:${corSaldo}">${((jurosTotal/total)*100).toFixed(1)}%</strong> do valor original. Quitando em <strong>${Math.ceil(meses/2)} meses</strong> você economizaria ~${brl(jurosTotal/2)}.
+    </div>` : ''}
+  </div>`;
+
+  // Comparador de cenários
+  if (cenEl && total > 0) {
+    cenEl.style.display = 'block';
+    const cenariosEl = document.getElementById('sim-cenarios-lista');
+    if (cenariosEl) {
+      const fatores = [1.25, 1.5, 2];
+      cenariosEl.innerHTML = fatores.map(f => {
+        const p2 = parcela * f;
+        let s2 = total; let m2 = 0; let tp2 = 0;
+        while (s2 > 0.01 && m2 < MAX_MESES) {
+          const jm = s2 * juros; const pg = Math.min(p2, s2+jm);
+          s2 = s2+jm-pg; tp2+=pg; m2++;
+        }
+        const econ = totalPago - tp2;
+        const a2 = Math.floor(m2/12); const mr2 = m2%12;
+        const tl2 = a2>0 ? `${a2}a ${mr2}m` : `${m2} meses`;
+        return `<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)">
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--fg1)">${brl(p2)}/mês</div>
+            <div style="font-size:11px;color:var(--fg3)">Quitado em ${tl2}</div>
+          </div>
+          ${econ > 0 ? `<div style="font-size:12px;font-weight:700;color:var(--green);background:rgba(34,197,94,0.1);padding:4px 10px;border-radius:20px">-${brl(econ)}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+  }
+};
+
+// ── C: CATEGORIAS CUSTOMIZADAS ──────────────────────────────────────────────
+function getCatsCustom() {
+  return Array.isArray(appCfg._catsCustom) ? appCfg._catsCustom : [];
+}
+
+function renderCatsCustomLista() {
+  const el = document.getElementById('cfg-cats-custom-lista');
+  if (!el) return;
+  const cats = getCatsCustom();
+  if (cats.length === 0) {
+    el.innerHTML = '<div style="font-size:12px;color:var(--fg3);padding:4px 0">Nenhuma categoria personalizada ainda.</div>';
+    return;
+  }
+  el.innerHTML = cats.map((c, i) => `
+    <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:6px">
+      <span style="font-size:16px">${c.icon || '🏷️'}</span>
+      <span style="flex:1;font-size:13px;color:var(--fg1)">${esc(c.nome)}</span>
+      <button onclick="removerCatCustom(${i})" style="background:none;border:none;cursor:pointer;color:var(--fg3);font-size:16px;line-height:1;padding:2px 4px" title="Remover">✕</button>
+    </div>`).join('');
+}
+
+window.adicionarCatCustom = function() {
+  const inp = document.getElementById('cfg-cat-nova');
+  if (!inp) return;
+  const nome = inp.value.trim();
+  if (!nome) { mostrarToast('Digite um nome para a categoria.'); return; }
+  if (nome.length > 32) { mostrarToast('Nome muito longo (máx. 32 caracteres).'); return; }
+  const cats = getCatsCustom();
+  if (cats.some(c => c.nome.toLowerCase() === nome.toLowerCase())) {
+    mostrarToast('Essa categoria já existe.'); return;
+  }
+  cats.push({ nome, icon: '🏷️' });
+  appCfg._catsCustom = cats;
+  salvarCfg();
+  inp.value = '';
+  renderCatsCustomLista();
+  popularSelectsCat();
+  mostrarToast('✅ Categoria adicionada!');
+};
+
+window.removerCatCustom = function(idx) {
+  const cats = getCatsCustom();
+  if (idx < 0 || idx >= cats.length) return;
+  if (!confirm(`Remover categoria "${cats[idx].nome}"?`)) return;
+  cats.splice(idx, 1);
+  appCfg._catsCustom = cats;
+  salvarCfg();
+  renderCatsCustomLista();
+  popularSelectsCat();
+  mostrarToast('Categoria removida.');
+};
+
+function popularSelectsCat() {
+  const selects = ['f-cat', 'mel-cat'];
+  const base = typeof CATEGORIAS !== 'undefined' ? CATEGORIAS : [];
+  const custom = getCatsCustom();
+  selects.forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const val = sel.value;
+    // remove options de categorias custom anteriores
+    Array.from(sel.options).forEach(o => { if (o.dataset.custom) o.remove(); });
+    if (custom.length > 0) {
+      const grp = document.createElement('optgroup');
+      grp.label = 'Personalizadas';
+      custom.forEach(c => {
+        const o = document.createElement('option');
+        o.value = c.nome;
+        o.textContent = `${c.icon || '🏷️'} ${c.nome}`;
+        o.dataset.custom = '1';
+        grp.appendChild(o);
+      });
+      sel.appendChild(grp);
+    }
+    sel.value = val;
+  });
+}
+// ── fim C ───────────────────────────────────────────────────────────────────
 
 function renderMetasView() {
   const wrap = document.getElementById('metas-view-lista');
@@ -13865,6 +14663,87 @@ window.exportarCSV = function() {
   const a    = document.createElement('a');
   a.href = url; a.download = `finanvo-lancamentos-${_expFiltro}.csv`;
   a.click(); URL.revokeObjectURL(url);
+};
+
+window.exportarPDF = function() {
+  const lancs = getLancamentosExport();
+  const hoje  = new Date();
+  const ano   = hoje.getFullYear();
+  const mes   = hoje.getMonth() + 1;
+  const brl = v => 'R$ ' + Number(v||0).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  const labels = { mes:`Mês ${mes}/${ano}`, trim:'Último Trimestre', ano:`Ano ${ano}`, tudo:'Todo o período' };
+  const titulo = labels[_expFiltro] || 'Período';
+
+  const entradas = lancs.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+(l.val||0),0);
+  const saidas   = lancs.filter(l=>l.tipo!=='entrada').reduce((s,l)=>s+(l.val||0),0);
+  const saldo    = entradas - saidas;
+
+  const catMap = {};
+  lancs.filter(l=>l.tipo!=='entrada').forEach(l => { const c=l.cat||'Outros'; catMap[c]=(catMap[c]||0)+(l.val||0); });
+  const cats = Object.entries(catMap).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxCat = cats[0]?.[1] || 1;
+
+  // Monta HTML para o PDF
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <style>
+    body{font-family:Arial,sans-serif;color:#1a1a2e;margin:0;padding:24px;font-size:12px}
+    h1{font-size:22px;font-weight:900;color:#4f7fff;margin:0 0 4px}
+    .sub{font-size:11px;color:#888;margin-bottom:20px}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+    .card{border:1px solid #e5e7eb;border-radius:10px;padding:12px;text-align:center}
+    .card-label{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+    .card-val{font-size:18px;font-weight:800}
+    .verde{color:#22c55e} .vermelho{color:#ef4444} .azul{color:#4f7fff}
+    h2{font-size:13px;font-weight:700;color:#333;margin:16px 0 8px;border-bottom:1px solid #e5e7eb;padding-bottom:4px}
+    .bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+    .bar-label{width:140px;font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .bar-wrap{flex:1;height:10px;background:#f1f5f9;border-radius:5px;overflow:hidden}
+    .bar-fill{height:10px;border-radius:5px;background:#4f7fff}
+    .bar-val{width:80px;text-align:right;font-size:11px;font-weight:700;color:#333}
+    table{width:100%;border-collapse:collapse;font-size:11px}
+    th{background:#f8fafc;color:#666;font-weight:600;text-align:left;padding:6px 8px;border-bottom:1px solid #e5e7eb}
+    td{padding:5px 8px;border-bottom:1px solid #f1f5f9}
+    tr:nth-child(even){background:#fafafa}
+    .entrada{color:#22c55e;font-weight:700} .saida{color:#ef4444;font-weight:700}
+    footer{margin-top:24px;font-size:10px;color:#aaa;text-align:center;border-top:1px solid #e5e7eb;padding-top:10px}
+  </style></head><body>
+  <h1>📊 Finanvô — Relatório Financeiro</h1>
+  <div class="sub">${titulo} · Gerado em ${hoje.toLocaleDateString('pt-BR')} às ${hoje.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div>
+
+  <div class="cards">
+    <div class="card"><div class="card-label">Entradas</div><div class="card-val verde">${brl(entradas)}</div></div>
+    <div class="card"><div class="card-label">Saídas</div><div class="card-val vermelho">${brl(saidas)}</div></div>
+    <div class="card"><div class="card-label">Saldo</div><div class="card-val ${saldo>=0?'verde':'vermelho'}">${brl(saldo)}</div></div>
+  </div>
+
+  ${cats.length ? `<h2>Gastos por Categoria</h2>
+  ${cats.map(([c,v])=>`<div class="bar-row">
+    <div class="bar-label">${c}</div>
+    <div class="bar-wrap"><div class="bar-fill" style="width:${Math.round((v/maxCat)*100)}%"></div></div>
+    <div class="bar-val">${brl(v)}</div>
+  </div>`).join('')}` : ''}
+
+  <h2>Lançamentos (${lancs.length})</h2>
+  <table>
+    <tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th></tr>
+    ${lancs.map(l=>`<tr>
+      <td>${String(l.mes||1).padStart(2,'0')}/${l.ano||ano}</td>
+      <td>${(l.desc||'').replace(/</g,'&lt;')}</td>
+      <td>${l.cat||'—'}</td>
+      <td class="${l.tipo==='entrada'?'entrada':'saida'}">${l.tipo==='entrada'?'Entrada':'Saída'}</td>
+      <td style="text-align:right;font-weight:700">${brl(l.val||0)}</td>
+    </tr>`).join('')}
+  </table>
+  <footer>Finanvô · appfinanvo.com.br · Relatório gerado automaticamente</footer>
+  </body></html>`;
+
+  // Abre janela de impressão com o HTML gerado
+  const win = window.open('', '_blank');
+  if (!win) { alert('Permita pop-ups para gerar o PDF.'); return; }
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  setTimeout(() => { win.print(); }, 500);
 };
 
 window.exportarRelatorio = function() {
