@@ -1662,7 +1662,11 @@ window.fnvMudarPlano = async function(uid, novoPlano) {
       new Date(Date.now() + 31 * 86400000).toISOString().slice(0,10)
     );
     if (expInput === null) { fnvFiltrarUsuarios(); return; } // cancelado
-    const d = expInput.trim() ? new Date(expInput.trim()) : new Date(Date.now() + 31 * 86400000);
+    // "AAAA-MM-DD" vira o FIM do dia no horário local (antes virava meia-noite UTC,
+    // ou seja, 21h do dia anterior no Brasil, e o plano acabava um dia antes).
+    const mData = expInput.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const d = mData ? new Date(+mData[1], +mData[2] - 1, +mData[3], 23, 59, 59)
+                    : (expInput.trim() ? new Date(expInput.trim()) : new Date(Date.now() + 31 * 86400000));
     planoExpira = isNaN(d.getTime()) ? new Date(Date.now() + 31 * 86400000).toISOString() : d.toISOString();
   }
 
@@ -1746,9 +1750,12 @@ window.fnvLimparLogsAntigos = async function() {
   const limite = new Date(Date.now() - 30*86400000);
   const snap = await db.collection('chatbot_logs').where('ts','<',limite).get();
   if (snap.empty) { toast('Nenhum log antigo encontrado'); return; }
-  const batch = db.batch();
-  snap.docs.forEach(d => batch.delete(d.ref));
-  await batch.commit();
+  // O Firestore aceita no máximo 500 operações por lote: apaga em blocos de 400.
+  for (let i = 0; i < snap.docs.length; i += 400) {
+    const batch = db.batch();
+    snap.docs.slice(i, i + 400).forEach(d => batch.delete(d.ref));
+    await batch.commit();
+  }
   toast(`${snap.size} logs deletados`);
   loadChatLogs();
 };
