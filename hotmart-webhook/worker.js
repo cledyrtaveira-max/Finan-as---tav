@@ -142,7 +142,7 @@ export default {
 
     try {
       if (ATIVAR.includes(evento))   await setPlano(env, email, plano, compra);
-      if (CANCELAR.includes(evento)) await setPlano(env, email, 'gratuito', compra);
+      if (CANCELAR.includes(evento)) await cancelarPlano(env, email, evento, plano, compra);
       // Indique e Ganhe: o indicador só ganha depois que o pagamento do indicado foi
       // CONFIRMADO e o prazo de garantia passou (PURCHASE_COMPLETE). Estorno/chargeback
       // depois disso desfaz o bônus.
@@ -262,6 +262,42 @@ async function verifyFirebaseToken(idToken, projectId) {
     if (d.error || !d.users?.length) return null;
     return d.users[0].localId;
   } catch { return null; }
+}
+
+
+// ── Cancelamento seguro ─────────────────────────────────────────────
+// - SUBSCRIPTION_CANCELLATION: o cliente só desligou a renovação. Ele já pagou o período
+//   atual, então mantém o plano até "planoExpira" (o app já trata a expiração).
+// - Cancelamento/estorno/chargeback: rebaixa para gratuito, MAS só se o plano atual do
+//   usuário for o do produto cancelado. Assim, cancelar o Básico não derruba quem hoje
+//   tem o Premium.
+async function cancelarPlano(env, email, evento, planoProduto, compra) {
+  if (evento === 'SUBSCRIPTION_CANCELLATION') return;
+  const token = await getToken(env);
+  const r1 = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/accounts:lookup`, {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: [email] })
+  });
+  const d1 = await r1.json();
+  const uid = d1.users?.[0]?.localId;
+  if (!uid) {
+    // Sem conta ainda: apaga/neutraliza a compra pendente.
+    await setPlano(env, email, 'gratuito', compra);
+    return;
+  }
+  const r2 = await fetch(
+    `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${uid}?mask.fieldPaths=plano`,
+    { headers: { 'Authorization': 'Bearer ' + token } }
+  );
+  const planoAtual = r2.ok ? ((await r2.json()).fields?.plano?.stringValue || 'gratuito') : null;
+  if (planoAtual === null) throw new Error('Não foi possível ler o plano atual (HTTP ' + r2.status + ')');
+  // Produto desconhecido ou plano diferente do cancelado: não mexe.
+  if (!planoProduto || planoAtual !== planoProduto) {
+    console.log(`[cancelar] ignorado: atual=${planoAtual} produto=${planoProduto}`);
+    return;
+  }
+  await setPlano(env, email, 'gratuito', compra);
 }
 
 async function setPlano(env, email, plano, compra) {

@@ -107,13 +107,14 @@ export default {
       let body;
       try { body = await request.json(); } catch { return new Response('Invalid JSON', { status: 400 }); }
 
-      // SEC-05: Verificar Firebase ID token
+      // SEC-05: o chat exige usuário autenticado (antes, sem token, respondia mesmo assim
+      // e qualquer pessoa gastava a cota de IA).
       const chatToken = body.idToken || request.headers.get('Authorization')?.replace('Bearer ', '');
-      if (env.FIREBASE_PROJECT_ID && chatToken) {
-        const uid = await verifyFirebaseToken(chatToken, env.FIREBASE_PROJECT_ID);
-        if (!uid) {
-          return new Response(JSON.stringify({ error: 'Não autorizado' }), { status: 401, headers: cors });
-        }
+      if (!env.FIREBASE_PROJECT_ID) {
+        return new Response(JSON.stringify({ error: 'Servidor mal configurado' }), { status: 503, headers: cors });
+      }
+      if (!chatToken || !(await verifyFirebaseToken(chatToken, env.FIREBASE_PROJECT_ID))) {
+        return new Response(JSON.stringify({ error: 'Não autorizado' }), { status: 401, headers: cors });
       }
 
       const { pergunta, historico = [] } = body;
@@ -164,8 +165,10 @@ Responda em no máximo 3 frases curtas.` },
     // plano vindo do body do cliente é SEMPRE ignorado — evita escalação de privilégio.
     const idToken = body.idToken || request.headers.get('Authorization')?.replace('Bearer ', '');
     let verifiedUid = null;
+    let claims = null;
     if (env.FIREBASE_PROJECT_ID && idToken) {
-      verifiedUid = await verifyFirebaseToken(idToken, env.FIREBASE_PROJECT_ID);
+      claims = await verifyFirebaseClaims(idToken, env.FIREBASE_PROJECT_ID);
+      verifiedUid = claims?.uid || null;
       if (!verifiedUid) {
         return new Response(JSON.stringify({ error: 'Não autorizado' }), { status: 401, headers: cors });
       }
@@ -184,7 +187,7 @@ Responda em no máximo 3 frases curtas.` },
         );
         if (docR.ok) {
           const docData = await docR.json();
-          plano = docData.fields?.plano?.stringValue || 'gratuito';
+          plano = await planoEfetivo(docData.fields || {}, claims?.email, env, saToken);
         }
       } catch (_) { /* fallback: gratuito */ }
     }
@@ -347,19 +350,99 @@ async function hashSHA256(text) {
 
 // ── Verificar Firebase ID Token (SEC-05) ────────────────────────────
 // Usa a Firebase Auth REST API para validar o token sem SDK
-async function verifyFirebaseToken(idToken, projectId) {
+// ── Verificação real do ID token do Firebase (assinatura RS256 + claims) ─────────
+// O endpoint "tokeninfo" do Google não serve para tokens do Firebase; aqui validamos
+// a assinatura com as chaves públicas do securetoken e conferimos aud, iss e exp.
+let _jwks = null, _jwksEm = 0;
+async function chavesPublicas() {
+  if (_jwks && Date.now() - _jwksEm < 3600e3) return _jwks;
+  const r = await fetch('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com');
+  if (!r.ok) throw new Error('jwks ' + r.status);
+  _jwks = (await r.json()).keys || [];
+  _jwksEm = Date.now();
+  return _jwks;
+}
+function b64uBytes(str) {
+  let b = str.replace(/-/g, '+').replace(/_/g, '/');
+  while (b.length % 4) b += '=';
+  const bin = atob(b);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function verifyFirebaseClaims(idToken, projectId) {
   try {
-    const url = `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${projectId}`;
-    // Verificação via tokenInfo endpoint do Google
-    const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${idToken}`);
-    if (!r.ok) return null;
-    const data = await r.json();
-    // Verifica se o token é do projeto correto
-    if (data.aud !== projectId && !data.aud?.includes(projectId)) return null;
-    return data.sub || data.user_id || null;
-  } catch {
-    return null;
-  }
+    const partes = String(idToken).split('.');
+    if (partes.length !== 3) return null;
+    const dec = x => JSON.parse(new TextDecoder().decode(b64uBytes(x)));
+    const header = dec(partes[0]);
+    const payload = dec(partes[1]);
+    if (header.alg !== 'RS256' || !header.kid) return null;
+    const agora = Math.floor(Date.now() / 1000);
+    if (payload.aud !== projectId) return null;
+    if (payload.iss !== 'https://securetoken.google.com/' + projectId) return null;
+    if (!payload.sub || typeof payload.sub !== 'string') return null;
+    if (!payload.exp || payload.exp < agora) return null;
+    if (payload.iat && payload.iat > agora + 300) return null;
+    const jwk = (await chavesPublicas()).find(k => k.kid === header.kid);
+    if (!jwk) return null;
+    const chave = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+    const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', chave, b64uBytes(partes[2]),
+      new TextEncoder().encode(partes[0] + '.' + partes[1]));
+    if (!ok) return null;
+    return { uid: payload.sub, email: payload.email ? String(payload.email).toLowerCase() : null,
+             emailVerified: payload.email_verified === true };
+  } catch { return null; }
+}
+async function verifyFirebaseToken(idToken, projectId) {
+  const c = await verifyFirebaseClaims(idToken, projectId);
+  return c ? c.uid : null;
+}
+
+// ── Plano efetivo: o mesmo critério do app (vencimento, bônus, vitalício, teste de 7 dias) ──
+const ADMINS_VITALICIOS = ['cledyrtaveira@gmail.com'];
+const PLANOS_VALIDOS = ['gratuito', 'pro', 'familia', 'premium'];
+async function planoEfetivo(f, email, env, saToken) {
+  try {
+    if (email && ADMINS_VITALICIOS.includes(email)) return 'premium';
+    // Vitalícios gerenciados pelo painel admin
+    if (email) {
+      try {
+        const r = await fetch(
+          `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/admin_config/vitalicios`,
+          { headers: { 'Authorization': 'Bearer ' + saToken } });
+        if (r.ok) {
+          const d = (await r.json()).fields || {};
+          const itens = d.lista?.arrayValue?.values || [];
+          for (const it of itens) {
+            const m = it.mapValue?.fields || {};
+            if ((m.email?.stringValue || '').toLowerCase() === email) {
+              const pl = m.plano?.stringValue;
+              if (PLANOS_VALIDOS.includes(pl)) return pl;
+            }
+          }
+          const emails = (d.emails?.arrayValue?.values || []).map(v => (v.stringValue || '').toLowerCase());
+          if (emails.includes(email)) return 'premium';
+        }
+      } catch (_) { /* segue para as demais regras */ }
+    }
+    const agora = Date.now();
+    const plano = f.plano?.stringValue;
+    if (plano && plano !== 'gratuito' && PLANOS_VALIDOS.includes(plano)) {
+      const exp = f.planoExpira?.stringValue ? Date.parse(f.planoExpira.stringValue) : NaN;
+      if (isNaN(exp) || exp >= agora) return plano;   // sem data ou ainda dentro do prazo
+    }
+    const bonus = f.planoBonus?.stringValue;
+    const bonusExp = f.planoBonusExpira?.stringValue ? Date.parse(f.planoBonusExpira.stringValue) : NaN;
+    if (bonus && PLANOS_VALIDOS.includes(bonus) && !isNaN(bonusExp) && bonusExp > agora) return bonus;
+    // Teste de 7 dias: tudo liberado (igual ao app)
+    const criado = f.criado?.timestampValue || f.criado?.stringValue;
+    if (criado) {
+      const diff = agora - Date.parse(criado);
+      if (diff >= 0 && diff <= 7 * 864e5) return 'premium';
+    }
+  } catch (_) { /* cai no gratuito */ }
+  return 'gratuito';
 }
 
 // ── Google OAuth2 JWT para FCM v1 ───────────────────────────────────

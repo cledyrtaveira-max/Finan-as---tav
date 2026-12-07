@@ -17,8 +17,21 @@ service cloud.firestore {
             'bonusDias', 'bonusDiasAtualizadoEm',
             // C2: "criado" e "email" não podem ser alterados após a criação
             // I12: "codigoIndicacao" e "diasAcesso" também protegidos
-            'criado', 'email', 'codigoIndicacao', 'diasAcesso'
+            'criado', 'email', 'codigoIndicacao'
           ]);
+    }
+
+    // diasAcesso é gravado pelo próprio app (dias de uso). Como a recompensa de indicação
+    // só depende de compra confirmada, adulterar esse campo não rende nada; mesmo assim
+    // validamos o formato: lista com no máximo 60 itens.
+    function diasAcessoValido() {
+      return !request.resource.data.keys().hasAny(['diasAcesso'])
+          || (request.resource.data.diasAcesso is list && request.resource.data.diasAcesso.size() <= 60);
+    }
+
+    // Limite de membros por plano do dono da família (igual ao app).
+    function limiteFamilia(plano) {
+      return (plano == 'familia' || plano == 'premium') ? 6 : (plano == 'pro' ? 2 : 0);
     }
 
     // ── Helper: verifica se a conta do usuário está bloqueada ──────
@@ -52,6 +65,7 @@ service cloud.firestore {
         || (request.auth != null
             && request.auth.uid == uid
             && !camposProtegidosAlterados()
+            && diasAcessoValido()
             && contaNaoBloqueada(uid));
 
       // ── Subcoleções do usuário — admin lê/escreve tudo ──────────────
@@ -66,27 +80,9 @@ service cloud.firestore {
       }
     }
 
-    // ── Lançamentos ──────────────────────────────────────────────────
-    match /users/{uid}/lancamentos/{docId} {
-      allow read, write: if (request.auth != null && request.auth.uid == uid)
-                          || isAdmin();
-    }
-    match /users/{uid}/metas/{docId} {
-      allow read, write: if (request.auth != null && request.auth.uid == uid)
-                          || isAdmin();
-    }
-    match /users/{uid}/familia/{docId} {
-      allow read, write: if (request.auth != null && request.auth.uid == uid)
-                          || isAdmin();
-    }
-    match /users/{uid}/dividas/{docId} {
-      allow read, write: if (request.auth != null && request.auth.uid == uid)
-                          || isAdmin();
-    }
-    match /users/{uid}/config/{docId} {
-      allow read, write: if (request.auth != null && request.auth.uid == uid)
-                          || isAdmin();
-    }
+    // Lançamentos, metas, família, dívidas e config são cobertos pela regra genérica
+    // de subcoleções acima (que respeita o bloqueio da conta). Antes havia regras
+    // específicas aqui que deixavam usuário bloqueado continuar gravando.
 
     // ── Família compartilhada ─────────────────────────────────────────
     // C1 FIX: membros da família (não só o dono) podem ler e escrever
@@ -108,7 +104,12 @@ service cloud.firestore {
       allow list: if false;
 
       // Criação: o próprio usuário autenticado cria a família
-      allow create: if request.auth != null;
+      // O planoDono só o Worker grava; o dono entra sozinho como único membro.
+      allow create: if request.auth != null
+        && request.resource.data.donoUid == request.auth.uid
+        && request.resource.data.criador == request.auth.uid
+        && request.resource.data.membros == [request.auth.uid]
+        && !request.resource.data.keys().hasAny(['planoDono']);
 
       // Atualização do doc principal:
       // - dono/criador/admin: livre (inclui remover membros);
@@ -117,8 +118,13 @@ service cloud.firestore {
       //   donoUid, criador nem remover outras pessoas.
       allow update: if request.auth != null
         && (isAdmin()
-            || resource.data.donoUid == request.auth.uid
-            || resource.data.criador == request.auth.uid
+            // dono/criador: não muda planoDono e não passa do limite do plano
+            // (pode sempre reduzir a lista de membros).
+            || ((resource.data.donoUid == request.auth.uid
+                 || resource.data.criador == request.auth.uid)
+                && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['planoDono'])
+                && (request.resource.data.membros.size() <= resource.data.membros.size()
+                    || request.resource.data.membros.size() <= limiteFamilia(resource.data.get('planoDono', 'pro'))))
             || (resource.data.membros.hasAny([request.auth.uid])
                 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membros'])
                 && request.resource.data.membros.toSet()
@@ -128,7 +134,7 @@ service cloud.firestore {
                 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membros'])
                 && request.resource.data.membros.toSet()
                    == resource.data.membros.toSet().union([request.auth.uid].toSet())
-                && request.resource.data.membros.size() <= 6));
+                && request.resource.data.membros.size() <= limiteFamilia(resource.data.get('planoDono', 'pro'))));
 
       // Subcoleções da família (lançamentos, config, metas, etc.)
       // C1 FIX: qualquer membro pode ler/escrever, não apenas o dono
@@ -203,8 +209,15 @@ service cloud.firestore {
     // O documento 'vitalicios' é lido pelo app no login para saber se o usuário
     // tem acesso cortesia. Os demais docs continuam restritos a admin.
     match /admin_config/{docId} {
-      allow read: if isAdmin()
-        || (request.auth != null && docId == 'vitalicios');
+      allow read, write: if isAdmin();
+    }
+
+    // Consulta individual de acesso cortesia: o ID do documento é o SHA-256 do e-mail em
+    // minúsculas. Qualquer usuário logado só consegue PEGAR o seu próprio (não há listagem),
+    // então a lista de e-mails dos vitalícios deixa de ser pública.
+    match /vitalicios_lookup/{emailHash} {
+      allow get: if request.auth != null;
+      allow list: if isAdmin();
       allow write: if isAdmin();
     }
 

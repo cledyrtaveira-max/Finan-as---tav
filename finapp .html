@@ -4376,7 +4376,7 @@ Abraços!</div>
     <p style="font-size:13px;color:var(--fg2);margin:0 0 16px">Digite o código que seu parceiro(a) gerou para unir vocês no mesmo orçamento.</p>
     <div class="field">
       <label>Código da família</label>
-      <input id="entrar-familia-cod" type="text" maxlength="10" placeholder="Ex: FIN-4829" style="font-size:22px;font-weight:700;text-align:center;letter-spacing:4px;text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+      <input id="entrar-familia-cod" type="text" maxlength="14" placeholder="Ex: FIN-K7M2Q9RD" style="font-size:22px;font-weight:700;text-align:center;letter-spacing:4px;text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
     </div>
     <div id="entrar-familia-erro" style="display:none;font-size:12px;color:var(--red);margin-top:-8px;margin-bottom:8px"></div>
     <div class="modal-actions">
@@ -4768,6 +4768,7 @@ fbAuth.onAuthStateChanged(async function(user) {
   if (user) {
     usuarioAtivo = user.uid;
     window.usuarioEmail = user.email || '';
+    if (window._carregarVitalicioProprio) window._carregarVitalicioProprio(window.usuarioEmail);
     logado = true;
     document.getElementById('login-screen').classList.add('hidden');
     // Verifica versão — exibe modal se houver atualização
@@ -13243,7 +13244,11 @@ renderDashboard = function() {
 function gerarCodigo() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let cod = 'FIN-';
-  for (let i = 0; i < 4; i++) cod += chars[Math.floor(Math.random() * chars.length)];
+  // 8 caracteres (32^8 ≈ 1 trilhão de combinações) com aleatoriedade criptográfica:
+  // com 4 caracteres era possível adivinhar um código e entrar na família de outra pessoa.
+  const r = new Uint32Array(8);
+  crypto.getRandomValues(r);
+  for (let i = 0; i < 8; i++) cod += chars[r[i] % chars.length];
   return cod;
 }
 
@@ -13723,17 +13728,23 @@ const ADMINS_VITALICIOS = [
 
 // Lista dinâmica carregada do Firestore (admin_config/vitalicios)
 window._vitalicios = null;
-// Promise que resolve quando os vitalicios foram carregados (evita race condition)
-window._vitaliciosPromise = (async function fnvCarregarVitaliciosApp() {
-  try {
-    const doc = await fbDb.collection('admin_config').doc('vitalicios').get();
-    if (doc.exists) {
-      const d = doc.data();
-      window._vitalicios = d.lista || (d.emails ? d.emails.map(e => ({ email: e, plano: 'premium' })) : null);
-    }
-  } catch(e) {}
-  if (!window._vitalicios) window._vitalicios = [];
-})();
+// A lista de vitalícios não é mais pública: o app consulta só o documento do próprio
+// e-mail (vitalicios_lookup/<sha256 do e-mail>). Chamado após o login.
+window._vitaliciosPromise = Promise.resolve();
+window._carregarVitalicioProprio = function(email) {
+  email = String(email || '').trim().toLowerCase();
+  window._vitaliciosPromise = (async function fnvCarregarVitalicioProprio() {
+    window._vitalicios = [];
+    try {
+      if (!email) return;
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email));
+      const hash = Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, '0')).join('');
+      const doc = await fbDb.collection('vitalicios_lookup').doc(hash).get();
+      if (doc.exists) window._vitalicios = [{ email: email, plano: (doc.data() || {}).plano || 'premium' }];
+    } catch(e) {}
+  })();
+  return window._vitaliciosPromise;
+};
 
 // ── Verificar se teste de 7 dias ainda está ativo ────────────────
 window.testeAtivo = function() {

@@ -698,6 +698,7 @@ async function fnvCarregarVitalicios() {
     }
   } catch(e) {}
   fnvRenderVitalicios();
+  fnvSincronizarLookupVitalicios();
 }
 
 const VIT_PLANO_LABEL = { gratuito:'Grátis', pro:'Básico', familia:'Família', premium:'Premium' };
@@ -743,6 +744,29 @@ async function fnvSalvarVitalicios() {
   const valorEl = document.getElementById('vit-valor-input');
   const valor = valorEl ? parseFloat(valorEl.value) || 0 : 0;
   await db.collection('admin_config').doc('vitalicios').set({ lista: vitalicios, valorManutencao: valor }, { merge: true });
+  await fnvSincronizarLookupVitalicios();
+}
+
+// O app não pode mais ler a lista de e-mails (admin_config é só do admin). Em vez disso
+// cada usuário consulta o documento vitalicios_lookup/<sha256 do próprio e-mail>.
+async function fnvSha256(txt) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function fnvSincronizarLookupVitalicios() {
+  try {
+    const col = db.collection('vitalicios_lookup');
+    const desejado = {};
+    for (const v of vitalicios) {
+      const e = String(v.email || '').trim().toLowerCase();
+      if (e) desejado[await fnvSha256(e)] = v.plano || 'premium';
+    }
+    const existentes = await col.get();
+    const batch = db.batch();
+    existentes.docs.forEach(d => { if (!(d.id in desejado)) batch.delete(d.ref); });
+    Object.entries(desejado).forEach(([h, plano]) => batch.set(col.doc(h), { plano }));
+    await batch.commit();
+  } catch(e) { console.warn('sync vitalicios_lookup:', e.message); }
 }
 
 window.fnvSalvarValorVit = async function() {
