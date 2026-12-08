@@ -4716,7 +4716,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.28'; // dashboard mobile + simulador dívidas + categorias custom + PDF melhorado
+const APP_VERSION = 'v5.29'; // Filanzin IA financeira — chat com contexto financeiro do usuário
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -18510,7 +18510,7 @@ window.initCrispSeElegivel = function() {
 };
 </script>
 
-<!-- ── Chatbot Finanvô (IA de Suporte) ───────────────────────────── -->
+<!-- ── Filanzin — IA Financeira Pessoal (v5.29) ──────────────────── -->
 <style>
 #fnv-chat-bubble {
   /* I15 FIX: posição padrão (desktop) */
@@ -18629,21 +18629,39 @@ window.initCrispSeElegivel = function() {
   font-family: inherit; font-weight: 600;
 }
 #fnv-chat-human button:hover { background: #6c63ff; color: #fff; }
+
+/* Filanzin — sugestões rápidas */
+.fnv-sugestoes { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 8px 8px; }
+.fnv-sug-btn {
+  font-size: 11px; padding: 5px 10px; border-radius: 20px;
+  border: 1px solid rgba(108,99,255,.5); background: rgba(108,99,255,.1);
+  color: #a0a8ff; cursor: pointer; transition: .15s; white-space: nowrap;
+}
+.fnv-sug-btn:hover { background: #6c63ff; color: #fff; border-color: #6c63ff; }
+
+/* Filanzin — nome no header */
+#fnv-chat-header .fnv-name { font-weight: 800; font-size: 15px; letter-spacing: .3px; }
+#fnv-chat-header { background: linear-gradient(135deg, #4f46e5 0%, #6c63ff 60%, #48cfad 100%); }
+
+/* Filanzin — markdown básico nas respostas */
+.fnv-bubble strong { color: #c4b5fd; font-weight: 700; }
+.fnv-bubble em { color: #94a3b8; font-style: italic; }
+.fnv-bubble br { display: block; content: ""; margin-top: 4px; }
 </style>
 
 <!-- Botão flutuante -->
-<button id="fnv-chat-bubble" onclick="fnvToggleChat()" aria-label="Suporte Finanvô">
-  <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+<button id="fnv-chat-bubble" onclick="fnvToggleChat()" aria-label="Filanzin IA">
+  <svg viewBox="0 0 24 24" style="width:28px;height:28px;fill:#fff"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
   <span class="fnv-notif" id="fnv-notif">1</span>
 </button>
 
 <!-- Janela do chat -->
 <div id="fnv-chat-box">
   <div id="fnv-chat-header">
-    <div class="fnv-avatar">🤖</div>
+    <div class="fnv-avatar" style="font-size:22px;width:36px;height:36px;background:rgba(255,255,255,.18);border-radius:50%;display:flex;align-items:center;justify-content:center">🧠</div>
     <div class="fnv-info">
-      <div class="fnv-name">Assistente Finanvô</div>
-      <div class="fnv-status">Online agora</div>
+      <div class="fnv-name">Filanzin</div>
+      <div class="fnv-status">IA financeira • online</div>
     </div>
     <button class="fnv-close" onclick="fnvToggleChat()">✕</button>
   </div>
@@ -18682,9 +18700,28 @@ window.initCrispSeElegivel = function() {
   function fnvBoasVindas() {
     const nome = (typeof fbAuth !== 'undefined' && fbAuth.currentUser)
       ? (fbAuth.currentUser.displayName || '').split(' ')[0] : '';
-    const saudacao = nome ? `Olá, ${nome}! 👋` : 'Olá! 👋';
-    fnvAddMsg('bot', `${saudacao} Sou o assistente do Finanvô. Como posso te ajudar hoje?`);
+    const saudacao = nome ? `Olá, ${nome}!` : 'Olá!';
+    fnvAddMsg('bot', `${saudacao} 🧠 Sou o <strong>Filanzin</strong>, sua IA financeira pessoal.<br><br>Posso analisar seus gastos, sugerir estratégias, simular cenários e te ajudar a tomar as melhores decisões com seu dinheiro.<br><br>O que você quer saber?`);
+    // Sugestões rápidas
+    setTimeout(() => {
+      const msgs = document.getElementById('fnv-chat-msgs');
+      const sugs = document.createElement('div');
+      sugs.className = 'fnv-sugestoes';
+      sugs.innerHTML = [
+        'Como está meu mês?',
+        'Onde estou gastando mais?',
+        'Como quitar minhas dívidas?',
+        'Como posso economizar?'
+      ].map(s => `<button class="fnv-sug-btn" onclick="fnvSugestao('${s}')">${s}</button>`).join('');
+      msgs.appendChild(sugs);
+      msgs.scrollTop = msgs.scrollHeight;
+    }, 400);
   }
+
+  window.fnvSugestao = function(texto) {
+    document.getElementById('fnv-chat-input').value = texto;
+    window.fnvEnviar();
+  };
 
   function fnvAddMsg(tipo, texto, mostrarHumano) {
     const msgs = document.getElementById('fnv-chat-msgs');
@@ -18737,10 +18774,34 @@ window.initCrispSeElegivel = function() {
           _chatIdToken = await fbAuth.currentUser.getIdToken();
         }
       } catch(_e) {}
+      // Coleta contexto financeiro do usuário para o Filanzin
+      let ctxFinanceiro = null;
+      try {
+        const mesAtual = mesSelecionado || new Date().toLocaleString('pt-BR',{month:'long'});
+        const anoAtual = anoSelecionado || new Date().getFullYear();
+        if (typeof coletarDadosMesIA === 'function') {
+          const dm = coletarDadosMesIA(mesAtual, anoAtual);
+          const ctx = typeof coletarContextoIA === 'function' ? coletarContextoIA(mesAtual, anoAtual, dm) : {};
+          ctxFinanceiro = {
+            mes: mesAtual, ano: anoAtual,
+            entradas: dm.entradas, saidas: dm.saidas, saldo: dm.saldo,
+            gastos: dm.gastos, dividasMes: dm.dividasMes,
+            categorias: dm.categorias ? dm.categorias.slice(0,8) : [],
+            historico6m: ctx.historicoPeriodos || ctx.hist || [],
+            despMedia: ctx.despMedia || 0,
+            sobraMedia: ctx.sobraMedia || 0,
+            dividasTotais: ctx.dividasTotais || 0,
+            investido: ctx.investido || 0,
+            objetivos: ctx.objetivos ? ctx.objetivos.slice(0,5) : []
+          };
+        }
+      } catch(_e) {}
+      const nome = (typeof fbAuth !== 'undefined' && fbAuth.currentUser)
+        ? (fbAuth.currentUser.displayName || '').split(' ')[0] : '';
       const r = await fetch(IA_CHAT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pergunta, historico: historico.slice(-8), idToken: _chatIdToken })
+        body: JSON.stringify({ pergunta, historico: historico.slice(-8), idToken: _chatIdToken, contextoFinanceiro: ctxFinanceiro, nomeUsuario: nome, modo: 'filanzin' })
       });
       const data = await r.json();
       fnvTyping(false);
