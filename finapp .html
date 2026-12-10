@@ -4716,7 +4716,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.29'; // Filanzin IA financeira — chat com contexto financeiro do usuário
+const APP_VERSION = 'v5.30'; // Filanzin integrado às análises IA — botão "Perguntar" em cada análise
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -15763,8 +15763,23 @@ function iaBarra(label, val, max, cor) {
     </div>
   </div>`;
 }
+// Contexto da análise atual para o Filanzin
+let _filanzinContextoAnalise = null;
+
 function iaRodape(tipo) {
-  return `<div style="font-size:11px;color:var(--fg3);text-align:center;padding:10px 0 2px">🤖 ${tipo} · Finanvô IA</div>`;
+  return `
+    <div style="margin-top:16px;padding:12px 14px;background:linear-gradient(135deg,rgba(79,127,255,.08),rgba(0,201,167,.08));border:1px solid rgba(79,127,255,.18);border-radius:12px;display:flex;align-items:center;gap:10px">
+      <div style="font-size:22px">🧠</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;font-weight:700;color:var(--fg1)">Quer entender mais fundo?</div>
+        <div style="font-size:11px;color:var(--fg3);margin-top:1px">Filanzin explica, dá estratégias e responde suas dúvidas</div>
+      </div>
+      <button onclick="fnvAbrirComAnalise('${tipo}')"
+        style="padding:8px 14px;background:linear-gradient(135deg,#5b4fff,#00c9a7);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0">
+        💬 Perguntar
+      </button>
+    </div>
+    <div style="font-size:10px;color:var(--fg3);text-align:center;padding:8px 0 2px">🤖 ${tipo} · Finanvô IA</div>`;
 }
 
 // ── 1. RAIO-X DO DINHEIRO ────────────────────────────────────────────
@@ -18697,6 +18712,35 @@ window.initCrispSeElegivel = function() {
     }
   };
 
+  // Abre o Filanzin já contextualizado com a análise que o usuário acabou de ver
+  window.fnvAbrirComAnalise = function(tipoAnalise) {
+    // Captura o texto da análise renderizada para enviar como contexto
+    const resultadoEl = document.getElementById('ia-resultado');
+    const textoAnalise = resultadoEl ? resultadoEl.innerText.substring(0, 1500) : '';
+    _filanzinContextoAnalise = { tipo: tipoAnalise, resumo: textoAnalise };
+
+    // Abre o chat
+    if (!chatAberto) {
+      chatAberto = true;
+      document.getElementById('fnv-chat-box').classList.add('open');
+      document.getElementById('fnv-notif').classList.remove('show');
+    }
+    if (!inicializado) { inicializado = true; fnvBoasVindas(); }
+
+    // Injeta mensagem inicial contextualizada
+    const msgs = document.getElementById('fnv-chat-msgs');
+    const nomes = {
+      'Raio-X do Dinheiro': 'o Raio-X do seu dinheiro',
+      'Detector de Vazamento': 'o Detector de Vazamento',
+      'Zerando Dívidas': 'o plano de Zerando Dívidas',
+      'Orçamento Real 50/30/20': 'o Orçamento Real 50/30/20',
+      'Primeiro Milhão': 'o plano Primeiro Milhão',
+    };
+    const nomeAmigavel = nomes[tipoAnalise] || `a análise ${tipoAnalise}`;
+    fnvAddMsg('bot', `Vi que você analisou ${nomeAmigavel}! 🧠 O que quer entender melhor — quer uma estratégia específica, tirar dúvidas ou saber como agir agora?`);
+    document.getElementById('fnv-chat-input').focus();
+  };
+
   function fnvBoasVindas() {
     const nome = (typeof fbAuth !== 'undefined' && fbAuth.currentUser)
       ? (fbAuth.currentUser.displayName || '').split(' ')[0] : '';
@@ -18801,7 +18845,7 @@ window.initCrispSeElegivel = function() {
       const r = await fetch(IA_CHAT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pergunta, historico: historico.slice(-8), idToken: _chatIdToken, contextoFinanceiro: ctxFinanceiro, nomeUsuario: nome, modo: 'filanzin' })
+        body: JSON.stringify({ pergunta, historico: historico.slice(-8), idToken: _chatIdToken, contextoFinanceiro: ctxFinanceiro, nomeUsuario: nome, modo: 'filanzin', contextoAnalise: _filanzinContextoAnalise || null })
       });
       const data = await r.json();
       fnvTyping(false);
