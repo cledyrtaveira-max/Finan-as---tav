@@ -286,6 +286,7 @@ select.search-input{cursor:pointer;}
     <div class="tab" onclick="fnvTab('financeiro',this)">💰 Financeiro</div>
     <div class="tab" onclick="fnvTab('perfil-base',this)">🎯 Perfil Base</div>
     <div class="tab" onclick="fnvTab('chatbot',this)">💬 Chatbot</div>
+    <div class="tab" onclick="fnvTab('ia-admin',this)">🧠 IA Ops</div>
     <div class="tab" onclick="fnvTab('config',this)">⚙️ Config</div>
   </div>
 
@@ -500,7 +501,171 @@ select.search-input{cursor:pointer;}
       </div>
 
       <!-- ── CONFIG ── -->
-      <div class="tab-panel" id="panel-config">
+      <!-- ── IA Ops — Assistente Claude para Operações ──────────────────── -->
+<div class="tab-panel" id="panel-ia-admin">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px">
+    <div style="font-size:28px">🧠</div>
+    <div>
+      <div style="font-size:18px;font-weight:800;color:var(--fg1)">Assistente IA — Operações</div>
+      <div style="font-size:13px;color:var(--fg3)">Analise métricas, usuários e tome decisões com auxílio do Claude</div>
+    </div>
+  </div>
+
+  <!-- Sugestões rápidas -->
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px">
+    <button class="ia-adm-sug" onclick="iaAdmSugestao('Resuma os KPIs do app hoje: total de usuários, planos ativos e novos cadastros.')">📊 KPIs do dia</button>
+    <button class="ia-adm-sug" onclick="iaAdmSugestao('Quais usuários podem estar com problemas ou inativos? Como eu posso reengajá-los?')">🔍 Usuários inativos</button>
+    <button class="ia-adm-sug" onclick="iaAdmSugestao('Analise a conversão de plano gratuito para pago. O que posso fazer para aumentar?')">💰 Conversão de planos</button>
+    <button class="ia-adm-sug" onclick="iaAdmSugestao('Que melhorias de produto você sugere baseado no comportamento dos usuários?')">🚀 Sugestões de produto</button>
+    <button class="ia-adm-sug" onclick="iaAdmSugestao('Como posso reduzir o churn e aumentar a retenção dos usuários do Finanvô?')">📉 Reduzir churn</button>
+  </div>
+
+  <!-- Área de chat -->
+  <div id="ia-adm-msgs" style="
+    background:var(--bg2);border:1px solid var(--border);border-radius:16px;
+    min-height:300px;max-height:480px;overflow-y:auto;padding:16px;
+    display:flex;flex-direction:column;gap:12px;margin-bottom:12px
+  ">
+    <div class="ia-adm-msg bot">
+      <div class="ia-adm-av">🧠</div>
+      <div class="ia-adm-bubble">
+        Olá! Sou o assistente Claude para operações do Finanvô.<br><br>
+        Posso analisar métricas, sugerir estratégias, revisar dados de usuários e te ajudar a tomar as melhores decisões para o app.<br><br>
+        <strong>Use as sugestões rápidas acima ou escreva sua pergunta.</strong><br><br>
+        ⚠️ <em>Para ativar, configure a chave ANTHROPIC_API_KEY no Worker finanvo-ia.</em>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div style="display:flex;gap:8px;align-items:flex-end">
+    <textarea id="ia-adm-input" placeholder="Pergunte sobre métricas, usuários, estratégia…" rows="2"
+      style="flex:1;padding:10px 14px;border-radius:12px;border:1px solid var(--border);
+             background:var(--bg3);color:var(--fg1);font-size:13px;resize:none;font-family:inherit;
+             line-height:1.5;outline:none;"
+      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();iaAdmEnviar()}"
+      oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+    <button id="ia-adm-send" onclick="iaAdmEnviar()" style="
+      padding:10px 18px;border-radius:12px;border:none;cursor:pointer;font-weight:700;font-size:13px;
+      background:linear-gradient(135deg,#4f46e5,#6c63ff);color:#fff;white-space:nowrap;
+      transition:.15s;min-height:44px">
+      Enviar ✦
+    </button>
+  </div>
+  <div style="font-size:11px;color:var(--fg3);margin-top:8px">
+    Shift+Enter para nova linha • As respostas usam contexto dos dados do painel admin
+  </div>
+</div>
+
+<style>
+/* IA Ops — estilos */
+.ia-adm-sug {
+  font-size:12px;padding:6px 12px;border-radius:20px;cursor:pointer;transition:.15s;
+  border:1px solid rgba(108,99,255,.4);background:rgba(108,99,255,.08);color:#a0a8ff;
+}
+.ia-adm-sug:hover { background:#6c63ff;color:#fff;border-color:#6c63ff; }
+.ia-adm-msg { display:flex;gap:10px;align-items:flex-start; }
+.ia-adm-msg.user { flex-direction:row-reverse; }
+.ia-adm-av {
+  width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#48cfad);
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;
+}
+.ia-adm-bubble {
+  max-width:85%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.6;
+  background:var(--bg3);color:var(--fg1);border:1px solid var(--border);
+}
+.ia-adm-msg.user .ia-adm-bubble {
+  background:rgba(108,99,255,.15);border-color:rgba(108,99,255,.3);color:var(--fg1);
+}
+.ia-adm-bubble strong { color:#a0a8ff; }
+.ia-adm-bubble em { color:var(--fg3); }
+</style>
+
+<script>
+(function(){
+  const IA_ADMIN_URL = 'https://finanvo-ia.cledyrtaveira.workers.dev/admin';
+  let historicoAdmin = [];
+
+  function iaAdmAddMsg(tipo, html) {
+    const area = document.getElementById('ia-adm-msgs');
+    const div = document.createElement('div');
+    div.className = `ia-adm-msg ${tipo}`;
+    div.innerHTML = tipo === 'bot'
+      ? `<div class="ia-adm-av">🧠</div><div class="ia-adm-bubble">${html}</div>`
+      : `<div class="ia-adm-bubble">${html}</div>`;
+    area.appendChild(div);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function iaAdmTyping(show) {
+    let el = document.getElementById('ia-adm-typing');
+    if (show && !el) {
+      el = document.createElement('div');
+      el.id = 'ia-adm-typing';
+      el.className = 'ia-adm-msg bot';
+      el.innerHTML = `<div class="ia-adm-av">🧠</div><div class="ia-adm-bubble" style="color:var(--fg3);font-style:italic">Analisando…</div>`;
+      document.getElementById('ia-adm-msgs').appendChild(el);
+      document.getElementById('ia-adm-msgs').scrollTop = 9999;
+    } else if (!show && el) { el.remove(); }
+  }
+
+  window.iaAdmSugestao = function(texto) {
+    document.getElementById('ia-adm-input').value = texto;
+    iaAdmEnviar();
+  };
+
+  window.iaAdmEnviar = async function() {
+    const input = document.getElementById('ia-adm-input');
+    const btn = document.getElementById('ia-adm-send');
+    const pergunta = input.value.trim();
+    if (!pergunta || btn.disabled) return;
+
+    input.value = ''; input.style.height = 'auto';
+    btn.disabled = true;
+    iaAdmAddMsg('user', pergunta);
+    historicoAdmin.push({ role: 'user', content: pergunta });
+    iaAdmTyping(true);
+
+    try {
+      // Coleta dados do painel para contexto
+      const kpis = {
+        totalUsuarios: document.getElementById('kpi-total')?.textContent || '?',
+        planosPro: document.getElementById('kpi-pro')?.textContent || '?',
+        novos30d: document.getElementById('kpi-novos30')?.textContent || '?',
+        churn: document.getElementById('kpi-churn')?.textContent || '?',
+      };
+      const r = await fetch(IA_ADMIN_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pergunta,
+          historico: historicoAdmin.slice(-8),
+          dados: kpis,
+          contexto: 'admin-finanvo'
+        })
+      });
+      const data = await r.json();
+      iaAdmTyping(false);
+      const resposta = data.resposta || data.erro || 'Sem resposta do servidor.';
+      historicoAdmin.push({ role: 'assistant', content: resposta });
+      // Converte markdown básico
+      const html = resposta
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/\n/g, '<br>');
+      iaAdmAddMsg('bot', html);
+    } catch(e) {
+      iaAdmTyping(false);
+      iaAdmAddMsg('bot', '⚠️ Erro de conexão com o Worker. Verifique se a ANTHROPIC_API_KEY está configurada no Cloudflare.');
+    }
+
+    btn.disabled = false;
+  };
+})();
+</script>
+<!-- ── Fim IA Ops ──────────────────────────────────────────────────── -->
+
+<div class="tab-panel" id="panel-config">
         <div class="section-title" style="margin-top:0">Segurança</div>
         <div class="card" style="max-width:420px">
           <div style="font-size:14px;font-weight:700;margin-bottom:6px">PIN de acesso</div>
