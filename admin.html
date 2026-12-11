@@ -291,6 +291,7 @@ select.search-input{cursor:pointer;}
     <div class="tab" onclick="fnvTab('ia-admin',this)">🧠 IA Ops</div>
     <div class="tab" onclick="fnvTab('testes',this)">🔗 Links de teste</div>
     <div class="tab" onclick="fnvTab('uso',this)">📈 Uso</div>
+    <div class="tab" onclick="fnvTab('capacidade',this)">🧭 Capacidade</div>
     <div class="tab" onclick="fnvTab('verif',this)">✅ Teste de planos</div>
     <div class="tab" onclick="fnvTab('feedbacks',this)">💡 Sugestões <span id="fb-badge" style="display:none;background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-size:10px;margin-left:4px"></span></div>
     <div class="tab" onclick="fnvTab('config',this)">⚙️ Config</div>
@@ -721,6 +722,43 @@ select.search-input{cursor:pointer;}
   </div>
   <div class="section-title">📋 Roteiro antes de lançar (você faz, marca aqui)</div>
   <div class="card" id="verif-roteiro" style="padding:12px 16px"></div>
+</div>
+
+<div class="tab-panel" id="panel-capacidade">
+  <div class="section-title" style="margin-top:0">🧭 Capacidade: quantas pessoas o app aguenta sem custo</div>
+  <div class="card" style="padding:14px 16px;margin-bottom:12px">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px">
+      <label>Meu plano no Firebase:
+        <select id="cap-plano" class="search-input" style="max-width:140px;display:inline-block" onchange="fnvCapSalvarCfg()">
+          <option value="spark">Spark (grátis)</option><option value="blaze">Blaze (pago)</option></select></label>
+      <label>Limite de leituras/dia: <input id="cap-lim-l" class="search-input" type="number" style="max-width:110px;display:inline-block" onchange="fnvCapSalvarCfg()"></label>
+      <label>Limite de gravações/dia: <input id="cap-lim-g" class="search-input" type="number" style="max-width:110px;display:inline-block" onchange="fnvCapSalvarCfg()"></label>
+    </div>
+    <div style="font-size:11px;color:var(--fg3);margin-top:8px;line-height:1.5">Os limites do plano grátis (Spark) são 50.000 leituras e 20.000 gravações por dia, segundo o site oficial do Firebase. Se o plano for Blaze, o app não para, mas passar desses números começa a cobrar. Confira sempre no console do Firebase.</div>
+  </div>
+  <div class="card" style="padding:14px 16px;margin-bottom:12px"><div id="cap-hoje">Carregando…</div></div>
+  <div class="section-title">Quantas pessoas cabem</div>
+  <div class="card" style="padding:14px 16px;margin-bottom:12px"><div id="cap-cabem"></div></div>
+  <div class="section-title">Últimos 14 dias</div>
+  <div class="card" style="padding:4px 16px 8px"><div id="cap-hist"></div></div>
+  <div class="section-title">🛟 Plano de subida (em espera)</div>
+  <div class="card" style="padding:14px 16px;font-size:13px;line-height:1.7">
+    <div><strong>Quando usar:</strong> quando a barra ficar 🟡 por vários dias seguidos, ou 🔴 uma vez.</div>
+    <ol style="margin:8px 0 0 18px;padding:0">
+      <li>Abra o console do Firebase e entre no projeto do Finanvô.</li>
+      <li>No canto inferior esquerdo, toque em <strong>Fazer upgrade</strong> e escolha <strong>Blaze</strong>.</li>
+      <li>Cadastre o cartão. O plano Blaze mantém a cota grátis e cobra só o que passar dela.</li>
+      <li><strong>Antes de terminar:</strong> crie um <strong>alerta de orçamento</strong> (ex.: R$ 50 por mês) em Faturamento, para ser avisado por e-mail.</li>
+      <li>Volte aqui e troque "Meu plano" para Blaze.</li>
+    </ol>
+    <div style="margin-top:8px;color:var(--fg3);font-size:12px">O alerta de orçamento avisa, mas não bloqueia a cobrança. Por isso acompanhe esta tela.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <a class="btn-ghost" href="https://console.firebase.google.com/" target="_blank" rel="noopener">Abrir Firebase</a>
+      <a class="btn-ghost" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Abrir Cloudflare</a>
+      <a class="btn-ghost" href="https://console.anthropic.com/" target="_blank" rel="noopener">Abrir Anthropic</a>
+    </div>
+  </div>
+  <p style="font-size:11px;color:var(--fg3);margin-top:10px;line-height:1.5">Os números são uma <strong>estimativa feita pelo próprio app</strong> (conta leituras e gravações de cada pessoa e soma aqui). Servem de alarme; os valores exatos estão no console do Firebase. A medição começa quando cada pessoa abre a versão nova do app. A própria medição gasta pouco: cerca de 1 gravação a cada 10 minutos de uso por pessoa.</p>
 </div>
 
 <div class="tab-panel" id="panel-uso">
@@ -1743,6 +1781,15 @@ window.fnvAtencao = async function() {
     const pend = await db.collection('planos_pendentes').limit(50).get();
     if (pend.size) itens.push(['verif', '🛒', pend.size + (pend.size === 1 ? ' compra aguardando a pessoa criar a conta' : ' compras aguardando a pessoa criar a conta')]);
   } catch (e) {}
+  try {
+    const cfgC = window.fnvCapCfg || { limL: 50000, limG: 20000 };
+    const _h = new Date(); const dk = _h.getFullYear() + '-' + String(_h.getMonth() + 1).padStart(2, '0') + '-' + String(_h.getDate()).padStart(2, '0');
+    const dc = await db.collection('uso_diario').doc(dk).get();
+    if (dc.exists) {
+      const x = dc.data(); const pc = Math.max((x.leituras || 0) / cfgC.limL, ((x.gravacoes || 0) + (x.envios || 0)) / cfgC.limG) * 100;
+      if (pc >= 70) itens.push(['capacidade', pc >= 90 ? '🔴' : '🟡', 'Uso do Firebase hoje em ' + Math.round(pc) + '% do limite diário']);
+    }
+  } catch (e) {}
   const acabando = (todosUsuarios || []).filter(u => u.planoBonus && u.origemBonus === 'link-teste' && u.planoBonusExpira && new Date(u.planoBonusExpira) > agora && (new Date(u.planoBonusExpira) - agora) <= 7 * 86400000);
   if (acabando.length) itens.push(['testes', '⏳', acabando.length + (acabando.length === 1 ? ' teste termina' : ' testes terminam') + ' em até 7 dias: ' + acabando.slice(0, 3).map(u => String(u.nome || u.email || '').split(' ')[0]).join(', ')]);
   const parados = (todosUsuarios || []).filter(u => u.origemBonus === 'link-teste' && u.planoBonusExpira && new Date(u.planoBonusExpira) > agora && u.acessoUltimo && (agora - new Date(u.acessoUltimo)) > 7 * 86400000);
@@ -2034,6 +2081,70 @@ window.fnvSalvarLimitesIA = async function() {
     msg.style.color = 'var(--green)'; msg.textContent = '✓ Salvo. Já vale para todos.';
   } catch (e) { msg.style.color = 'var(--red)'; msg.textContent = 'Erro: ' + e.message; }
 };
+// ── Capacidade (estimativa de leituras/gravações do Firebase) ──────────
+window.fnvCapCfg = { plano: 'spark', limL: 50000, limG: 20000 };
+window.fnvCapSalvarCfg = async function() {
+  const c = window.fnvCapCfg;
+  c.plano = document.getElementById('cap-plano').value;
+  c.limL = Math.max(1, +document.getElementById('cap-lim-l').value || 50000);
+  c.limG = Math.max(1, +document.getElementById('cap-lim-g').value || 20000);
+  try { await db.collection('admin_config').doc('capacidade').set(c, { merge: true }); } catch (e) {}
+  fnvCapRender();
+};
+window.fnvCapCarregar = async function() {
+  try {
+    const d = await db.collection('admin_config').doc('capacidade').get();
+    if (d.exists) Object.assign(window.fnvCapCfg, d.data());
+  } catch (e) {}
+  document.getElementById('cap-plano').value = fnvCapCfg.plano || 'spark';
+  document.getElementById('cap-lim-l').value = fnvCapCfg.limL;
+  document.getElementById('cap-lim-g').value = fnvCapCfg.limG;
+  try {
+    const snap = await db.collection('uso_diario').orderBy(firebase.firestore.FieldPath.documentId(), 'desc').limit(14).get();
+    window.fnvCapDias = snap.docs.map(x => ({ dia: x.id, ...x.data() }));
+  } catch (e) { window.fnvCapDias = []; window.fnvCapErro = e.message; }
+  fnvCapRender();
+};
+window.fnvCapNivel = function(p) { return p >= 90 ? ['🔴', 'var(--red)', 'Suba o plano agora'] : p >= 70 ? ['🟡', '#f59e0b', 'Atenção'] : ['🟢', 'var(--green)', 'Tranquilo']; };
+window.fnvCapBarra = function(rot, v, lim) {
+  const p = Math.min(100, Math.round(v / lim * 100));
+  const n = fnvCapNivel(v / lim * 100);
+  return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>${rot}</span><span>${n[0]} ${v.toLocaleString('pt-BR')} de ${lim.toLocaleString('pt-BR')} (${Math.round(v / lim * 100)}%) · ${n[2]}</span></div><div style="height:10px;background:rgba(148,163,184,.18);border-radius:6px;overflow:hidden"><div style="height:100%;width:${p}%;background:${n[1]}"></div></div></div>`;
+};
+window.fnvCapAtivos = function(dia) {
+  return (todosUsuarios || []).filter(u => [].concat(u.acessoDias || [], u.diasAcesso || []).includes(dia)).length;
+};
+window.fnvCapRender = function() {
+  const c = fnvCapCfg, dias = window.fnvCapDias || [];
+  const hj = new Date(); const hoje = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0') + '-' + String(hj.getDate()).padStart(2, '0');
+  const h = dias.find(d => d.dia === hoje) || { leituras: 0, gravacoes: 0, envios: 0 };
+  const grav = (h.gravacoes || 0) + (h.envios || 0);
+  const ativos = fnvCapAtivos(hoje);
+  const hojeEl = document.getElementById('cap-hoje');
+  hojeEl.innerHTML = fnvCapBarra('📖 Leituras de hoje', h.leituras || 0, c.limL) + fnvCapBarra('✍️ Gravações de hoje', grav, c.limG)
+    + `<div style="font-size:12px;color:var(--fg3)">Pessoas que abriram o app hoje: <strong>${ativos}</strong> · Total de cadastrados: <strong>${(todosUsuarios || []).length}</strong>${window.fnvCapErro ? ' · <span style="color:var(--red)">Sem permissão para ler o uso: publique as regras novas.</span>' : ''}</div>`;
+  // média por pessoa ativa nos dias com dados
+  let sL = 0, sG = 0, sA = 0;
+  dias.forEach(d => { const a = fnvCapAtivos(d.dia); if (a > 0 && (d.leituras || 0) > 0) { sL += d.leituras; sG += (d.gravacoes || 0) + (d.envios || 0); sA += a; } });
+  const cab = document.getElementById('cap-cabem');
+  if (!sA) { cab.innerHTML = '<div style="font-size:13px;color:var(--fg3)">Ainda sem dados suficientes. Assim que as pessoas abrirem a versão nova do app, a média por pessoa aparece aqui.</div>'; }
+  else {
+    const mL = sL / sA, mG = sG / sA;
+    const cabeL = Math.floor(c.limL * 0.8 / mL), cabeG = Math.floor(c.limG * 0.8 / mG);
+    const cabe = Math.min(cabeL, cabeG);
+    const tot = (todosUsuarios || []).length || 1;
+    const pctAtivo = Math.min(1, Math.max(0.05, ativos / tot));
+    cab.innerHTML = `<div style="font-size:13px;line-height:1.7">Cada pessoa que abre o app gasta em média <strong>${Math.round(mL)} leituras</strong> e <strong>${Math.round(mG)} gravações</strong> por dia.<br>
+      Com folga de 20%, cabem cerca de <strong style="font-size:16px">${cabe.toLocaleString('pt-BR')} pessoas ativas por dia</strong> (limite pelas ${cabeL <= cabeG ? 'leituras' : 'gravações'}).<br>
+      Se ${Math.round(pctAtivo * 100)}% dos cadastrados abrirem o app por dia (como hoje), isso equivale a uns <strong>${Math.floor(cabe / pctAtivo).toLocaleString('pt-BR')} cadastrados</strong>.</div>`;
+  }
+  const hist = document.getElementById('cap-hist');
+  hist.innerHTML = dias.length ? dias.map(d => {
+    const a = fnvCapAtivos(d.dia); const g = (d.gravacoes || 0) + (d.envios || 0);
+    const n = fnvCapNivel(Math.max((d.leituras || 0) / c.limL, g / c.limG) * 100);
+    return `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>${n[0]} ${d.dia.split('-').reverse().join('/')}</span><span style="color:var(--fg3)">${(d.leituras || 0).toLocaleString('pt-BR')} leituras · ${g.toLocaleString('pt-BR')} gravações · ${a} ativos</span></div>`;
+  }).join('') : '<div style="padding:10px 0;font-size:13px;color:var(--fg3)">Sem registros ainda.</div>';
+};
 window.fnvTab = function(id, el) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -2043,6 +2154,7 @@ window.fnvTab = function(id, el) {
   if (id === 'feedbacks' && window.fnvFbCarregar) fnvFbCarregar();
   if (id === 'verif' && window.fnvVerifRoteiro) fnvVerifRoteiro();
   if (id === 'uso' && window.fnvUsoRender) fnvUsoRender();
+  if (id === 'capacidade' && window.fnvCapCarregar) fnvCapCarregar();
   if (id === 'config' && window.fnvCarregarLimitesIA) fnvCarregarLimitesIA();
 };
 
