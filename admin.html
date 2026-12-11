@@ -2099,10 +2099,11 @@ window.fnvCapCarregar = async function() {
   document.getElementById('cap-plano').value = fnvCapCfg.plano || 'spark';
   document.getElementById('cap-lim-l').value = fnvCapCfg.limL;
   document.getElementById('cap-lim-g').value = fnvCapCfg.limG;
+  window.fnvCapErro = null;
   try {
     const snap = await db.collection('uso_diario').orderBy(firebase.firestore.FieldPath.documentId(), 'desc').limit(14).get();
     window.fnvCapDias = snap.docs.map(x => ({ dia: x.id, ...x.data() }));
-  } catch (e) { window.fnvCapDias = []; window.fnvCapErro = e.message; }
+  } catch (e) { window.fnvCapDias = []; window.fnvCapErro = (e.code || '') + ' ' + (e.message || ''); }
   fnvCapRender();
 };
 window.fnvCapNivel = function(p) { return p >= 90 ? ['🔴', 'var(--red)', 'Suba o plano agora'] : p >= 70 ? ['🟡', '#f59e0b', 'Atenção'] : ['🟢', 'var(--green)', 'Tranquilo']; };
@@ -2122,7 +2123,7 @@ window.fnvCapRender = function() {
   const ativos = fnvCapAtivos(hoje);
   const hojeEl = document.getElementById('cap-hoje');
   hojeEl.innerHTML = fnvCapBarra('📖 Leituras de hoje', h.leituras || 0, c.limL) + fnvCapBarra('✍️ Gravações de hoje', grav, c.limG)
-    + `<div style="font-size:12px;color:var(--fg3)">Pessoas que abriram o app hoje: <strong>${ativos}</strong> · Total de cadastrados: <strong>${(todosUsuarios || []).length}</strong>${window.fnvCapErro ? ' · <span style="color:var(--red)">Sem permissão para ler o uso: publique as regras novas.</span>' : ''}</div>`;
+    + `<div style="font-size:12px;color:var(--fg3)">Pessoas que abriram o app hoje: <strong>${ativos}</strong> · Total de cadastrados: <strong>${(todosUsuarios || []).length}</strong>${window.fnvCapErro ? ' · <span style="color:var(--red)">Não consegui ler o uso (${esc(window.fnvCapErro)}). Se disser permission-denied, as regras novas não estão publicadas.</span>' : ''}</div>`;
   // média por pessoa ativa nos dias com dados
   let sL = 0, sG = 0, sA = 0;
   dias.forEach(d => { const a = fnvCapAtivos(d.dia); if (a > 0 && (d.leituras || 0) > 0) { sL += d.leituras; sG += (d.gravacoes || 0) + (d.envios || 0); sA += a; } });
