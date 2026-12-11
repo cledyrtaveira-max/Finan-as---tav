@@ -1825,6 +1825,9 @@ function fnvTesteParseTempo(t) {
 }
 window.fnvTesteEditar = async function(id) {
   const c = (window._testes || []).find(x => x.id === id); if (!c) return;
+  const nn = window.prompt('Nome da pessoa (só para você ver; use só o primeiro nome).\nAtual: ' + (c.nome || 'sem nome'), c.nome || '');
+  if (nn === null) return;
+  const nome = String(nn).trim().slice(0, 60);
   const t = window.prompt('Tempo de teste (ex: 15 dias, 2 semanas, 6 meses, 2 anos).\nAtual: ' + fnvTesteTempoTxt(c.dias), fnvTesteTempoTxt(c.dias));
   if (t === null) return;
   const dias = fnvTesteParseTempo(t);
@@ -1839,7 +1842,7 @@ window.fnvTesteEditar = async function(id) {
   const usosMax = parseInt(um, 10);
   if (!(usosMax >= 1)) { toast('Quantidade inválida', true); return; }
   try {
-    await db.collection('convitesTeste').doc(id).update({ dias, plano, usosMax });
+    await db.collection('convitesTeste').doc(id).update({ nome, dias, plano, usosMax });
     toast('Link atualizado');
     fnvTesteCarregar();
   } catch (e) { toast('Erro: ' + e.message, true); }
