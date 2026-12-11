@@ -303,7 +303,10 @@ select.search-input{cursor:pointer;}
       <!-- ── VISÃO GERAL ── -->
       <div class="tab-panel active" id="panel-visao-geral">
 
-        <div class="section-title" style="margin-top:0">KPIs</div>
+        <div class="section-title" style="margin-top:0">🔔 Precisa da sua atenção</div>
+        <div id="atencao" class="card" style="padding:12px 16px;margin-bottom:16px"><div style="color:var(--fg3);font-size:12px">Verificando...</div></div>
+
+        <div class="section-title">KPIs</div>
         <div class="kpi-grid">
           <div class="kpi">
             <div class="kpi-label">Total usuários</div>
@@ -686,6 +689,7 @@ select.search-input{cursor:pointer;}
     </div>
     <div style="display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap">
       <button class="btn-primary" onclick="fnvTesteCriar()" style="padding:10px 18px;border:none;border-radius:10px;cursor:pointer;font-weight:700;color:#fff;background:var(--accent)">➕ Criar link</button>
+      <button class="btn-ghost" onclick="fnvTestePadrao()" title="Um link só para todo testador: Premium por 3 meses, até 50 pessoas">⚡ Link padrão (1 clique)</button>
       <span id="teste-msg" style="font-size:12px;color:var(--fg2)"></span>
     </div>
   </div>
@@ -1676,6 +1680,7 @@ window.fnvTesteCarregar = async function() {
           <button class="btn-ghost" onclick="fnvTesteCopiar('${esc(c.id)}','link')">📋 Link</button>
           <button class="btn-ghost" onclick="fnvTesteCopiar('${esc(c.id)}','msg')">💬 Mensagem</button>
           <a class="btn-ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(fnvTesteTexto(c))}">WhatsApp</a>
+          <button class="btn-ghost" onclick="fnvTesteEditar('${esc(c.id)}')">✏️ Editar</button>
           <button class="btn-ghost" onclick="fnvTesteAtivo('${esc(c.id)}',${c.ativo ? 'false' : 'true'})">${c.ativo ? '⏸ Desativar' : '▶ Reativar'}</button>
         </div>
       </div>`).join('');
@@ -1691,6 +1696,78 @@ window.fnvTesteCopiar = async function(id, tipo) {
 window.fnvTesteAtivo = async function(id, ativo) {
   try { await db.collection('convitesTeste').doc(id).update({ ativo }); toast(ativo ? 'Link reativado' : 'Link desativado'); fnvTesteCarregar(); }
   catch (e) { toast('Erro: ' + e.message, true); }
+};
+// Link padrão: um só link para todo testador (Premium, 3 meses, até 50 pessoas). Reaproveita se já existir.
+window.fnvTestePadrao = async function() {
+  const msg = document.getElementById('teste-msg');
+  try {
+    await fnvTesteCarregar();
+    let c = (window._testes || []).find(x => x.nome === 'Padrão' && x.ativo);
+    if (!c) {
+      const codigo = fnvTesteCodigo();
+      const dados = { plano:'premium', dias:90, usosMax:50, usos:0, ativo:true, nome:'Padrão', criadoEm:new Date().toISOString(), criadoPor:ADMIN_EMAIL };
+      await db.collection('convitesTeste').doc(codigo).set(dados);
+      c = Object.assign({ id: codigo }, dados);
+      await fnvTesteCarregar();
+    }
+    const txt = fnvTesteTexto(c);
+    try { await navigator.clipboard.writeText(txt); msg.textContent = '✅ Link padrão pronto e mensagem copiada. É só colar e enviar.'; }
+    catch (_) { msg.textContent = '✅ Link padrão pronto: ' + fnvTesteLink(c.id); }
+  } catch (e) { msg.textContent = 'Erro: ' + e.message; }
+};
+
+// Painel "precisa da sua atenção" (Visão Geral)
+window.fnvAtencao = async function() {
+  const box = document.getElementById('atencao'); if (!box) return;
+  const itens = [];
+  const agora = new Date();
+  try {
+    const fb = await db.collection('feedbacks').where('status', '==', 'novo').limit(50).get();
+    if (fb.size) itens.push(['feedbacks', '💡', fb.size + (fb.size === 1 ? ' sugestão nova' : ' sugestões novas') + ' esperando resposta']);
+  } catch (e) {}
+  try {
+    const pend = await db.collection('planos_pendentes').limit(50).get();
+    if (pend.size) itens.push(['verif', '🛒', pend.size + (pend.size === 1 ? ' compra aguardando a pessoa criar a conta' : ' compras aguardando a pessoa criar a conta')]);
+  } catch (e) {}
+  const acabando = (todosUsuarios || []).filter(u => u.planoBonus && u.origemBonus === 'link-teste' && u.planoBonusExpira && new Date(u.planoBonusExpira) > agora && (new Date(u.planoBonusExpira) - agora) <= 7 * 86400000);
+  if (acabando.length) itens.push(['testes', '⏳', acabando.length + (acabando.length === 1 ? ' teste termina' : ' testes terminam') + ' em até 7 dias: ' + acabando.slice(0, 3).map(u => String(u.nome || u.email || '').split(' ')[0]).join(', ')]);
+  const parados = (todosUsuarios || []).filter(u => u.origemBonus === 'link-teste' && u.planoBonusExpira && new Date(u.planoBonusExpira) > agora && u.acessoUltimo && (agora - new Date(u.acessoUltimo)) > 7 * 86400000);
+  if (parados.length) itens.push(['uso', '😴', parados.length + (parados.length === 1 ? ' testador parado' : ' testadores parados') + ' há mais de 7 dias: ' + parados.slice(0, 3).map(u => String(u.nome || u.email || '').split(' ')[0]).join(', ')]);
+  const nunca = (window._testes || []).filter(c => c.ativo && !(c.usos > 0) && c.nome !== 'Padrão' && c.criadoEm && (agora - new Date(c.criadoEm)) > 2 * 86400000);
+  if (nunca.length) itens.push(['testes', '🔗', nunca.length + (nunca.length === 1 ? ' link enviado e ainda não aberto' : ' links enviados e ainda não abertos') + ' há mais de 2 dias: ' + nunca.slice(0, 3).map(c => c.nome || c.id).join(', ')]);
+  box.innerHTML = itens.length
+    ? itens.map(i => `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>${i[1]} ${esc(i[2])}</span><button class="btn-ghost" onclick="fnvTab('${i[0]}',[...document.querySelectorAll('.tab')].find(t=>(t.getAttribute('onclick')||'').includes(&quot;'${i[0]}'&quot;)))">Abrir</button></div>`).join('')
+    : '<div style="font-size:13px;color:var(--fg2)">✅ Tudo em dia. Nada esperando por você.</div>';
+};
+
+// Editar plano, tempo e nº de pessoas de um link (vale só para quem ainda vai abrir o link)
+function fnvTesteParseTempo(t) {
+  const m = String(t || '').trim().toLowerCase().match(/^(\d+)\s*(dia|dias|semana|semanas|mes|mês|meses|ano|anos)$/);
+  if (!m) return null;
+  const n = parseInt(m[1], 10), u = m[2];
+  const f = u.startsWith('dia') ? 1 : u.startsWith('semana') ? 7 : u.startsWith('m') ? 30 : 365;
+  return n * f;
+}
+window.fnvTesteEditar = async function(id) {
+  const c = (window._testes || []).find(x => x.id === id); if (!c) return;
+  const t = window.prompt('Tempo de teste (ex: 15 dias, 2 semanas, 6 meses, 2 anos).\nAtual: ' + fnvTesteTempoTxt(c.dias), fnvTesteTempoTxt(c.dias));
+  if (t === null) return;
+  const dias = fnvTesteParseTempo(t);
+  if (!dias || dias > 365 * 50) { toast('Tempo inválido. Use por ex.: 6 meses', true); return; }
+  const pl = window.prompt('Plano: basico, familia ou premium.\nAtual: ' + (TESTE_NOMES[c.plano] || c.plano), TESTE_NOMES[c.plano] || '');
+  if (pl === null) return;
+  const mapa = { 'basico':'pro', 'básico':'pro', 'familia':'familia', 'família':'familia', 'premium':'premium' };
+  const plano = mapa[String(pl).trim().toLowerCase()];
+  if (!plano) { toast('Plano inválido', true); return; }
+  const um = window.prompt('Quantas pessoas podem usar este link?\nAtual: ' + c.usosMax, String(c.usosMax));
+  if (um === null) return;
+  const usosMax = parseInt(um, 10);
+  if (!(usosMax >= 1)) { toast('Quantidade inválida', true); return; }
+  try {
+    await db.collection('convitesTeste').doc(id).update({ dias, plano, usosMax });
+    toast('Link atualizado');
+    fnvTesteCarregar();
+  } catch (e) { toast('Erro: ' + e.message, true); }
 };
 // Prorrogar ou encerrar o teste de uma pessoa (só mexe no bônus; plano pago de verdade nunca é tocado)
 async function fnvTesteAudit(uid, acao, extra) {
@@ -1771,14 +1848,27 @@ window.fnvFbRender = function() {
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--fg3)">
         <span><strong style="color:var(--fg1)">${esc(f.nome || f.email || 'Anônimo')}</strong> · ${esc(FB_TIPOS[f.tipo] || f.tipo || '')} · tela: ${esc(f.tela || '—')} · ${esc(f.versao || '')}</span><span>${esc(dt)}</span></div>
       <div style="font-size:13px;line-height:1.5;margin:6px 0;white-space:pre-wrap;word-break:break-word">${esc(f.texto || '')}</div>
+      ${f.resposta ? `<div style="font-size:12px;margin:2px 0 8px;padding:8px 10px;border-radius:8px;background:var(--surface2,rgba(255,255,255,.04));border-left:3px solid var(--accent)"><strong>Sua resposta:</strong> ${esc(f.resposta)}</div>` : ''}
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         ${f.status !== 'visto' ? `<button class="btn-ghost" onclick="fnvFbStatus('${esc(f.id)}','visto')">👁 Marcar como vista</button>` : ''}
         ${f.status !== 'feito' ? `<button class="btn-ghost" onclick="fnvFbStatus('${esc(f.id)}','feito')">✅ Feita</button>` : ''}
+        <button class="btn-ghost" onclick="fnvFbResponder('${esc(f.id)}')">💬 ${f.resposta ? 'Editar resposta' : 'Responder'}</button>
         ${f.status !== 'novo' ? `<button class="btn-ghost" onclick="fnvFbStatus('${esc(f.id)}','novo')">↩ Voltar para nova</button>` : ''}
       </div></div>`;
   }).join('');
 };
+window.fnvFbResponder = async function(id, marcarFeito) {
+  const f = (window._fbs || []).find(x => x.id === id); if (!f) return;
+  const r = window.prompt('Resposta para ' + (f.nome || 'a pessoa') + ' (ela vê no app). Deixe vazio para não responder.', f.resposta || (marcarFeito ? 'Feito! Já ajustamos isso. Obrigado pela sugestão.' : ''));
+  if (r === null) return false;
+  const resposta = r.trim().slice(0, 500);
+  if (!resposta) return true;
+  try { await db.collection('feedbacks').doc(id).update({ resposta, respondidoEm: new Date().toISOString() }); f.resposta = resposta; toast('Resposta salva'); fnvFbRender(); }
+  catch (e) { toast('Erro: ' + e.message, true); }
+  return true;
+};
 window.fnvFbStatus = async function(id, status) {
+  if (status === 'feito') { const r = await fnvFbResponder(id, true); if (r === false) return; }
   try { await db.collection('feedbacks').doc(id).update({ status }); const f = (window._fbs || []).find(x => x.id === id); if (f) f.status = status;
     const novos = (window._fbs || []).filter(x => (x.status || 'novo') === 'novo').length; const bd = document.getElementById('fb-badge'); if (bd) { bd.style.display = novos ? 'inline-block' : 'none'; bd.textContent = novos; }
     fnvFbRender(); } catch (e) { toast('Erro: ' + e.message, true); }
@@ -1951,6 +2041,7 @@ window.fnvLoadDash = async function() {
 async function loadUsuarios() {
   const snap = await db.collection('users').get();
   todosUsuarios = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  setTimeout(async () => { try { if (window.fnvTesteCarregar) await fnvTesteCarregar(); } catch(e) {} try { fnvAtencao(); } catch(e) {} }, 300);
 
   const agora = Date.now(), dia = 86400000;
   const hoje = todosUsuarios.filter(u => {
