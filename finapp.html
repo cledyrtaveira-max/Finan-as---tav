@@ -4858,7 +4858,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.42'; // IA só Família/Premium com limite mensal; Contas a pagar
+const APP_VERSION = 'v5.43'; // IA só Família/Premium com limite mensal; Contas a pagar
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -19508,10 +19508,20 @@ window.initCrispSeElegivel = function() {
       } catch(_e) {}
       const nome = (typeof fbAuth !== 'undefined' && fbAuth.currentUser)
         ? (fbAuth.currentUser.displayName || '').split(' ')[0] : '';
+      // Monta o corpo com segurança: se o contexto financeiro tiver algo que não vira JSON
+      // (referência circular, por exemplo), manda sem ele em vez de travar com "offline".
+      const _montar = ctx => JSON.stringify({ pergunta, historico: historico.slice(-8), idToken: _chatIdToken, contextoFinanceiro: ctx, nomeUsuario: nome, modo: 'filanzin', contextoAnalise: _filanzinContextoAnalise || null });
+      let _corpo;
+      try { _corpo = _montar(ctxFinanceiro); }
+      catch (_e1) {
+        console.warn('[Filanzin] contexto não serializável, enviando sem ele:', _e1);
+        try { _corpo = _montar(null); }
+        catch (_e2) { console.warn('[Filanzin] contexto da análise não serializável:', _e2); _filanzinContextoAnalise = null; _corpo = _montar(null); }
+      }
       const r = await fetch(IA_CHAT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pergunta, historico: historico.slice(-8), idToken: _chatIdToken, contextoFinanceiro: ctxFinanceiro, nomeUsuario: nome, modo: 'filanzin', contextoAnalise: _filanzinContextoAnalise || null })
+        body: _corpo
       });
       const data = await r.json();
       fnvTyping(false);
@@ -19532,6 +19542,7 @@ window.initCrispSeElegivel = function() {
       fnvLogarPergunta(pergunta, resposta);
     } catch(e) {
       fnvTyping(false);
+      console.error('[Filanzin] falha ao enviar a pergunta:', e);
       fnvAddMsg('bot', 'Ops, parece que estou offline! Tente falar com nosso suporte.', true);
     }
 
