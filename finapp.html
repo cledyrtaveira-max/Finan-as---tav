@@ -600,7 +600,7 @@ const fbDb   = firebase.firestore();
 /* Logo */
 .login-logo {
   width: 58px; height: 58px; border-radius: 16px;
-  background: linear-gradient(135deg, #4f7fff 0%, #7c3aed 100%);
+  background: #0b1a3a; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
   font-size: 26px; font-weight: 900; color: #fff;
   margin: 0 auto 12px;
@@ -773,13 +773,7 @@ const fbDb   = firebase.firestore();
   <canvas id="login-canvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;"></canvas>
   <div class="login-box" style="position:relative;z-index:2;">
     <!-- Logo Finanvô -->
-    <div class="login-logo">
-      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-        <path d="M4 20 L10 13 L15 17 L22 8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="22" cy="8" r="2.5" fill="white"/>
-        <path d="M4 24 H24" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" stroke-linecap="round"/>
-      </svg>
-    </div>
+    <div class="login-logo"><img src="/icons/icon-192.png" alt="Finanvô" width="58" height="58" style="display:block;width:100%;height:100%;border-radius:16px;object-fit:cover"></div>
     <div class="login-eyebrow">Gestão Financeira</div>
     <div class="login-title">Finanvô</div>
     <div class="login-sub">Controle inteligente para sua família</div>
@@ -1012,7 +1006,7 @@ body {
 }
 .logo-icon {
   width: 36px; height: 36px; border-radius: 10px;
-  background: linear-gradient(135deg, #2563eb 0%, #4f7fff 55%, #7c3aed 100%);
+  background: #0b1a3a; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
   box-shadow: 0 4px 12px rgba(79,127,255,0.4);
@@ -2830,16 +2824,7 @@ body.vals-ocultos .valor-ocultavel { filter: blur(6px); user-select: none; point
     <div class="sidebar-logo">
       <div class="logo-mark">
         <div class="logo-icon">
-          <!-- Logo Finanvô: gráfico de barras crescente com seta de alta -->
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Barras do gráfico (crescente) -->
-            <rect x="2" y="14" width="4" height="6" rx="1" fill="rgba(255,255,255,0.55)"/>
-            <rect x="8" y="9" width="4" height="11" rx="1" fill="rgba(255,255,255,0.75)"/>
-            <rect x="14" y="4" width="4" height="16" rx="1" fill="#ffffff"/>
-            <!-- Seta de alta no canto superior direito -->
-            <polyline points="3,11 8,6 13,9 19,2" stroke="rgba(255,255,255,0.9)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <polyline points="16,2 19,2 19,5" stroke="rgba(255,255,255,0.9)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          </svg>
+          <img src="/icons/icon-192.png" alt="Finanvô" width="36" height="36" style="display:block;width:36px;height:36px;border-radius:10px;flex-shrink:0">
         </div>
         <div>
           <div class="logo-text">Finanvô</div>
@@ -4733,7 +4718,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.31'; // Convite de família por link + boas-vindas e tutorial do app
+const APP_VERSION = 'v5.33'; // Logo novo (Azul Elite) no login e no menu lateral
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
