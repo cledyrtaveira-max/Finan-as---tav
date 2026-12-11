@@ -95,6 +95,13 @@
 (function() {
   try {
     var q = new URLSearchParams(location.search);
+    if (q.has('equipe')) {
+      var _ce = String(q.get('equipe') || '').toUpperCase().replace(/[^A-Z2-9]/g, '');
+      if (_ce.length === 12) localStorage.setItem('finvo_equipe_convite', _ce);
+      q.delete('equipe');
+      var _r2 = q.toString();
+      history.replaceState(null, '', location.pathname + (_r2 ? '?' + _r2 : '') + location.hash);
+    }
     if (q.has('empresa')) {
       localStorage.setItem('finvo_empresa_on', q.get('empresa') === '0' ? '' : '1');
       q.delete('empresa');
@@ -1909,6 +1916,35 @@ body {
 .btn-ocultar-vals:hover { background: rgba(255,255,255,0.25) }
 /* Valores ocultos */
 body.vals-ocultos .valor-ocultavel { filter: blur(6px); user-select: none; pointer-events: none }
+
+/* ── Botões flutuantes (Espaço e Sugestão): discretos, aparecem inteiros ao passar o mouse ou tocar ── */
+.fnv-fab{position:fixed;left:max(12px,env(safe-area-inset-left,0px));z-index:900;display:flex;align-items:center;gap:0;height:42px;min-width:42px;padding:0 12px;border-radius:999px;cursor:pointer;
+  font:600 12.5px Inter,system-ui,sans-serif;color:#e8eefc;background:rgba(15,23,42,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid rgba(148,163,184,.28);box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:.62;overflow:hidden;white-space:nowrap;
+  transition:opacity .2s,box-shadow .2s,border-color .2s}
+.fnv-fab .fab-ico{font-size:17px;line-height:1;flex:0 0 auto}
+.fnv-fab .fab-txt{max-width:0;opacity:0;margin-left:0;transition:max-width .25s ease,opacity .2s,margin-left .25s}
+.fnv-fab:hover,.fnv-fab:focus-visible,.fnv-fab.aberto{opacity:1;border-color:rgba(96,165,250,.7);box-shadow:0 8px 24px rgba(37,99,235,.35)}
+.fnv-fab:hover .fab-txt,.fnv-fab:focus-visible .fab-txt,.fnv-fab.aberto .fab-txt{max-width:140px;opacity:1;margin-left:8px}
+.fnv-fab.fab-emp .fab-ico{filter:saturate(1.1)}
+.fnv-fab .fnv-dot{position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:#ef4444;border:2px solid #0f172a}
+@media (prefers-reduced-motion:reduce){.fnv-fab,.fnv-fab .fab-txt{transition:none}}
+
+/* ── Modal "Seu espaço" ── */
+.esp-card{box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 8px;padding:12px 14px;border-radius:14px;cursor:pointer;
+  border:1px solid var(--border);background:var(--surface2);color:var(--fg1);font:600 14px Inter,system-ui,sans-serif;transition:border-color .15s,background .15s,transform .15s}
+.esp-card:hover{border-color:rgba(96,165,250,.6);transform:translateY(-1px)}
+.esp-card.ativo{border-color:var(--accent);background:rgba(79,127,255,.12)}
+.esp-ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 auto;background:rgba(148,163,184,.14)}
+.esp-card.emp .esp-ico{background:linear-gradient(135deg,#0f766e,#0891b2)}
+.esp-info{flex:1;min-width:0}
+.esp-nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.esp-sub{font:500 11.5px Inter,system-ui,sans-serif;color:var(--fg3);margin-top:2px}
+.esp-chip{font:700 10.5px Inter,system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(8,145,178,.18);color:#67e8f9}
+.esp-ok{color:var(--accent);font-size:16px}
+body.em-empresa .nav-item[onclick*="navTo('familia'"]{display:none!important}
+#fnv-emp-barra{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+
 /* Card resumo semanal */
 .semana-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px }
 .semana-cols { display: flex; gap: 8px; margin-top: 10px }
@@ -4963,7 +4999,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.44'; // IA só Família/Premium com limite mensal; Contas a pagar
+const APP_VERSION = 'v5.50'; // Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -5738,6 +5774,62 @@ const DESPESAS_BASE = [
   {desc:'INSS / Previdência PJ', cat:'PJ', tipo:'saida', val:0, mes:'Todos'},
   {desc:'Contador', cat:'PJ', tipo:'saida', val:0, mes:'Todos'},
 ];
+
+// ── Modelo de partida do espaço EMPRESA ───────────────────────────
+// Só vale dentro do espaço Empresa (dados separados dos pessoais). Pessoal e Família não mudam.
+const DESPESAS_EMPRESA = [
+  // Entradas
+  {desc:'Receita de serviços (notas fiscais emitidas)', cat:'Receita', tipo:'entrada', val:0, mes:'Todos'},
+  {desc:'Receita de vendas', cat:'Receita', tipo:'entrada', val:0, mes:'Todos'},
+  {desc:'Outras receitas', cat:'Receita', tipo:'entrada', val:0, mes:'Todos'},
+  // Pessoal e folha
+  {desc:'Folha de pagamento', cat:'Folha', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Pró-labore dos sócios', cat:'Folha', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Encargos (FGTS / INSS)', cat:'Folha', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Vale-refeição / alimentação', cat:'Benefícios', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Vale-transporte', cat:'Benefícios', tipo:'saida', val:0, mes:'Todos'},
+  // Impostos
+  {desc:'DAS / Simples Nacional', cat:'Impostos', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'ISS', cat:'Impostos', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'ICMS', cat:'Impostos', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'IRPJ / CSLL', cat:'Impostos', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Parcelamento de tributos', cat:'Impostos', tipo:'saida', val:0, mes:'Todos'},
+  // Estrutura
+  {desc:'Aluguel da sede', cat:'Estrutura', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Condomínio', cat:'Estrutura', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Água', cat:'Estrutura', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Energia', cat:'Estrutura', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Internet', cat:'Estrutura', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Telefonia', cat:'Telefonia', tipo:'saida', val:0, mes:'Todos'},
+  // Frota
+  {desc:'Combustível', cat:'Frota', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Manutenção de veículos', cat:'Frota', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Seguro de veículos', cat:'Frota', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'IPVA / Licenciamento', cat:'Frota', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Pedágio / Estacionamento', cat:'Frota', tipo:'saida', val:0, mes:'Todos'},
+  // Operação e obra
+  {desc:'Materiais', cat:'Operação', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Terceiros / Subempreiteiros', cat:'Operação', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Equipamentos e locação', cat:'Operação', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'EPI e segurança do trabalho', cat:'Operação', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Fornecedores (compras)', cat:'Fornecedores', tipo:'saida', val:0, mes:'Todos'},
+  // Serviços
+  {desc:'Contador', cat:'PJ', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Software e sistemas', cat:'PJ', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Marketing e propaganda', cat:'PJ', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Honorários jurídicos', cat:'PJ', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Seguros empresariais', cat:'PJ', tipo:'saida', val:0, mes:'Todos'},
+  // Financeiro
+  {desc:'Capital de giro (empréstimo)', cat:'Empréstimo', tipo:'divida', val:0, mes:'Todos'},
+  {desc:'Financiamento de equipamentos', cat:'Empréstimo', tipo:'divida', val:0, mes:'Todos'},
+  {desc:'Cartão empresarial', cat:'Empréstimo', tipo:'divida', val:0, mes:'Todos'},
+  {desc:'Tarifas bancárias', cat:'Outros', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Reserva da empresa', cat:'Investimento', tipo:'saida', val:0, mes:'Todos'},
+];
+if (window.__ESPACO) {
+  // dentro da Empresa, o modelo de partida é o empresarial (o cache e a configuração dessa empresa são separados)
+  DESPESAS_BASE.splice(0, DESPESAS_BASE.length, ...DESPESAS_EMPRESA);
+}
 
 // ══════════════════════════════════════════════════════════════════
 // GAVETA LATERAL (drawer) — mobile kaizen
@@ -6684,7 +6776,7 @@ function renderDashboard() {
         </div>
         <div style="display:flex;align-items:center;gap:8px">
           <span style="font-size:12px;color:var(--fg2)">R$</span>
-          <input id="inp-renda-mes" type="text" inputmode="decimal"
+          <input id="inp-renda-mes" class="valor-ocultavel" type="text" inputmode="decimal"
             value="${rendaMesVal > 0 ? fmtCampoBRL(rendaMesVal) : ''}"
             placeholder="0,00"
             style="width:130px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-weight:600;background:var(--bg);color:var(--fg1);text-align:right"
@@ -8415,6 +8507,16 @@ const CAT_TILE = {
   'Dívida':       ['#EA580C','<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6.5 15h3"/>'],
   'Outros':       ['#6B7280','<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>']
 };
+// Categorias do espaço Empresa (só aparecem dentro dele)
+(function() {
+  CAT_TILE['Receita']      = ['#16A34A', CAT_TILE['Investimento'][1]];
+  CAT_TILE['Folha']        = ['#2563EB', CAT_TILE['Salário'][1]];
+  CAT_TILE['Estrutura']    = ['#4F7FFF', CAT_TILE['Moradia'][1]];
+  CAT_TILE['Frota']        = ['#475569', CAT_TILE['Automóvel'][1]];
+  CAT_TILE['Operação']     = ['#D97706', CAT_TILE['PJ'][1]];
+  CAT_TILE['Fornecedores'] = ['#0D9488', CAT_TILE['Transporte'][1]];
+  if (window.__ESPACO) ['Receita','Folha','Estrutura','Frota','Operação','Fornecedores'].forEach(c => { if (CATEGORIAS.indexOf(c) < 0) CATEGORIAS.push(c); });
+})();
 function catIconHtml(cat, size = 42, extraStyle = '') {
   const t = CAT_TILE[cat] || CAT_TILE['Outros'];
   const g = Math.round(size * 0.54);
@@ -10111,6 +10213,14 @@ function loadDivPendentes() {
 }
 
 function getDefaultPendentes() {
+  if (window.__ESPACO) return [
+    { id:'dp1', grupo:'💳 Cartões',             nome:'Cartão empresarial',          total:0, urgencia:'atencao', obs:'Adicione o valor da fatura' },
+    { id:'dp2', grupo:'🏦 Empréstimos',         nome:'Capital de giro',             total:0, urgencia:'atencao', obs:'Adicione o saldo devedor' },
+    { id:'dp3', grupo:'🏦 Empréstimos',         nome:'Financiamento de equipamentos', total:0, urgencia:'ok',    obs:'Adicione o saldo devedor' },
+    { id:'dp4', grupo:'🏭 Fornecedores',        nome:'Fornecedor 1',                total:0, urgencia:'ok',      obs:'Adicione o valor e o vencimento' },
+    { id:'dp5', grupo:'📋 Impostos',            nome:'Parcelamento de tributos',    total:0, urgencia:'atencao', obs:'Adicione o saldo' },
+    { id:'dp6', grupo:'📋 Impostos',            nome:'Impostos do mês (DAS / ISS)', total:0, urgencia:'atencao', obs:'Adicione o valor da guia' },
+  ];
   return [
     { id:'dp1', grupo:'💳 Cartões de Crédito', nome:'Cartão Esposo',       total:0, urgencia:'atencao', obs:'Adicione o valor da fatura' },
     { id:'dp2', grupo:'💳 Cartões de Crédito', nome:'Cartão Esposa',       total:0, urgencia:'atencao', obs:'Adicione o valor da fatura' },
@@ -12705,6 +12815,21 @@ const OB_GRUPOS = [
   ]},
 ];
 
+// Dentro do espaço Empresa, o assistente inicial oferece grupos empresariais (nada de Esposo/Esposa)
+if (window.__ESPACO) {
+  const _it = (desc, cat, tipo) => ({ desc, cat, tipo: tipo || 'saida', val: 0 });
+  OB_GRUPOS.splice(0, OB_GRUPOS.length,
+    { id:'folha',   emoji:'👥', label:'Folha e equipe',   sub:'Salários, pró-labore, encargos...', itens:[_it('Folha de pagamento','Folha'), _it('Pró-labore dos sócios','Folha'), _it('Encargos (FGTS / INSS)','Folha')] },
+    { id:'impostos',emoji:'🏛', label:'Impostos',         sub:'DAS, ISS, ICMS, parcelamentos...',  itens:[_it('DAS / Simples Nacional','Impostos'), _it('ISS','Impostos'), _it('Parcelamento de tributos','Impostos')] },
+    { id:'estrutura',emoji:'🏢', label:'Estrutura',       sub:'Aluguel, energia, internet...',     itens:[_it('Aluguel da sede','Estrutura'), _it('Energia','Estrutura'), _it('Internet','Estrutura'), _it('Telefonia','Telefonia')] },
+    { id:'frota',   emoji:'🚚', label:'Frota e combustível', sub:'Combustível, manutenção, seguro...', itens:[_it('Combustível','Frota'), _it('Manutenção de veículos','Frota'), _it('Seguro de veículos','Frota'), _it('IPVA / Licenciamento','Frota')] },
+    { id:'operacao',emoji:'🏗', label:'Operação e obra',  sub:'Materiais, terceiros, equipamentos...', itens:[_it('Materiais','Operação'), _it('Terceiros / Subempreiteiros','Operação'), _it('Equipamentos e locação','Operação')] },
+    { id:'fornec',  emoji:'🏭', label:'Fornecedores',     sub:'Compras e contas com fornecedores...', itens:[_it('Fornecedores (compras)','Fornecedores')] },
+    { id:'servicos',emoji:'💼', label:'Serviços',         sub:'Contador, software, marketing...',  itens:[_it('Contador','PJ'), _it('Software e sistemas','PJ'), _it('Marketing e propaganda','PJ')] },
+    { id:'financeiro',emoji:'🏦', label:'Bancos e dívidas', sub:'Capital de giro, financiamentos, cartão...', itens:[_it('Capital de giro (empréstimo)','Empréstimo','divida'), _it('Financiamento de equipamentos','Empréstimo','divida'), _it('Cartão empresarial','Empréstimo','divida')] }
+  );
+}
+
 window.obToggleGrupo = function obToggleGrupo(id) {
   if (obGruposSelecionados.has(id)) obGruposSelecionados.delete(id);
   else obGruposSelecionados.add(id);
@@ -14074,7 +14199,7 @@ window.aceitarConviteFamilia = async function() {
       const novas = lista.filter(f => f.resposta && !vistos.includes(f.id + ':' + (f.respondidoEm || '')));
       window._fbRespNovas = novas.length;
       const b = document.getElementById('fnv-fb-btn');
-      if (b) { const pt = b.querySelector('.fnv-dot'); if (novas.length && !pt) { const d = document.createElement('span'); d.className = 'fnv-dot'; d.style.cssText = 'position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#ef4444;border:2px solid #fff'; b.appendChild(d); } else if (!novas.length && pt) pt.remove(); }
+      if (b) { const pt = b.querySelector('.fnv-dot'); if (novas.length && !pt) { const d = document.createElement('span'); d.className = 'fnv-dot'; d.style.cssText = ''; b.appendChild(d); } else if (!novas.length && pt) pt.remove(); }
       const box = document.getElementById('fnv-fb-minhas');
       if (!mostrar || !box || !lista.length) return;
       const st = { novo: '⏳ Recebida', visto: '👁 Vista', feito: '✅ Feita' };
@@ -14124,8 +14249,9 @@ window.aceitarConviteFamilia = async function() {
     if (b) return;
     b = document.createElement('button');
     b.id = 'fnv-fb-btn'; b.type = 'button'; b.setAttribute('aria-label', 'Enviar sugestão');
-    b.innerHTML = '💡 <span style="margin-left:4px">Sugestão</span>';
-    b.style.cssText = 'position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:900;padding:10px 14px;border:none;border-radius:999px;cursor:pointer;font:700 12px Inter,system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#2563eb,#22d3ee);box-shadow:0 8px 22px rgba(37,99,235,.45)';
+    b.className = 'fnv-fab';
+    b.innerHTML = '<span class="fab-ico">💡</span><span class="fab-txt">Sugestão</span>';
+    b.style.bottom = 'calc(76px + env(safe-area-inset-bottom,0px))';
     b.addEventListener('click', abrir);
     document.body.appendChild(b);
   }
@@ -14162,13 +14288,14 @@ window.aceitarConviteFamilia = async function() {
     document.getElementById('fnv-esp-fechar').addEventListener('click', fechar);
     document.getElementById('fnv-esp-criar').addEventListener('click', criar);
     const ativa = getEmpresaAtiva();
-    let html = '<button type="button" data-esp="" style="width:100%;text-align:left;margin-bottom:6px;padding:10px 12px;border-radius:10px;border:1px solid ' + (!ativa ? 'var(--accent)' : 'var(--border)') + ';background:var(--surface2);color:var(--fg1);cursor:pointer;font:600 13px inherit">👤 Pessoal' + (!ativa ? ' ✓' : '') + '</button>';
+    let html = '<button type="button" class="esp-card' + (!ativa ? ' ativo' : '') + '" data-esp=""><span class="esp-ico">👤</span><span class="esp-info"><div class="esp-nome">Pessoal</div><div class="esp-sub">Suas finanças do dia a dia</div></span>' + (!ativa ? '<span class="esp-ok">✓</span>' : '') + '</button>';
     try {
       const snap = await fbDb.collection('empresas').where('membrosUids', 'array-contains', usuarioAtivo).get();
       snap.forEach(d => {
         const e = d.data();
         const papel = (e.papeis && e.papeis[usuarioAtivo]) || '';
-        html += '<button type="button" data-esp="' + esc2(d.id) + '" data-nome="' + esc2(e.nome) + '" style="width:100%;text-align:left;margin-bottom:6px;padding:10px 12px;border-radius:10px;border:1px solid ' + (ativa === d.id ? 'var(--accent)' : 'var(--border)') + ';background:var(--surface2);color:var(--fg1);cursor:pointer;font:600 13px inherit">🏢 ' + esc2(e.nome) + ' <span style="font-weight:500;color:var(--fg3);font-size:11px">· ' + esc2(papel) + '</span>' + (ativa === d.id ? ' ✓' : '') + '</button>';
+        const rot = { dono: 'Sócio', operador: 'Financeiro', visualizador: 'Consulta' }[papel] || papel;
+        html += '<button type="button" class="esp-card emp' + (ativa === d.id ? ' ativo' : '') + '" data-esp="' + esc2(d.id) + '" data-nome="' + esc2(e.nome) + '"><span class="esp-ico">🏢</span><span class="esp-info"><div class="esp-nome">' + esc2(e.nome) + '</div><div class="esp-sub">Empresa</div></span><span class="esp-chip">' + esc2(rot) + '</span>' + (ativa === d.id ? '<span class="esp-ok">✓</span>' : '') + '</button>';
       });
     } catch (e) { html += '<div style="color:var(--red);font-size:12px">Não consegui listar suas empresas agora.</div>'; }
     const box = document.getElementById('fnv-esp-lista');
@@ -14193,27 +14320,172 @@ window.aceitarConviteFamilia = async function() {
       trocar({ uid: usuarioAtivo, id: ref.id, nome });
     } catch (e) { msg.textContent = 'Não foi possível criar agora. ' + (e && e.message ? e.message : ''); }
   }
+  // ── Equipe da empresa: convidar, entrar por link, trocar papel, remover ──
+  const WORKER_EMP = 'https://finanvo-ia.cledyrtaveira.workers.dev';
+  const PAPEIS = { dono: ['Sócio', '👑', 'Controle total: convida, remove e vê tudo.'], operador: ['Financeiro', '💼', 'Lança, edita e organiza as contas do dia a dia.'], visualizador: ['Consulta', '👁️', 'Só acompanha os números. Ideal para contador ou gerente.'] };
+  function primeiroNome(t) { return String(t || '').trim().split(/\s+/)[0] || ''; }
+  async function chamarEmp(rota, corpo) {
+    const tk = await fbAuth.currentUser.getIdToken();
+    const r = await fetch(WORKER_EMP + rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ idToken: tk }, corpo)) });
+    return await r.json();
+  }
+  let _aceitou = null;
+  async function aceitarConvite() {
+    try {
+      const cod = localStorage.getItem('finvo_equipe_convite');
+      if (!cod || typeof usuarioAtivo === 'undefined' || !usuarioAtivo || _aceitou === usuarioAtivo || !fbAuth.currentUser) return;
+      _aceitou = usuarioAtivo;
+      const r = await chamarEmp('/empresa/entrar', { codigo: cod });
+      if (r && r.ok) {
+        localStorage.removeItem('finvo_equipe_convite');
+        localStorage.setItem('finvo_empresa_on', '1');
+        localStorage.setItem('finvo_espaco', JSON.stringify({ uid: usuarioAtivo, id: r.empresaId, nome: r.nome || 'Empresa' }));
+        location.reload();
+      } else {
+        if (!r || !r.tentarDeNovo) localStorage.removeItem('finvo_equipe_convite');
+        mostrarToast((r && r.erro) || 'Não consegui entrar na equipe agora.', 'error');
+      }
+    } catch (e) { _aceitou = null; }
+  }
+  function fecharEq() { const m = document.getElementById('fnv-eq-modal'); if (m) m.remove(); }
+  async function abrirEquipe() {
+    const emp = getEmpresaAtiva();
+    if (!emp || document.getElementById('fnv-eq-modal')) return;
+    const m = document.createElement('div');
+    m.id = 'fnv-eq-modal'; m.className = 'modal-overlay'; m.style.zIndex = '1310';
+    m.innerHTML = '<div class="modal" style="max-width:460px"><div class="modal-title" style="font-size:17px">👥 Equipe</div><div id="fnv-eq-corpo" style="font-size:13px;color:var(--fg3)">Carregando...</div><div class="modal-actions"><button class="btn btn-ghost" id="fnv-eq-fechar">Fechar</button></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', e => { if (e.target === m) fecharEq(); });
+    document.getElementById('fnv-eq-fechar').addEventListener('click', fecharEq);
+    await desenharEquipe(emp);
+  }
+  async function desenharEquipe(empId) {
+    const corpo = document.getElementById('fnv-eq-corpo'); if (!corpo) return;
+    try {
+      const ref = fbDb.collection('empresas').doc(empId);
+      let d = await ref.get(); if (!d.exists) { corpo.textContent = 'Empresa não encontrada.'; return; }
+      let e = d.data();
+      const souDono = e.papeis && e.papeis[usuarioAtivo] === 'dono';
+      // o criador ainda não tem nome na lista: grava o primeiro nome dele (só quem é sócio pode)
+      if (souDono && !(e.membrosInfo && e.membrosInfo[usuarioAtivo])) {
+        const nm = primeiroNome(fbAuth.currentUser && fbAuth.currentUser.displayName) || 'Sócio';
+        try { await ref.update({ ['membrosInfo.' + usuarioAtivo]: { nome: nm } }); e.membrosInfo = Object.assign({}, e.membrosInfo, { [usuarioAtivo]: { nome: nm } }); } catch (x) {}
+      }
+      const lim = e.limiteMembros || 10, uids = e.membrosUids || [];
+      let h = '<div style="font:700 12px Inter,system-ui,sans-serif;color:var(--fg2);margin:0 0 10px">' + esc2(e.nome) + ' · ' + uids.length + ' de ' + lim + ' pessoas</div>';
+      uids.forEach(u => {
+        const info = (e.membrosInfo && e.membrosInfo[u]) || {}; const papel = (e.papeis && e.papeis[u]) || 'visualizador';
+        const eu = u === usuarioAtivo; const nome = eu ? 'Você' : (info.nome || 'Membro');
+        let acoes = '<span class="esp-chip">' + esc2(PAPEIS[papel] ? PAPEIS[papel][0] : papel) + '</span>';
+        if (souDono && !eu) {
+          acoes = '<select data-papel="' + esc2(u) + '" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--fg1);font-size:12px">' +
+            Object.keys(PAPEIS).map(k => '<option value="' + k + '"' + (k === papel ? ' selected' : '') + '>' + PAPEIS[k][0] + '</option>').join('') + '</select>' +
+            '<button type="button" data-rem="' + esc2(u) + '" title="Remover da equipe" style="margin-left:6px;border:none;background:transparent;color:#ef4444;cursor:pointer;font-size:16px">✕</button>';
+        }
+        h += '<div class="esp-card" style="cursor:default"><span class="esp-ico">' + esc2(nome.charAt(0).toUpperCase()) + '</span><span class="esp-info"><div class="esp-nome">' + esc2(nome) + '</div>' + (souDono && info.email ? '<div class="esp-sub">' + esc2(info.email) + '</div>' : '') + '</span><span style="display:flex;align-items:center">' + acoes + '</span></div>';
+      });
+      if (souDono) h += uids.length >= lim ? '<div style="font-size:12px;color:var(--fg3);margin-top:8px">A equipe está completa.</div>' : '<button type="button" class="btn btn-primary" id="fnv-eq-convidar" style="width:100%;margin-top:10px">➕ Convidar para a equipe</button>';
+      else h += '<div style="font-size:12px;color:var(--fg3);margin-top:8px">Só os sócios podem convidar ou mudar acessos.</div>';
+      h += '<div id="fnv-eq-msg" style="font-size:12px;min-height:16px;margin-top:8px;color:var(--red)"></div><div id="fnv-eq-conv"></div>';
+      corpo.innerHTML = h;
+      const msg = t => { const x = document.getElementById('fnv-eq-msg'); if (x) x.textContent = t || ''; };
+      const donosAtuais = () => (e.donosUids || []).length;
+      corpo.querySelectorAll('select[data-papel]').forEach(sel => sel.addEventListener('change', async () => {
+        const u = sel.getAttribute('data-papel'), novo = sel.value, antigo = e.papeis[u];
+        if (antigo === 'dono' && novo !== 'dono' && donosAtuais() <= 1) { sel.value = antigo; return msg('A empresa precisa ter pelo menos um sócio.'); }
+        try {
+          const upd = { ['papeis.' + u]: novo };
+          upd.donosUids = novo === 'dono' ? firebase.firestore.FieldValue.arrayUnion(u) : firebase.firestore.FieldValue.arrayRemove(u);
+          await ref.update(upd); desenharEquipe(empId);
+        } catch (x) { sel.value = antigo; msg('Não consegui mudar o acesso agora.'); }
+      }));
+      corpo.querySelectorAll('button[data-rem]').forEach(b => b.addEventListener('click', async () => {
+        const u = b.getAttribute('data-rem');
+        if (e.papeis[u] === 'dono' && donosAtuais() <= 1) return msg('A empresa precisa ter pelo menos um sócio.');
+        if (!b.dataset.sim) { b.dataset.sim = '1'; b.textContent = 'Remover?'; b.style.fontSize = '12px'; return; }
+        try {
+          const F = firebase.firestore.FieldValue;
+          await ref.update({ membrosUids: F.arrayRemove(u), donosUids: F.arrayRemove(u), ['papeis.' + u]: F.delete(), ['membrosInfo.' + u]: F.delete() });
+          desenharEquipe(empId);
+        } catch (x) { msg('Não consegui remover agora.'); }
+      }));
+      const bc = document.getElementById('fnv-eq-convidar');
+      if (bc) bc.addEventListener('click', () => escolherPapel(empId));
+    } catch (x) { corpo.textContent = 'Não consegui abrir a equipe agora.'; }
+  }
+  function escolherPapel(empId) {
+    const box = document.getElementById('fnv-eq-conv'); if (!box) return;
+    box.innerHTML = '<div style="font:700 12px Inter,system-ui,sans-serif;color:var(--fg2);margin:12px 0 8px">Que acesso essa pessoa vai ter?</div>' +
+      Object.keys(PAPEIS).map(k => '<button type="button" class="esp-card" data-novo="' + k + '"><span class="esp-ico">' + PAPEIS[k][1] + '</span><span class="esp-info"><div class="esp-nome">' + PAPEIS[k][0] + '</div><div class="esp-sub">' + PAPEIS[k][2] + '</div></span></button>').join('');
+    box.querySelectorAll('button[data-novo]').forEach(b => b.addEventListener('click', async () => {
+      box.innerHTML = '<div style="font-size:13px;color:var(--fg3)">Gerando o convite...</div>';
+      try {
+        const r = await chamarEmp('/empresa/convidar', { empresaId: empId, papel: b.getAttribute('data-novo') });
+        if (!r || !r.ok) { box.innerHTML = ''; const x = document.getElementById('fnv-eq-msg'); if (x) x.textContent = (r && r.erro) || 'Não consegui criar o convite.'; return; }
+        const link = 'https://appfinanvo.com.br/finapp.html?equipe=' + r.codigo;
+        const texto = 'Você foi convidado(a) para a equipe da ' + r.nomeEmpresa + ' no Finanvô, como ' + PAPEIS[r.papel][0] + '. Toque no link para entrar (vale por 7 dias e para uma pessoa): ' + link;
+        box.innerHTML = '<div style="font:700 12px Inter,system-ui,sans-serif;color:var(--fg2);margin:12px 0 6px">✅ Convite pronto · ' + esc2(PAPEIS[r.papel][0]) + '</div>' +
+          '<div style="padding:10px 12px;border-radius:10px;border:1px dashed var(--border);font-size:12px;word-break:break-all;color:var(--fg2)">' + esc2(link) + '</div>' +
+          '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn btn-primary" id="fnv-eq-copiar">Copiar mensagem</button><a class="btn btn-ghost" id="fnv-eq-wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(texto) + '">Enviar no WhatsApp</a></div>';
+        document.getElementById('fnv-eq-copiar').addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(texto); mostrarToast('Mensagem copiada.', 'success'); } catch (e2) { mostrarToast('Copie o link acima.', 'error'); }
+        });
+      } catch (x) { box.innerHTML = ''; const y = document.getElementById('fnv-eq-msg'); if (y) y.textContent = 'Sem conexão agora. Tente de novo.'; }
+    }));
+  }
   function barra() {
     const emp = getEmpresaAtiva();
+    try { document.body.classList.toggle('em-empresa', !!emp); } catch (e) {}
     let b = document.getElementById('fnv-emp-barra');
     if (!emp) { if (b) b.remove(); return; }
     if (b) return;
     b = document.createElement('div');
     b.id = 'fnv-emp-barra';
-    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:998;background:linear-gradient(90deg,#0f766e,#0891b2);color:#fff;font:700 11px Inter,system-ui,sans-serif;text-align:center;padding:5px 8px;letter-spacing:.3px';
-    b.innerHTML = '🏢 ESPAÇO EMPRESA · ' + esc2((window.__ESPACO && window.__ESPACO.nome) || '') + ' · <a href="#" id="fnv-emp-voltar" style="color:#fff;text-decoration:underline">Voltar ao pessoal</a>';
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:998;background:linear-gradient(90deg,#0f766e,#0e7490);color:#fff;font:600 11.5px Inter,system-ui,sans-serif;text-align:center;padding:6px 10px;letter-spacing:.2px;box-shadow:0 2px 10px rgba(0,0,0,.25)';
+    b.innerHTML = '🏢 ' + esc2((window.__ESPACO && window.__ESPACO.nome) || 'Empresa') + ' · <a href="#" id="fnv-emp-gestao" style="color:#fff;text-decoration:underline">📒 Gestão</a> · <a href="#" id="fnv-emp-equipe" style="color:#fff;text-decoration:underline">👥 Equipe</a> · <a href="#" id="fnv-emp-voltar" style="color:#fff;text-decoration:underline">Voltar ao pessoal</a>';
     document.body.appendChild(b);
+    document.getElementById('fnv-emp-equipe').addEventListener('click', e => { e.preventDefault(); abrirEquipe(); });
+    document.getElementById('fnv-emp-gestao').addEventListener('click', e => { e.preventDefault(); if (window.abrirGestaoEmpresa) window.abrirGestaoEmpresa(); });
     document.getElementById('fnv-emp-voltar').addEventListener('click', e => { e.preventDefault(); trocar(null); });
   }
+  // Liga o espaço Empresa pela CONTA (vale em qualquer aparelho): quem já é membro de uma empresa,
+  // ou está na lista liberada pelo admin (admin_config/empresaBeta), vê o botão sem ?empresa=1.
+  var _descobriu = null;
+  async function descobrir() {
+    try {
+      if (typeof usuarioAtivo === 'undefined' || !usuarioAtivo || _descobriu === usuarioAtivo) return;
+      _descobriu = usuarioAtivo;
+      let liga = false;
+      try {
+        const m = await fbDb.collection('empresas').where('membrosUids', 'array-contains', usuarioAtivo).limit(1).get();
+        if (!m.empty) liga = true;
+      } catch (e) {}
+      if (!liga) {
+        try {
+          const d = await fbDb.collection('admin_config').doc('empresaBeta').get();
+          if (d.exists) {
+            const x = d.data() || {};
+            const em = ((fbAuth.currentUser && fbAuth.currentUser.email) || '').toLowerCase();
+            if (x.todos === true || (Array.isArray(x.emails) && x.emails.map(function(t){ return String(t).toLowerCase().trim(); }).indexOf(em) >= 0)) liga = true;
+          }
+        } catch (e) {}
+      }
+      if (liga) { try { localStorage.setItem('finvo_empresa_on', '1'); } catch (e) {} }
+    } catch (e) {}
+  }
   function botao() {
+    descobrir();
+    aceitarConvite();
     let b = document.getElementById('fnv-esp-btn');
     const mostrar = ligado() && typeof usuarioAtivo !== 'undefined' && !!usuarioAtivo;
     if (!mostrar) { if (b) b.remove(); return; }
     if (b) return;
     b = document.createElement('button');
     b.id = 'fnv-esp-btn'; b.type = 'button'; b.setAttribute('aria-label', 'Trocar espaço');
-    b.innerHTML = '🏢 <span style="margin-left:4px">Espaço</span>';
-    b.style.cssText = 'position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(124px + env(safe-area-inset-bottom,0px));z-index:900;padding:10px 14px;border:none;border-radius:999px;cursor:pointer;font:700 12px Inter,system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#0f766e,#0891b2);box-shadow:0 8px 22px rgba(8,145,178,.45)';
+    const _emp = getEmpresaAtiva();
+    b.className = 'fnv-fab fab-emp';
+    b.innerHTML = '<span class="fab-ico">🏢</span><span class="fab-txt">' + esc2(_emp && window.__ESPACO && window.__ESPACO.nome ? window.__ESPACO.nome : 'Espaço') + '</span>';
+    b.style.bottom = 'calc(124px + env(safe-area-inset-bottom,0px))';
     b.addEventListener('click', abrir);
     document.body.appendChild(b);
   }
@@ -14224,6 +14496,184 @@ window.aceitarConviteFamilia = async function() {
       botao(); barra();
     } catch (e) {}
   }, 1500);
+})();
+
+// ── Gestão da empresa (item 23): notas fiscais, contas a pagar/receber, fluxo de caixa, resultado, centros, impostos, contador ──
+// Só existe dentro do espaço Empresa. Dados em empresas/{id}/empnotas e empresas/{id}/empconfig (quem é Consulta só lê).
+(function() {
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  const brl = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const hojeISO = () => iso(new Date());
+  const MESES_G = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const CATS_DESP = ['Combustível','Energia','Água','Aluguel','Materiais','Folha','Impostos','Manutenção','Seguro','Serviços','Outros'];
+  const G = { notas: [], centros: ['Sede'], aliq: 0, mes: new Date().getMonth(), ano: new Date().getFullYear(), pode: false, aba: 'resumo', tipo: 'emitida' };
+  window._gestaoDebug = G;
+
+  function somaMes(l, mes, ano) { // competência = data de emissão
+    const pre = ano + '-' + String(mes + 1).padStart(2, '0');
+    return l.filter(n => (n.emissao || '').startsWith(pre));
+  }
+  const ehReceita = n => n.tipo === 'emitida';
+  window.gestaoCalcular = function(notas, mes, ano, hoje) {
+    const m = somaMes(notas, mes, ano);
+    const receitas = m.filter(ehReceita).reduce((s, n) => s + n.valor, 0);
+    const custos = m.filter(n => !ehReceita(n)).reduce((s, n) => s + n.valor, 0);
+    const impostos = m.filter(n => !ehReceita(n) && n.cat === 'Impostos').reduce((s, n) => s + n.valor, 0);
+    const porCentro = {};
+    m.forEach(n => { const c = n.centro || 'Sem centro'; (porCentro[c] = porCentro[c] || { r: 0, c: 0 }); if (ehReceita(n)) porCentro[c].r += n.valor; else porCentro[c].c += n.valor; });
+    const abertas = notas.filter(n => !n.pago);
+    const h = new Date((hoje || hojeISO()) + 'T12:00:00');
+    const faixa = { atrasado: [0, 0], d30: [0, 0], d60: [0, 0], d90: [0, 0] }; // [entra, sai]
+    abertas.forEach(n => {
+      const v = new Date((n.venc || n.emissao) + 'T12:00:00'); const dias = Math.round((v - h) / 86400000);
+      const k = dias < 0 ? 'atrasado' : dias <= 30 ? 'd30' : dias <= 60 ? 'd60' : dias <= 90 ? 'd90' : null;
+      if (k) faixa[k][ehReceita(n) ? 0 : 1] += n.valor;
+    });
+    return { receitas, custos, resultado: receitas - custos, margem: receitas ? (receitas - custos) / receitas * 100 : 0, impostos, porCentro, faixa };
+  };
+  window.gestaoLerNFeXML = function(txt) {
+    const d = new DOMParser().parseFromString(txt, 'text/xml');
+    if (d.querySelector('parsererror')) throw new Error('Arquivo XML inválido.');
+    const t = (el, sel) => { const x = el && el.querySelector(sel); return x ? x.textContent.trim() : ''; };
+    const inf = d.querySelector('infNFe'); if (!inf) throw new Error('Isso não parece uma NF-e.');
+    const numero = t(inf, 'ide > nNF'), emis = (t(inf, 'ide > dhEmi') || t(inf, 'ide > dEmi')).slice(0, 10);
+    const emit = t(inf, 'emit > xNome'), dest = t(inf, 'dest > xNome'), valor = parseFloat(t(inf, 'total > ICMSTot > vNF') || t(inf, 'total > ISSQNtot > vServ') || '0');
+    const dups = Array.from(inf.querySelectorAll('cobr > dup')).map(x => ({ venc: t(x, 'dVenc'), valor: parseFloat(t(x, 'vDup') || '0') })).filter(x => x.valor > 0);
+    return { numero, emissao: emis, emitente: emit, destinatario: dest, valor, parcelas: dups };
+  };
+
+  function col() { return userCol('empnotas'); }
+  async function carregar() {
+    const emp = getEmpresaAtiva(); if (!emp) return;
+    try {
+      const e = await fbDb.collection('empresas').doc(emp).get();
+      const papel = e.exists && e.data().papeis ? e.data().papeis[usuarioAtivo] : null;
+      G.pode = papel === 'dono' || papel === 'operador';
+    } catch (x) { G.pode = false; }
+    try { const sn = await col().limit(2000).get(); G.notas = []; sn.forEach(d => G.notas.push(Object.assign({ id: d.id }, d.data()))); } catch (x) { G.notas = []; }
+    try {
+      const c = await userCol('empconfig').doc('geral').get();
+      if (c.exists) { const x = c.data(); G.centros = x.centros && x.centros.length ? x.centros : ['Sede']; G.aliq = Number(x.aliquota) || 0; }
+    } catch (x) {}
+  }
+  async function salvarCfg() { try { await userCol('empconfig').doc('geral').set({ centros: G.centros, aliquota: G.aliq }); } catch (x) { mostrarToast('Não consegui salvar agora.', 'error'); } }
+  async function salvarNota(n) {
+    const ref = n.id ? col().doc(n.id) : col().doc(); const o = Object.assign({}, n); delete o.id;
+    await ref.set(o); n.id = ref.id; if (!G.notas.find(x => x.id === n.id)) G.notas.push(n);
+  }
+  function fechar() { const m = document.getElementById('fnv-gm-modal'); if (m) m.remove(); }
+
+  function css() {
+    if (document.getElementById('gm-css')) return;
+    const st = document.createElement('style'); st.id = 'gm-css';
+    st.textContent = '.gm-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:min(720px,96vw);max-height:92vh;overflow:auto;padding:16px}' +
+      '.gm-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.gm-tab{padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--fg2);cursor:pointer;font:600 12.5px Inter,system-ui,sans-serif}.gm-tab.on{background:var(--accent);border-color:var(--accent);color:#fff}' +
+      '.gm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.gm-kpi{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 12px}.gm-kpi b{display:block;font-size:17px;margin-top:2px}' +
+      '.gm-row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}.gm-sub{font-size:11.5px;color:var(--fg3)}' +
+      '.gm-in{padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--fg1);font-size:13px;min-width:0;max-width:100%;box-sizing:border-box}.gm-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:8px 0}' +
+      '.gm-h{font:700 12px Inter,system-ui,sans-serif;color:var(--fg2);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.4px}';
+    document.head.appendChild(st);
+  }
+  async function abrir() {
+    if (!getEmpresaAtiva() || document.getElementById('fnv-gm-modal')) return; css();
+    const m = document.createElement('div'); m.id = 'fnv-gm-modal'; m.className = 'modal-overlay'; m.style.zIndex = '1320';
+    m.innerHTML = '<div class="gm-box"><div style="display:flex;justify-content:space-between;align-items:center"><div class="modal-title" style="font-size:17px;margin:0">📒 Gestão da empresa</div><button class="btn btn-ghost" id="gm-x">Fechar</button></div><div id="gm-c" style="font-size:13px;color:var(--fg3);margin-top:10px">Carregando...</div></div>';
+    document.body.appendChild(m); m.addEventListener('click', e => { if (e.target === m) fechar(); }); document.getElementById('gm-x').addEventListener('click', fechar);
+    await carregar(); desenhar();
+  }
+  function desenhar() {
+    const c = document.getElementById('gm-c'); if (!c) return;
+    const abas = [['resumo', '📊 Resumo'], ['contas', '💸 Contas'], ['notas', '🧾 Lançar nota'], ['centros', '🏗 Centros']];
+    let h = '<div class="gm-tabs">' + abas.map(a => '<button class="gm-tab' + (G.aba === a[0] ? ' on' : '') + '" data-aba="' + a[0] + '">' + a[1] + '</button>').join('') + '</div>';
+    if (!G.pode) h += '<div class="gm-sub" style="margin-bottom:6px">Você tem acesso de consulta: pode ver tudo, mas não alterar.</div>';
+    h += G.aba === 'resumo' ? vResumo() : G.aba === 'contas' ? vContas() : G.aba === 'notas' ? vNotas() : vCentros();
+    c.innerHTML = h; c.style.color = 'var(--fg1)';
+    c.querySelectorAll('[data-aba]').forEach(b => b.addEventListener('click', () => { G.aba = b.getAttribute('data-aba'); desenhar(); }));
+    ligar(c);
+  }
+  function nav() { return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><button class="btn btn-ghost" data-mes="-1">◀</button><b style="flex:1;text-align:center">' + MESES_G[G.mes] + ' de ' + G.ano + '</b><button class="btn btn-ghost" data-mes="1">▶</button></div>'; }
+  function vResumo() {
+    const r = gestaoCalcular(G.notas, G.mes, G.ano); const f = r.faixa; const est = r.receitas * G.aliq / 100;
+    let h = nav() + '<div class="gm-kpis"><div class="gm-kpi"><span class="gm-sub">Receitas (notas emitidas)</span><b style="color:#22c55e">' + brl(r.receitas) + '</b></div><div class="gm-kpi"><span class="gm-sub">Custos e despesas</span><b style="color:#ef4444">' + brl(r.custos) + '</b></div><div class="gm-kpi"><span class="gm-sub">Resultado do mês</span><b style="color:' + (r.resultado >= 0 ? '#22c55e' : '#ef4444') + '">' + brl(r.resultado) + '</b><span class="gm-sub">margem ' + r.margem.toFixed(1).replace('.', ',') + '%</span></div></div>';
+    h += '<div class="gm-h">Fluxo de caixa (o que ainda vai entrar e sair)</div>';
+    [['atrasado', 'Atrasado'], ['d30', 'Próximos 30 dias'], ['d60', '31 a 60 dias'], ['d90', '61 a 90 dias']].forEach(x => {
+      const e = f[x[0]][0], sd = f[x[0]][1];
+      h += '<div class="gm-row"><span>' + x[1] + '</span><span><span style="color:#22c55e">+ ' + brl(e) + '</span> &nbsp; <span style="color:#ef4444">− ' + brl(sd) + '</span> &nbsp; <b>' + brl(e - sd) + '</b></span></div>';
+    });
+    h += '<div class="gm-h">Impostos</div><div class="gm-row"><span>Já lançados no mês</span><b>' + brl(r.impostos) + '</b></div>' +
+      '<div class="gm-row"><span>Estimativa sobre a receita <input class="gm-in" id="gm-aliq" type="number" min="0" max="100" step="0.1" value="' + G.aliq + '" style="width:70px" ' + (G.pode ? '' : 'disabled') + '> %</span><b>' + brl(est) + '</b></div>';
+    h += '<div class="gm-h">Por centro de custo (obra, local, veículo)</div>';
+    const ks = Object.keys(r.porCentro);
+    h += ks.length ? ks.map(k => '<div class="gm-row"><span>' + esc(k) + '</span><span><span style="color:#22c55e">' + brl(r.porCentro[k].r) + '</span> / <span style="color:#ef4444">' + brl(r.porCentro[k].c) + '</span> = <b>' + brl(r.porCentro[k].r - r.porCentro[k].c) + '</b></span></div>').join('') : '<div class="gm-sub">Sem lançamentos neste mês.</div>';
+    h += '<div style="margin-top:12px"><button class="btn btn-primary" id="gm-csv">📤 Relatório para o contador (CSV)</button></div>';
+    return h;
+  }
+  function linhaConta(n) {
+    const rec = ehReceita(n); const atras = !n.pago && (n.venc || n.emissao) < hojeISO();
+    return '<div class="gm-row"><span style="min-width:0"><b>' + (rec ? '⬆ ' : '⬇ ') + esc(n.parte || n.cat || 'Sem nome') + '</b> <span class="gm-sub">' + (n.numero ? 'NF ' + esc(n.numero) + ' · ' : '') + 'vence ' + esc((n.venc || n.emissao || '').split('-').reverse().join('/')) + (n.centro ? ' · ' + esc(n.centro) : '') + (atras ? ' · <b style="color:#ef4444">atrasada</b>' : '') + '</span></span><span><b style="color:' + (rec ? '#22c55e' : '#ef4444') + '">' + brl(n.valor) + '</b> ' +
+      (G.pode ? '<button class="btn btn-ghost" data-pago="' + esc(n.id) + '">' + (n.pago ? 'Reabrir' : (rec ? 'Recebi' : 'Paguei')) + '</button><button class="btn btn-ghost" data-del="' + esc(n.id) + '" style="color:#ef4444">✕</button>' : '') + '</span></div>';
+  }
+  function vContas() {
+    const ab = G.notas.filter(n => !n.pago).sort((a, b) => String(a.venc || a.emissao).localeCompare(String(b.venc || b.emissao)));
+    const rec = ab.filter(ehReceita), pag = ab.filter(n => !ehReceita(n));
+    const tot = l => brl(l.reduce((s, n) => s + n.valor, 0));
+    return '<div class="gm-h">A receber · ' + tot(rec) + '</div>' + (rec.map(linhaConta).join('') || '<div class="gm-sub">Nada em aberto.</div>') +
+      '<div class="gm-h">A pagar · ' + tot(pag) + '</div>' + (pag.map(linhaConta).join('') || '<div class="gm-sub">Nada em aberto.</div>');
+  }
+  function vNotas() {
+    if (!G.pode) return '<div class="gm-sub">Só sócios e financeiro podem lançar.</div>';
+    const cs = G.centros.map(x => '<option>' + esc(x) + '</option>').join('');
+    return '<div class="gm-g"><select class="gm-in" id="gm-tipo"><option value="emitida">Nota emitida (a receber)</option><option value="recebida">Nota recebida (a pagar)</option><option value="despesa">Despesa sem nota (combustível, luz...)</option></select>' +
+      '<input class="gm-in" id="gm-parte" placeholder="Cliente ou fornecedor"><input class="gm-in" id="gm-num" placeholder="Número da nota"><input class="gm-in" id="gm-val" inputmode="decimal" placeholder="Valor (R$)">' +
+      '<label class="gm-sub">Emissão<input class="gm-in" id="gm-em" type="date" value="' + hojeISO() + '" style="width:100%"></label><label class="gm-sub">Vencimento<input class="gm-in" id="gm-ve" type="date" value="' + hojeISO() + '" style="width:100%"></label>' +
+      '<select class="gm-in" id="gm-cat">' + CATS_DESP.map(x => '<option>' + x + '</option>').join('') + '</select><select class="gm-in" id="gm-cen">' + cs + '</select></div>' +
+      '<button class="btn btn-primary" id="gm-add">Salvar lançamento</button> <span id="gm-msg" class="gm-sub"></span>' +
+      '<div class="gm-h">Importar nota fiscal (XML)</div><div class="gm-sub" style="margin-bottom:6px">Escolha se a nota é sua (emitida) ou de um fornecedor (recebida) e envie o arquivo XML. As parcelas viram contas automaticamente.</div>' +
+      '<select class="gm-in" id="gm-xt"><option value="emitida">É uma nota que eu emiti</option><option value="recebida">É uma nota que recebi</option></select> <input type="file" id="gm-xml" accept=".xml,text/xml" class="gm-in" multiple>' +
+      '<div class="gm-sub" style="margin-top:6px">PDF e foto de nota: em breve (leitura automática).</div>';
+  }
+  function vCentros() {
+    return '<div class="gm-sub" style="margin-bottom:6px">Centros de custo separam o resultado por obra, local físico, veículo ou setor.</div>' + G.centros.map(x => '<div class="gm-row"><span>' + esc(x) + '</span>' + (G.pode && G.centros.length > 1 ? '<button class="btn btn-ghost" data-rc="' + esc(x) + '" style="color:#ef4444">✕</button>' : '') + '</div>').join('') +
+      (G.pode ? '<div style="display:flex;gap:8px;margin-top:10px"><input class="gm-in" id="gm-nc" placeholder="Ex.: Obra Centro, Frota, Escritório" style="flex:1"><button class="btn btn-primary" id="gm-ac">Adicionar</button></div>' : '');
+  }
+  function numBR(t) { const x = String(t || '').replace(/[^\d,.-]/g, ''); return parseFloat(x.includes(',') ? x.replace(/\./g, '').replace(',', '.') : x) || 0; }
+  function ligar(c) {
+    c.querySelectorAll('[data-mes]').forEach(b => b.addEventListener('click', () => { G.mes += +b.getAttribute('data-mes'); if (G.mes < 0) { G.mes = 11; G.ano--; } if (G.mes > 11) { G.mes = 0; G.ano++; } desenhar(); }));
+    const al = c.querySelector('#gm-aliq'); if (al) al.addEventListener('change', async () => { G.aliq = Math.max(0, Math.min(100, Number(al.value) || 0)); await salvarCfg(); desenhar(); });
+    const csv = c.querySelector('#gm-csv'); if (csv) csv.addEventListener('click', exportar);
+    c.querySelectorAll('[data-pago]').forEach(b => b.addEventListener('click', async () => { const n = G.notas.find(x => x.id === b.getAttribute('data-pago')); if (!n) return; n.pago = !n.pago; n.pagoEm = n.pago ? hojeISO() : ''; try { await salvarNota(n); } catch (e) { n.pago = !n.pago; mostrarToast('Não consegui salvar.', 'error'); } desenhar(); }));
+    c.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => { if (!b.dataset.sim) { b.dataset.sim = '1'; b.textContent = 'Apagar?'; return; } const id = b.getAttribute('data-del'); try { await col().doc(id).delete(); G.notas = G.notas.filter(x => x.id !== id); } catch (e) { mostrarToast('Não consegui apagar.', 'error'); } desenhar(); }));
+    const add = c.querySelector('#gm-add'); if (add) add.addEventListener('click', async () => {
+      const g = id => c.querySelector('#' + id).value; const tipo = g('gm-tipo'), valor = numBR(g('gm-val')), msg = c.querySelector('#gm-msg');
+      if (!(valor > 0)) { msg.textContent = 'Informe o valor.'; return; }
+      if (!g('gm-em')) { msg.textContent = 'Informe a data de emissão.'; return; }
+      const n = { tipo, parte: g('gm-parte').trim().slice(0, 80), numero: g('gm-num').trim().slice(0, 30), valor, emissao: g('gm-em'), venc: g('gm-ve') || g('gm-em'), centro: g('gm-cen'), cat: tipo === 'emitida' ? 'Receita' : g('gm-cat'), pago: false, criadoEm: new Date().toISOString() };
+      try { await salvarNota(n); msg.textContent = '✓ Salvo.'; ['gm-parte', 'gm-num', 'gm-val'].forEach(i => c.querySelector('#' + i).value = ''); } catch (e) { msg.textContent = 'Não consegui salvar agora.'; }
+    });
+    const xf = c.querySelector('#gm-xml'); if (xf) xf.addEventListener('change', async () => {
+      const msg = c.querySelector('#gm-msg') || xf; let ok = 0, erro = '';
+      for (const f of Array.from(xf.files)) {
+        try {
+          const r = gestaoLerNFeXML(await f.text()); const tipo = c.querySelector('#gm-xt').value; const parte = tipo === 'emitida' ? r.destinatario : r.emitente;
+          const ps = r.parcelas.length ? r.parcelas : [{ venc: r.emissao, valor: r.valor }];
+          for (let i = 0; i < ps.length; i++) await salvarNota({ tipo, parte, numero: r.numero + (ps.length > 1 ? ' (' + (i + 1) + '/' + ps.length + ')' : ''), valor: ps[i].valor, emissao: r.emissao || hojeISO(), venc: ps[i].venc || r.emissao || hojeISO(), centro: G.centros[0], cat: tipo === 'emitida' ? 'Receita' : 'Fornecedores', pago: false, origem: 'xml', criadoEm: new Date().toISOString() });
+          ok++;
+        } catch (e) { erro = e.message; }
+      }
+      mostrarToast(ok ? ok + ' nota(s) importada(s).' : (erro || 'Nada importado.'), ok ? 'success' : 'error'); G.aba = 'contas'; desenhar();
+    });
+    const ac = c.querySelector('#gm-ac'); if (ac) ac.addEventListener('click', async () => { const v = c.querySelector('#gm-nc').value.trim().slice(0, 40); if (v && !G.centros.includes(v)) { G.centros.push(v); await salvarCfg(); } desenhar(); });
+    c.querySelectorAll('[data-rc]').forEach(b => b.addEventListener('click', async () => { G.centros = G.centros.filter(x => x !== b.getAttribute('data-rc')); await salvarCfg(); desenhar(); }));
+  }
+  function exportar() {
+    const l = somaMes(G.notas, G.mes, G.ano).sort((a, b) => String(a.emissao).localeCompare(String(b.emissao)));
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    let t = '﻿Tipo;Emissão;Vencimento;Número;Cliente/Fornecedor;Categoria;Centro;Valor;Situação\n';
+    l.forEach(n => { t += [({ emitida: 'Receita (NF emitida)', recebida: 'Custo (NF recebida)', despesa: 'Despesa' })[n.tipo], n.emissao, n.venc, n.numero, n.parte, n.cat, n.centro, String(n.valor).replace('.', ','), n.pago ? 'Pago/Recebido' : 'Em aberto'].map(q).join(';') + '\n'; });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' })); a.download = 'empresa-' + G.ano + '-' + String(G.mes + 1).padStart(2, '0') + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  window.abrirGestaoEmpresa = abrir;
 })();
 
 // Aviso na tela de login para quem abriu um convite e ainda não entrou.
@@ -19111,7 +19561,7 @@ const MESES_NAV_FULL = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','J
 function criarNavPeriodo(opts) {
   const el = document.getElementById(opts.elId);
   if (!el) return;
-  const { mes, ano, anoMin = 2024, anoMax = 2030, onChange } = opts;
+  const { mes, ano, anoMin = 2024, anoMax = (new Date().getFullYear() + 4), onChange } = opts;
   const mesIdx = MESES_NAV.indexOf(mes);
   const mesIdxFull = MESES_NAV_FULL.findIndex(m => m.toLowerCase().startsWith(mes.toLowerCase().substring(0,3)));
   const idx = mesIdx >= 0 ? mesIdx : (mesIdxFull >= 0 ? mesIdxFull : 0);
@@ -19141,7 +19591,7 @@ function navGetState(elId) {
     mes: el.dataset.mes,
     ano: parseInt(el.dataset.ano),
     anoMin: parseInt(el.dataset.anoMin || 2024),
-    anoMax: parseInt(el.dataset.anoMax || 2030),
+    anoMax: parseInt(el.dataset.anoMax || (new Date().getFullYear() + 4)),
     cb: window[el.dataset.cb]
   };
 }
@@ -19267,7 +19717,7 @@ function initNavPeriodos() {
       elId: 'ck-nav-periodo',
       mes: typeof _ckMes !== 'undefined' ? _ckMes : mesAtual,
       ano: typeof _ckAno !== 'undefined' ? _ckAno : anoAtual,
-      anoMin: 2024, anoMax: 2030,
+      anoMin: 2024, anoMax: (new Date().getFullYear() + 4),
       onChange: (mes, ano) => {
         _ckMes = mes; _ckAno = ano;
         ckRender && ckRender();
@@ -19281,7 +19731,7 @@ function initNavPeriodos() {
       elId: 'ia-nav-periodo',
       mes: typeof mesSelecionado !== 'undefined' ? mesSelecionado : mesAtual,
       ano: typeof anoSelecionado !== 'undefined' ? anoSelecionado : anoAtual,
-      anoMin: 2024, anoMax: 2030,
+      anoMin: 2024, anoMax: (new Date().getFullYear() + 4),
       onChange: (mes, ano) => {
         // sincroniza com seletores legados se existirem
         const selM = document.getElementById('ia-mes');
@@ -19299,7 +19749,7 @@ function initNavPeriodos() {
     criarNavPeriodo({
       elId: 'cfg-nav-periodo',
       mes: cfgM, ano: cfgA,
-      anoMin: 2024, anoMax: 2030,
+      anoMin: 2024, anoMax: (new Date().getFullYear() + 4),
       onChange: (mes, ano) => {
         if (typeof cfgMesSel !== 'undefined') cfgMesSel = mes;
         if (typeof cfgAnoSel !== 'undefined') cfgAnoSel = ano;
@@ -19314,7 +19764,7 @@ function initNavPeriodos() {
       elId: 'lanc-nav-periodo',
       mes: typeof mesSelecionado !== 'undefined' ? mesSelecionado : mesAtual,
       ano: typeof anoSelecionado !== 'undefined' ? anoSelecionado : anoAtual,
-      anoMin: 2024, anoMax: 2030,
+      anoMin: 2024, anoMax: (new Date().getFullYear() + 4),
       onChange: (mes, ano) => {
         // Atualiza estado global e renderiza sem trocar de view
         if (typeof anoSelecionado !== 'undefined') anoSelecionado = (ano >= ANO_BASE && ano <= ANO_MAX) ? ano : anoSelecionado;
@@ -19345,7 +19795,7 @@ if (_irOrigNav) {
     _irOrigNav(mes, ano);
     const el = document.getElementById('lanc-nav-periodo');
     if (el && (el.dataset.mes !== mes || el.dataset.ano !== String(ano))) {
-      criarNavPeriodo({ elId:'lanc-nav-periodo', mes, ano, anoMin:2024, anoMax:2030, onChange:(m,a)=>{ irParaMesAno(m,a); } });
+      criarNavPeriodo({ elId:'lanc-nav-periodo', mes, ano, anoMin:2024, anoMax: (new Date().getFullYear() + 4), onChange:(m,a)=>{ irParaMesAno(m,a); } });
     }
   };
 }
