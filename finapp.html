@@ -4858,7 +4858,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.41'; // Contas a pagar: boleto avulso, Pago/A pagar, aviso 3 dias antes
+const APP_VERSION = 'v5.42'; // IA só Família/Premium com limite mensal; Contas a pagar
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -14515,6 +14515,7 @@ window.mostrarModalUpgrade = function(feature, planoNecessario) {
     exportarPDF: 'Exportar PDF/CSV',
     contaCasal: 'Modo Casal/Família',
     alertasVencimento: 'Alertas de Vencimento',
+    ia: 'a IA do Filanzin',
     projecoes: 'Projeções Inteligentes',
     relatorioEmail: 'Relatório por E-mail',
     despesasFixas: 'mais despesas fixas',
@@ -19515,6 +19516,14 @@ window.initCrispSeElegivel = function() {
       const data = await r.json();
       fnvTyping(false);
       const resposta = data.resposta || 'Desculpe, tive um problema. Tente de novo!';
+      if (data.upgrade || data.limite) {
+        // sem direito à IA (Grátis/Básico) ou limite do mês: mostra a mensagem do servidor e, se for o caso, o botão de planos
+        historico.pop(); // não guarda a pergunta barrada no histórico
+        fnvAddMsg('bot', resposta + (data.upgrade ? '<br><br><button type="button" onclick="window.mostrarModalUpgrade && window.mostrarModalUpgrade(\'ia\',\'familia\')" style="padding:8px 14px;border:none;border-radius:10px;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(135deg,#2563eb,#22d3ee)">Ver planos</button>' : ''), false);
+        send.disabled = false;
+        document.getElementById('fnv-chat-input').focus();
+        return;
+      }
       historico.push({ role: 'assistant', content: resposta });
       const precisaHumano = resposta.toLowerCase().includes('suporte humano') || resposta.toLowerCase().includes('encaminhar');
       fnvAddMsg('bot', resposta, precisaHumano);
