@@ -4728,7 +4728,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.36'; // Aba flutuante de sugestões para testadores
+const APP_VERSION = 'v5.39'; // Botão de sugestão pode ser ligado pelo admin (feedbackAtivo)
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -4825,6 +4825,14 @@ fbAuth.onAuthStateChanged(async function(user) {
           const chave = 'finDiasAcesso_' + uid;
           let dias = [];
           try { dias = JSON.parse(localStorage.getItem(chave) || '[]'); } catch(e) {}
+          // Uso do app (para o painel admin): campos próprios, permitidos pelas regras.
+          // arrayUnion junta os dias de todos os aparelhos da pessoa.
+          if (fbDb) {
+            fbDb.collection('users').doc(uid).set(
+              { acessoDias: firebase.firestore.FieldValue.arrayUnion(hoje), acessoUltimo: new Date().toISOString(), acessoVersao: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '') },
+              { merge: true }
+            ).catch(() => {});
+          }
           if (!dias.includes(hoje)) {
             dias.push(hoje);
             if (dias.length > 60) dias = dias.slice(-60);
@@ -13776,6 +13784,7 @@ window.aceitarConviteFamilia = async function() {
     try {
       if (localStorage.getItem('finvo_feedback_on') === '1') return true;
       const p = window._perfil || {};
+      if (p.feedbackAtivo === true) return true; // ligado pelo admin para esta pessoa
       return p.origemBonus === 'link-teste' && !!p.planoBonusExpira && new Date(p.planoBonusExpira) > new Date();
     } catch(e) { return false; }
   }
@@ -15495,6 +15504,8 @@ function parseCSV(texto) {
   const iDesc  = headers.findIndex(h => /descri|memo|hist|name|estabelec/.test(h));
   const iVal   = headers.findIndex(h => /valor|value|amount|quantia/.test(h));
   const iTipo  = headers.findIndex(h => /tipo|type|natureza/.test(h));
+  const iCat   = headers.findIndex(h => /categ/.test(h)); // coluna opcional "categoria"
+  const CATS_OK = ['Alimentação','Moradia','Transporte','Telefonia','Lazer','Saúde','Educação','Impostos','Investimento','PJ','Dívida','Salário','Outros'];
   const iValE  = headers.findIndex(h => /entrada|credit/.test(h));
   const iValS  = headers.findIndex(h => /saida|saída|debit/.test(h));
   const MESES  = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -15526,7 +15537,8 @@ function parseCSV(texto) {
       if (/credit|entrada|receb|c\b/.test(t)) tipo = 'entrada';
       else if (/debit|saida|saída|d\b/.test(t)) tipo = 'saida';
     }
-    itens.push({ desc, val: valRaw, tipo, mes, ano, cat: impCategorizar(desc), conta: '', id: Date.now() + Math.random() });
+    const catCsv = iCat >= 0 ? CATS_OK.find(c => c.toLowerCase() === (cols[iCat] || '').trim().toLowerCase()) : null;
+    itens.push({ desc, val: valRaw, tipo, mes, ano, cat: catCsv || impCategorizar(desc), conta: '', id: Date.now() + Math.random() });
   }
   return itens;
 }
