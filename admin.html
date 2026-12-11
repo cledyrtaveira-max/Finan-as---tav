@@ -2115,8 +2115,10 @@ window.fnvCapCarregar = async function() {
   document.getElementById('cap-lim-g').value = fnvCapCfg.limG;
   window.fnvCapErro = null;
   try {
-    const snap = await db.collection('uso_diario').orderBy(firebase.firestore.FieldPath.documentId(), 'desc').limit(14).get();
-    window.fnvCapDias = snap.docs.map(x => ({ dia: x.id, ...x.data() }));
+    const chaves = [];
+    for (let i = 0; i < 14; i++) { const t = new Date(); t.setDate(t.getDate() - i); chaves.push(t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0')); }
+    const docs = await Promise.all(chaves.map(k => db.collection('uso_diario').doc(k).get()));
+    window.fnvCapDias = docs.filter(x => x.exists).map(x => ({ dia: x.id, ...x.data() }));
   } catch (e) { window.fnvCapDias = []; window.fnvCapErro = (e.code || '') + ' ' + (e.message || ''); }
   fnvCapRender();
 };
