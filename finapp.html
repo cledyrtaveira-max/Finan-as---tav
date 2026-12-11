@@ -89,6 +89,32 @@
 })();
 </script>
 <script>
+// ── Espaço Empresa: isola o cache local ────────────────────────────
+// Quando a pessoa está no espaço Empresa, todas as chaves de DADOS do cache do navegador ganham um prefixo
+// próprio. Assim nada do espaço Pessoal é lido, misturado ou gravado na Empresa (e vice-versa).
+(function() {
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.has('empresa')) {
+      localStorage.setItem('finvo_empresa_on', q.get('empresa') === '0' ? '' : '1');
+      q.delete('empresa');
+      var rest = q.toString();
+      history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+    }
+    var raw = localStorage.getItem('finvo_espaco');
+    var ctx = raw ? JSON.parse(raw) : null;
+    window.__ESPACO = (ctx && ctx.id && ctx.uid) ? ctx : null;
+    if (window.__ESPACO) {
+      var re = /^(fin_taveira|ftav_|finvo_data_|finvo_cfg_|finMetas|_det_metas|finCatLimites|fnv_renda_padrao|fnv_categorias_pref|finvo_fechamento_|finvo_coach_|_meta_alerted_)/;
+      var pre = 'emp_' + ctx.id + ':';
+      var g = Storage.prototype.getItem, st = Storage.prototype.setItem, rm = Storage.prototype.removeItem;
+      Storage.prototype.getItem = function(k) { return g.call(this, (this === window.localStorage && re.test(k)) ? pre + k : k); };
+      Storage.prototype.setItem = function(k, v) { return st.call(this, (this === window.localStorage && re.test(k)) ? pre + k : k, v); };
+      Storage.prototype.removeItem = function(k) { return rm.call(this, (this === window.localStorage && re.test(k)) ? pre + k : k); };
+    }
+  } catch (e) {}
+})();
+
 // ── Convite de família por link ─────────────────────────────────
 // Guarda o código do convite (?convite=FIN-XXXX) antes do login, porque entrar/cadastrar
 // pode recarregar a página. O app processa o convite depois que a pessoa estiver logada.
@@ -4858,7 +4884,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.43'; // IA só Família/Premium com limite mensal; Contas a pagar
+const APP_VERSION = 'v5.44'; // IA só Família/Premium com limite mensal; Contas a pagar
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -9656,7 +9682,15 @@ function setFamiliaCodigo(cod) {
   } catch(e) {}
 }
 
+// Espaço Empresa ativo (só vale para a mesma pessoa que o escolheu neste aparelho)
+function getEmpresaAtiva() {
+  const e = window.__ESPACO;
+  return (e && usuarioAtivo && e.uid === usuarioAtivo) ? e.id : null;
+}
+
 function userCol(sub) {
+  const emp = getEmpresaAtiva();
+  if (emp) return fbDb.collection('empresas').doc(emp).collection(sub);
   const fam = getFamiliaCodigo();
   if (fam) {
     // Dados compartilhados em /familias/{codigo}/{sub}
@@ -9667,6 +9701,8 @@ function userCol(sub) {
 }
 
 function userCfgDoc() {
+  const emp = getEmpresaAtiva();
+  if (emp) return fbDb.collection('empresas').doc(emp).collection('config').doc('cfg_full');
   const fam = getFamiliaCodigo();
   if (fam) {
     return fbDb.collection('familias').doc(fam).collection('config').doc('cfg_full');
@@ -14018,6 +14054,97 @@ window.aceitarConviteFamilia = async function() {
   setInterval(() => { try { botao(); } catch(e) {} }, 3000);
   setInterval(() => { try { if (document.getElementById('fnv-fb-btn') && !document.hidden) minhas(false); } catch(e) {} }, 120000);
   setTimeout(() => { try { if (document.getElementById('fnv-fb-btn')) minhas(false); } catch(e) {} }, 8000);
+})();
+
+
+// ── Espaço Empresa: trocar entre Pessoal e Empresa, criar empresa ───────────
+// Por enquanto só aparece para quem ligou com ?empresa=1 no endereço (teste).
+(function() {
+  function ligado() { try { return localStorage.getItem('finvo_empresa_on') === '1' || !!window.__ESPACO; } catch (e) { return false; } }
+  function esc2(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function trocar(esp) {
+    try {
+      if (esp) localStorage.setItem('finvo_espaco', JSON.stringify(esp)); else localStorage.removeItem('finvo_espaco');
+    } catch (e) {}
+    location.reload();
+  }
+  function fechar() { const m = document.getElementById('fnv-esp-modal'); if (m) m.remove(); }
+  async function abrir() {
+    if (document.getElementById('fnv-esp-modal') || !usuarioAtivo) return;
+    const m = document.createElement('div');
+    m.id = 'fnv-esp-modal'; m.className = 'modal-overlay'; m.style.zIndex = '1300';
+    m.innerHTML = '<div class="modal" style="max-width:420px"><div class="modal-title" style="font-size:17px">🏢 Seu espaço</div>' +
+      '<p style="font-size:12px;color:var(--fg3);margin:0 0 10px;line-height:1.5">Pessoal e Empresa são separados: lançamentos, metas e dívidas de um não aparecem no outro.</p>' +
+      '<div id="fnv-esp-lista" style="font-size:13px;color:var(--fg3)">Carregando...</div>' +
+      '<div id="fnv-esp-msg" style="font-size:12px;min-height:16px;margin-top:6px;color:var(--red)"></div>' +
+      '<div class="modal-actions"><button class="btn btn-ghost" id="fnv-esp-fechar">Fechar</button><button class="btn btn-primary" id="fnv-esp-criar">➕ Criar empresa</button></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', e => { if (e.target === m) fechar(); });
+    document.getElementById('fnv-esp-fechar').addEventListener('click', fechar);
+    document.getElementById('fnv-esp-criar').addEventListener('click', criar);
+    const ativa = getEmpresaAtiva();
+    let html = '<button type="button" data-esp="" style="width:100%;text-align:left;margin-bottom:6px;padding:10px 12px;border-radius:10px;border:1px solid ' + (!ativa ? 'var(--accent)' : 'var(--border)') + ';background:var(--surface2);color:var(--fg1);cursor:pointer;font:600 13px inherit">👤 Pessoal' + (!ativa ? ' ✓' : '') + '</button>';
+    try {
+      const snap = await fbDb.collection('empresas').where('membrosUids', 'array-contains', usuarioAtivo).get();
+      snap.forEach(d => {
+        const e = d.data();
+        const papel = (e.papeis && e.papeis[usuarioAtivo]) || '';
+        html += '<button type="button" data-esp="' + esc2(d.id) + '" data-nome="' + esc2(e.nome) + '" style="width:100%;text-align:left;margin-bottom:6px;padding:10px 12px;border-radius:10px;border:1px solid ' + (ativa === d.id ? 'var(--accent)' : 'var(--border)') + ';background:var(--surface2);color:var(--fg1);cursor:pointer;font:600 13px inherit">🏢 ' + esc2(e.nome) + ' <span style="font-weight:500;color:var(--fg3);font-size:11px">· ' + esc2(papel) + '</span>' + (ativa === d.id ? ' ✓' : '') + '</button>';
+      });
+    } catch (e) { html += '<div style="color:var(--red);font-size:12px">Não consegui listar suas empresas agora.</div>'; }
+    const box = document.getElementById('fnv-esp-lista');
+    if (!box) return;
+    box.innerHTML = html;
+    box.querySelectorAll('button[data-esp]').forEach(b => b.addEventListener('click', () => {
+      const id = b.getAttribute('data-esp');
+      if (!id) return trocar(null);
+      trocar({ uid: usuarioAtivo, id, nome: b.getAttribute('data-nome') || 'Empresa' });
+    }));
+  }
+  async function criar() {
+    const msg = document.getElementById('fnv-esp-msg');
+    const nome = (window.prompt('Nome fantasia da empresa (ex.: CT Prime):') || '').trim().slice(0, 60);
+    if (nome.length < 2) { msg.textContent = 'Escreva o nome fantasia da empresa.'; return; }
+    try {
+      const ref = fbDb.collection('empresas').doc();
+      await ref.set({
+        nome, criador: usuarioAtivo, donosUids: [usuarioAtivo], membrosUids: [usuarioAtivo],
+        papeis: { [usuarioAtivo]: 'dono' }, limiteMembros: 10, criadoEm: new Date().toISOString()
+      });
+      trocar({ uid: usuarioAtivo, id: ref.id, nome });
+    } catch (e) { msg.textContent = 'Não foi possível criar agora. ' + (e && e.message ? e.message : ''); }
+  }
+  function barra() {
+    const emp = getEmpresaAtiva();
+    let b = document.getElementById('fnv-emp-barra');
+    if (!emp) { if (b) b.remove(); return; }
+    if (b) return;
+    b = document.createElement('div');
+    b.id = 'fnv-emp-barra';
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:998;background:linear-gradient(90deg,#0f766e,#0891b2);color:#fff;font:700 11px Inter,system-ui,sans-serif;text-align:center;padding:5px 8px;letter-spacing:.3px';
+    b.innerHTML = '🏢 ESPAÇO EMPRESA · ' + esc2((window.__ESPACO && window.__ESPACO.nome) || '') + ' · <a href="#" id="fnv-emp-voltar" style="color:#fff;text-decoration:underline">Voltar ao pessoal</a>';
+    document.body.appendChild(b);
+    document.getElementById('fnv-emp-voltar').addEventListener('click', e => { e.preventDefault(); trocar(null); });
+  }
+  function botao() {
+    let b = document.getElementById('fnv-esp-btn');
+    const mostrar = ligado() && typeof usuarioAtivo !== 'undefined' && !!usuarioAtivo;
+    if (!mostrar) { if (b) b.remove(); return; }
+    if (b) return;
+    b = document.createElement('button');
+    b.id = 'fnv-esp-btn'; b.type = 'button'; b.setAttribute('aria-label', 'Trocar espaço');
+    b.innerHTML = '🏢 <span style="margin-left:4px">Espaço</span>';
+    b.style.cssText = 'position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(124px + env(safe-area-inset-bottom,0px));z-index:900;padding:10px 14px;border:none;border-radius:999px;cursor:pointer;font:700 12px Inter,system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#0f766e,#0891b2);box-shadow:0 8px 22px rgba(8,145,178,.45)';
+    b.addEventListener('click', abrir);
+    document.body.appendChild(b);
+  }
+  setInterval(() => {
+    try {
+      // se outra pessoa entrou neste aparelho, o espaço escolhido pela anterior não vale
+      if (window.__ESPACO && usuarioAtivo && window.__ESPACO.uid !== usuarioAtivo) { localStorage.removeItem('finvo_espaco'); location.reload(); return; }
+      botao(); barra();
+    } catch (e) {}
+  }, 1500);
 })();
 
 // Aviso na tela de login para quem abriu um convite e ainda não entrou.
