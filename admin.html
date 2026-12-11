@@ -1976,6 +1976,25 @@ window.fnvVerifMarcar = function(k, v) {
   marc[k] = v; try { localStorage.setItem('fnv_verif_roteiro', JSON.stringify(marc)); } catch (e) {}
   fnvVerifRoteiro();
 };
+window.fnvPendTexto = function(email) {
+  return 'Oi! Vi que você comprou o Finanvô com o e-mail ' + email + ', mas ainda não criou sua conta. Entre em https://appfinanvo.com.br/finapp.html, crie a conta com exatamente esse e-mail e seu plano libera sozinho. Qualquer dúvida é só chamar!';
+};
+window.fnvPendCopiar = async function(key) {
+  const x = (window._pend || {})[key]; if (!x) return;
+  const t = fnvPendTexto(x.email || key);
+  try { await navigator.clipboard.writeText(t); toast('Mensagem copiada'); } catch (e) { window.prompt('Copie a mensagem:', t); }
+};
+window.fnvPendZerar = async function(key) {
+  const x = (window._pend || {})[key]; if (!x) return;
+  const em = x.email || key;
+  if (!window.confirm('Zerar a compra pendente de ' + em + '?\n\nA pessoa NÃO vai mais ganhar o plano pago automaticamente ao criar a conta. Isso não pode ser desfeito (a compra continua na Hotmart).')) return;
+  try {
+    await db.collection('planos_pendentes').doc(key).delete();
+    delete window._pend[key];
+    toast('Compra pendente zerada');
+    fnvVerifRodar();
+  } catch (e) { toast('Erro: ' + e.message, true); }
+};
 window.fnvVerifRodar = async function() {
   const out = document.getElementById('verif-res');
   out.innerHTML = '<div style="color:var(--fg3);font-size:12px">Verificando...</div>';
@@ -2057,10 +2076,23 @@ window.fnvVerifRodar = async function() {
   add(estranhos.length ? 'aviso' : 'ok', 'Planos com nome desconhecido: ' + estranhos.length, estranhos.length ? estranhos.slice(0, 5).map(u => esc(u.email || u.id) + ' = ' + esc(u.plano)).join(', ') : '', estranhos.length ? 'Na aba Usuários, abra a pessoa e escolha um plano válido (Gratuito, Básico, Família ou Premium).' : '');
   const bloq = us.filter(u => u.bloqueado);
   add(bloq.length ? 'aviso' : 'ok', 'Contas bloqueadas: ' + bloq.length);
-  // 4) Pendentes do Hotmart
+  // 4) Pendentes do Hotmart (mostra quem é e permite avisar ou zerar)
   try {
     const sn = await db.collection('planos_pendentes').limit(50).get();
-    add(sn.size ? 'aviso' : 'ok', 'Compras aguardando o cliente criar conta: ' + sn.size, sn.size ? 'O plano ativa sozinho quando a pessoa entrar com o mesmo e-mail da compra.' : '');
+    window._pend = {};
+    sn.docs.forEach(d => { window._pend[d.id] = d.data(); });
+    if (!sn.size) add('ok', 'Compras aguardando o cliente criar conta: 0');
+    else {
+      const btn = 'style="padding:4px 9px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--fg);cursor:pointer;font-size:12px;text-decoration:none"';
+      const lista = sn.docs.map(d => {
+        const x = d.data(); const em = x.email || d.id; const pl = (x.plano && (x.plano.stringValue || x.plano)) || '';
+        return `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><strong>${esc(em)}</strong> <span style="color:var(--fg3)">${esc(String(pl))}${x.planoAtualizadoEm ? ' · comprou em ' + new Date(x.planoAtualizadoEm).toLocaleDateString('pt-BR') : ''}${x.planoExpira ? ' · vale até ' + new Date(x.planoExpira).toLocaleDateString('pt-BR') : ''}</span>`
+          + `<a ${btn} target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(fnvPendTexto(em))}">💬 WhatsApp</a>`
+          + `<button ${btn} onclick="fnvPendCopiar('${esc(d.id)}')">📋 Copiar mensagem</button>`
+          + `<button ${btn} onclick="fnvPendZerar('${esc(d.id)}')">🗑 Zerar</button></div>`;
+      }).join('');
+      add('aviso', 'Compras aguardando o cliente criar conta: ' + sn.size, 'O plano ativa sozinho quando a pessoa entrar com o mesmo e-mail da compra.' + lista, 'Mande a mensagem para a pessoa criar a conta com exatamente esse e-mail. Se a compra não deveria valer (por exemplo, a pessoa deveria estar só em teste), clique em Zerar.');
+    }
   } catch (e) { add('aviso', 'Não consegui ler as compras pendentes', e.message, 'Provável falta de regra publicada: publique o Passo1-regras-firestore.txt no Firebase.'); }
 
   const cor = { ok: 'var(--green)', aviso: 'var(--yellow)', erro: 'var(--red)', info: 'var(--fg3)' };
