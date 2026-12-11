@@ -67,7 +67,7 @@
 <meta property="og:title" content="Finanvô">
 <meta property="og:description" content="Controle financeiro inteligente para sua família">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
 <!-- Preload Firebase SDK — baixa em paralelo antes do parser chegar nos scripts -->
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js" as="script" crossorigin="anonymous">
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js" as="script" crossorigin="anonymous">
@@ -600,7 +600,7 @@ const fbDb   = firebase.firestore();
 /* Logo */
 .login-logo {
   width: 58px; height: 58px; border-radius: 16px;
-  background: #0b1a3a; overflow: hidden;
+  background: transparent;
   display: flex; align-items: center; justify-content: center;
   font-size: 26px; font-weight: 900; color: #fff;
   margin: 0 auto 12px;
@@ -1006,7 +1006,7 @@ body {
 }
 .logo-icon {
   width: 36px; height: 36px; border-radius: 10px;
-  background: #0b1a3a; overflow: hidden;
+  background: transparent;
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
   box-shadow: 0 4px 12px rgba(79,127,255,0.4);
@@ -4718,7 +4718,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.33'; // Logo novo (Azul Elite) no login e no menu lateral
+const APP_VERSION = 'v5.34'; // Visual Azul Elite no app inteiro
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -19175,5 +19175,84 @@ window.initCrispSeElegivel = function() {
 </script>
 <!-- ── Fim Chatbot Finanvô ─────────────────────────────────────────── -->
 
+
+<!-- ══ VISUAL AZUL ELITE (v5.34) — só aparência; remover este bloco volta ao visual anterior ══ -->
+<style id="fnv-azul-elite">
+:root{
+  --bg:#050a17; --surface:#0b1326; --surface2:#122041;
+  --border:rgba(120,160,255,.10); --border2:rgba(120,160,255,.20);
+  --fg2:#8da0c8; --fg3:#546287;
+  --accent:#3b82f6; --accent-bg:rgba(59,130,246,.15); --accent2:#22d3ee;
+  --green:#2dd4a0; --green-bg:rgba(45,212,160,.12);
+  --fnv-r:18px; --fnv-r-sm:12px;
+  --fnv-glow:0 10px 30px rgba(34,211,238,.10), 0 2px 8px rgba(0,0,0,.35);
+  --fnv-grad:linear-gradient(135deg,#2563eb 0%,#3b82f6 45%,#22d3ee 100%);
+}
+:root[data-theme="light"], :root:not([data-theme="dark"]) { }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --fnv-glow:0 8px 24px rgba(37,99,235,.10), 0 1px 4px rgba(15,23,42,.06); } }
+:root[data-theme="light"]{ --fnv-glow:0 8px 24px rgba(37,99,235,.10), 0 1px 4px rgba(15,23,42,.06); }
+
+body{ background:radial-gradient(1200px 600px at 85% -10%, rgba(34,211,238,.07), transparent 60%), radial-gradient(900px 500px at -10% 110%, rgba(37,99,235,.10), transparent 60%), var(--bg); letter-spacing:-.005em; -webkit-font-smoothing:antialiased }
+:root[data-theme="light"] body{ background:var(--bg) }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]) body{ background:var(--bg) } }
+
+/* Títulos e números com fonte de destaque */
+.page-title,.section-title,.kpi-value,.dhc-saldo-val,.dhc-kpi-val,.login-title,.sfam-val,.caixinha-val-num{ font-family:'Space Grotesk','Inter',system-ui,sans-serif; letter-spacing:-.02em }
+
+/* Cartões */
+.kpi-card,.sfam-card,.divida-card,.dash-header-card,.cat-alerta-card,.semaforo-box,.div-card,.user-card{
+  border-radius:var(--fnv-r)!important; border:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 60%),var(--surface);
+  box-shadow:var(--fnv-glow);
+}
+:root[data-theme="light"] .kpi-card,:root[data-theme="light"] .sfam-card,:root[data-theme="light"] .divida-card,:root[data-theme="light"] .dash-header-card,:root[data-theme="light"] .cat-alerta-card,:root[data-theme="light"] .semaforo-box,:root[data-theme="light"] .div-card,:root[data-theme="light"] .user-card{ background:var(--surface) }
+.kpi-card:hover,.sfam-card:hover{ transform:translateY(-2px); border-color:var(--border2) }
+.lanc-item{ border-radius:var(--fnv-r-sm) }
+.lanc-icon{ border-radius:12px }
+.table-wrap{ border-radius:var(--fnv-r); overflow:hidden }
+
+/* Menu lateral e barra superior */
+.sidebar{ background:linear-gradient(180deg,#0a1224,#070d1c); border-right:1px solid var(--border) }
+:root[data-theme="light"] .sidebar{ background:var(--surface) }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]) .sidebar{ background:var(--surface) } }
+.nav-item{ border-radius:var(--fnv-r-sm); padding:10px 12px }
+.nav-item.active{ background:linear-gradient(90deg,rgba(59,130,246,.22),rgba(34,211,238,.06)); color:#fff; box-shadow:inset 3px 0 0 var(--accent2) }
+:root[data-theme="light"] .nav-item.active{ color:var(--accent) }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]) .nav-item.active{ color:var(--accent) } }
+.topbar{ background:rgba(11,19,38,.75); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px) }
+:root[data-theme="light"] .topbar{ background:rgba(255,255,255,.8) }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]) .topbar{ background:rgba(255,255,255,.8) } }
+.mes-tab,.nav-periodo-btn,.topbar-btn,.status-pill,.lanc-chip{ border-radius:999px }
+.mes-tab.active{ background:var(--fnv-grad); color:#fff; border-color:transparent }
+
+/* Menu inferior do celular */
+.bottom-nav{ background:rgba(8,14,30,.88); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); border-top:1px solid var(--border2) }
+:root[data-theme="light"] .bottom-nav{ background:rgba(255,255,255,.9) }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]) .bottom-nav{ background:rgba(255,255,255,.9) } }
+.bn-item.active{ color:var(--accent2) }
+.bn-item.active .bn-icon{ filter:drop-shadow(0 0 8px rgba(34,211,238,.55)) }
+.bn-more-menu{ border-radius:var(--fnv-r) }
+
+/* Botões e campos */
+.btn{ border-radius:var(--fnv-r-sm) }
+.btn-primary{ background:var(--fnv-grad); color:#fff; box-shadow:0 6px 18px rgba(37,99,235,.35) }
+.btn-primary:hover{ filter:brightness(1.08) }
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{ border-radius:var(--fnv-r-sm) }
+input:focus,select:focus,textarea:focus{ outline:none; border-color:var(--accent)!important; box-shadow:0 0 0 3px rgba(59,130,246,.22) }
+
+/* Janelas e avisos */
+.modal{ border-radius:22px; box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px var(--border2) }
+.modal-overlay{ -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px) }
+.toast-typed{ border-radius:var(--fnv-r-sm) }
+.progress-fill,.sfam-bar-fill{ background:var(--fnv-grad) }
+
+/* Tela de login */
+.login-box{ border-radius:26px; -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); box-shadow:0 30px 80px rgba(0,0,0,.5), 0 0 60px rgba(34,211,238,.07) }
+.login-btn{ background:var(--fnv-grad)!important; border-radius:var(--fnv-r-sm)!important; box-shadow:0 8px 22px rgba(37,99,235,.4) }
+.login-field input{ border-radius:var(--fnv-r-sm) }
+.login-logo{ box-shadow:0 8px 26px rgba(59,130,246,.40)!important; border-radius:16px }
+.login-eyebrow{ color:var(--accent2)!important }
+#tab-entrar{ background:var(--fnv-grad)!important }
+</style>
 </body>
 </html>
