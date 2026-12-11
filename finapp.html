@@ -223,12 +223,18 @@ function getItensComVencimento() {
 // ── Verificar vencimentos hoje e nos próximos dias ───────────────
 // I26 FIX: rolar corretamente para o próximo mês quando o dia alvo ultrapassa o mês atual
 function getVencimentosHoje(diasAdiantamento) {
-  const hoje = new Date();
-  const alvo = new Date(hoje);
-  alvo.setDate(hoje.getDate() + (diasAdiantamento || 0));
+  const alvo = new Date();
+  alvo.setHours(12, 0, 0, 0);
+  alvo.setDate(alvo.getDate() + (diasAdiantamento || 0));
   const alvoDia = alvo.getDate();
-  // Se mudou de mês, ainda compara pelo dia (ex: hoje=30/nov + 2 = 2/dez → alvoDia=2)
-  return getItensComVencimento().filter(i => Number(i.diaVenc) === alvoDia);
+  const iso = cpISO(alvo);
+  // fixas: pelo dia do mês (se mudou de mês, ainda compara pelo dia); pula as já marcadas como pagas naquele mês
+  const out = getItensComVencimento().filter(i => Number(i.diaVenc) === alvoDia && !cpFixaPaga(i.desc, alvo));
+  // avulsas: pela data completa
+  (appCfg.contasPagar || []).forEach(c => {
+    if (!c.pago && c.data === iso) out.push({ desc: c.desc, diaVenc: alvoDia, val: c.val, avulsa: true });
+  });
+  return out;
 }
 
 // ── Disparar push notification ───────────────────────────────────
@@ -266,7 +272,7 @@ function renderBannerVencimentos() {
   amanha.forEach(i => itens.push({ ...i, urgencia: 'amanha' }));
   em3.forEach(i => itens.push({ ...i, urgencia: 'breve' }));
 
-  if (itens.length === 0) { el.innerHTML = ''; return; }
+  if (itens.length === 0) { el.innerHTML = cpBotaoHTML(); return; }
 
   const brl = v => v ? 'R$ ' + Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '';
 
@@ -289,8 +295,132 @@ function renderBannerVencimentos() {
   el.innerHTML = `<div style="background:var(--surface2,var(--card));border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:16px">
     <div style="font-size:13px;font-weight:700;color:var(--fg1);margin-bottom:6px">${titulo}</div>
     ${html}
-    <div style="margin-top:10px;font-size:11px;color:var(--fg3)">Vá em Lançamentos e marque como <strong>✅ Pago</strong> ao quitar.</div>
-  </div>`;
+    <div style="margin-top:10px;font-size:11px;color:var(--fg3)">Toque em <strong>Contas a pagar</strong> para marcar como paga e cadastrar boletos.</div>
+  </div>` + cpBotaoHTML();
+}
+
+
+// ── Contas a pagar: boletos avulsos (data completa) + status Pago/A pagar ─────────
+// appCfg.contasPagar = [{id, desc, val, data:'AAAA-MM-DD', pago, pagoEm}]  (avulsas)
+// appCfg.contasPagas = { 'AAAA-MM': { 'descrição da fixa': true } }       (fixas pagas no mês)
+function cpISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function cpMesKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function cpFixaPaga(desc, dt) {
+  try { return !!(appCfg.contasPagas && appCfg.contasPagas[cpMesKey(dt)] && appCfg.contasPagas[cpMesKey(dt)][desc]); } catch (e) { return false; }
+}
+function cpBotaoHTML() {
+  return '<button type="button" onclick="cpAbrir()" style="width:100%;margin:0 0 16px;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface2,var(--card));color:var(--fg1);font:700 13px inherit;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center"><span>📅 Contas a pagar</span><span style="color:var(--fg3);font-weight:500;font-size:12px">ver o mês e marcar como paga ›</span></button>';
+}
+let _cpAno = null, _cpMes = null;
+function cpAbrir() {
+  const h = new Date();
+  _cpAno = h.getFullYear(); _cpMes = h.getMonth();
+  cpDesenhar();
+}
+function cpFechar() { const m = document.getElementById('cp-modal'); if (m) m.remove(); }
+function cpNavegar(delta) {
+  _cpMes += delta;
+  if (_cpMes < 0) { _cpMes = 11; _cpAno--; }
+  if (_cpMes > 11) { _cpMes = 0; _cpAno++; }
+  cpDesenhar();
+}
+function cpLinhas() {
+  const ref = new Date(_cpAno, _cpMes, 1, 12);
+  const ultimo = new Date(_cpAno, _cpMes + 1, 0).getDate();
+  const linhas = [];
+  getItensComVencimento().forEach(i => {
+    const dia = Math.min(Number(i.diaVenc), ultimo);
+    linhas.push({ tipo: 'fixa', chave: i.desc, desc: i.desc, val: i.val, dia, pago: cpFixaPaga(i.desc, ref) });
+  });
+  (appCfg.contasPagar || []).forEach(c => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(c.data || '');
+    if (m && Number(m[1]) === _cpAno && Number(m[2]) - 1 === _cpMes) {
+      linhas.push({ tipo: 'avulsa', chave: c.id, desc: c.desc, val: c.val, dia: Number(m[3]), pago: !!c.pago });
+    }
+  });
+  return linhas.sort((a, b) => a.dia - b.dia);
+}
+function cpAttr(v) { return esc(String(v)).replace(/'/g, '&#39;'); }
+function cpDesenhar() {
+  cpFechar();
+  const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const hojeISO = cpISO(new Date());
+  const linhas = cpLinhas();
+  const totalAberto = linhas.filter(l => !l.pago).reduce((t, l) => t + (Number(l.val) || 0), 0);
+  const atrasadas = (appCfg.contasPagar || []).filter(c => !c.pago && c.data && c.data < hojeISO && !(Number(c.data.slice(0, 4)) === _cpAno && Number(c.data.slice(5, 7)) - 1 === _cpMes));
+  const linhaHTML = l => {
+    const dd = String(l.dia).padStart(2, '0') + '/' + String(_cpMes + 1).padStart(2, '0');
+    const iso = _cpAno + '-' + String(_cpMes + 1).padStart(2, '0') + '-' + String(l.dia).padStart(2, '0');
+    const atrasada = !l.pago && iso < hojeISO;
+    return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)">' +
+      '<button type="button" onclick="cpMarcar(\'' + l.tipo + '\',\'' + cpAttr(l.chave) + '\')" aria-label="' + (l.pago ? 'Desmarcar' : 'Marcar como paga') + '" style="width:26px;height:26px;border-radius:8px;border:2px solid ' + (l.pago ? '#10b981' : 'var(--border2,var(--border))') + ';background:' + (l.pago ? '#10b981' : 'transparent') + ';color:#fff;cursor:pointer;flex-shrink:0;font-size:14px;line-height:1">' + (l.pago ? '✓' : '') + '</button>' +
+      '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:var(--fg1);' + (l.pago ? 'text-decoration:line-through;opacity:.6;' : '') + 'word-break:break-word">' + esc(l.desc) + (l.tipo === 'avulsa' ? ' <span style="font-size:10px;color:var(--fg3);font-weight:500">avulsa</span>' : '') + '</div>' +
+      '<div style="font-size:11px;color:' + (atrasada ? 'var(--red)' : 'var(--fg3)') + '">' + (l.pago ? '✅ Pago' : atrasada ? '🔴 Atrasada' : '⏳ A pagar') + ' · vence ' + dd + '</div></div>' +
+      '<div style="font-size:13px;font-weight:700;color:var(--fg1)">' + (l.val ? brl(l.val) : '') + '</div>' +
+      (l.tipo === 'avulsa' ? '<button type="button" onclick="cpRemover(\'' + cpAttr(l.chave) + '\')" aria-label="Remover" style="background:none;border:none;color:var(--fg3);cursor:pointer;font-size:14px">✕</button>' : '') +
+      '</div>';
+  };
+  const inp = 'padding:10px;font-size:14px;background:var(--surface2);color:var(--fg1);border:1px solid var(--border2)';
+  const m = document.createElement('div');
+  m.id = 'cp-modal'; m.className = 'modal-overlay'; m.style.zIndex = '1300';
+  m.innerHTML = '<div class="modal" style="max-width:460px;max-height:90vh;overflow-y:auto">' +
+    '<div class="modal-title" style="font-size:17px">📅 Contas a pagar</div>' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin:8px 0 4px">' +
+      '<button type="button" class="btn btn-ghost" onclick="cpNavegar(-1)">‹</button>' +
+      '<strong style="font-size:14px">' + MESES[_cpMes] + ' ' + _cpAno + '</strong>' +
+      '<button type="button" class="btn btn-ghost" onclick="cpNavegar(1)">›</button></div>' +
+    '<div style="font-size:12px;color:var(--fg3);margin-bottom:6px">Em aberto neste mês: <strong style="color:var(--fg1)">' + brl(totalAberto) + '</strong></div>' +
+    (atrasadas.length ? '<div style="margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.35);font-size:12px">🔴 ' + atrasadas.length + (atrasadas.length > 1 ? ' boletos atrasados' : ' boleto atrasado') + ' de outros meses: ' + atrasadas.slice(0, 3).map(c => esc(c.desc) + ' (' + c.data.slice(8, 10) + '/' + c.data.slice(5, 7) + ')').join(', ') + '</div>' : '') +
+    '<div>' + (linhas.length ? linhas.map(linhaHTML).join('') : '<div style="padding:14px 0;font-size:12px;color:var(--fg3)">Nenhuma conta com vencimento neste mês. Cadastre abaixo ou defina o "dia de vencimento" nas suas despesas fixas.</div>') + '</div>' +
+    '<div style="margin-top:14px;font-size:12px;font-weight:700;color:var(--fg2)">➕ Novo boleto avulso</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">' +
+      '<input id="cp-desc" type="text" maxlength="60" placeholder="Descrição (ex.: IPVA)" style="grid-column:1/-1;' + inp + '">' +
+      '<input id="cp-val" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Valor (R$)" style="' + inp + '">' +
+      '<input id="cp-data" type="date" style="' + inp + '"></div>' +
+    '<div id="cp-msg" style="font-size:12px;min-height:16px;margin-top:6px;color:var(--red)"></div>' +
+    '<div class="modal-actions"><button class="btn btn-ghost" onclick="cpFechar()">Fechar</button><button class="btn btn-primary" onclick="cpAdicionar()">Adicionar</button></div></div>';
+  m.addEventListener('click', e => { if (e.target === m) cpFechar(); });
+  document.body.appendChild(m);
+}
+function cpAtualizarBanner() { if (typeof renderBannerVencimentos === 'function') renderBannerVencimentos(); }
+function cpAdicionar() {
+  const msg = document.getElementById('cp-msg');
+  const desc = (document.getElementById('cp-desc').value || '').trim().slice(0, 60);
+  const val = parseFloat(document.getElementById('cp-val').value);
+  const data = document.getElementById('cp-data').value;
+  if (!desc) { msg.textContent = 'Escreva uma descrição.'; return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) { msg.textContent = 'Escolha a data de vencimento.'; return; }
+  if (!appCfg.contasPagar) appCfg.contasPagar = [];
+  appCfg.contasPagar.push({ id: 'cp' + Date.now(), desc, val: isFinite(val) && val > 0 ? val : 0, data, pago: false });
+  saveCfg(appCfg);
+  _cpAno = Number(data.slice(0, 4)); _cpMes = Number(data.slice(5, 7)) - 1;
+  cpDesenhar();
+  cpAtualizarBanner();
+  if (typeof mostrarToast === 'function') mostrarToast('✅ Boleto cadastrado');
+}
+function cpDecode(t) { return String(t).replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }
+function cpMarcar(tipo, chave) {
+  chave = cpDecode(chave);
+  if (tipo === 'avulsa') {
+    const c = (appCfg.contasPagar || []).find(x => x.id === chave);
+    if (c) { c.pago = !c.pago; c.pagoEm = c.pago ? new Date().toISOString() : null; }
+  } else {
+    const k = _cpAno + '-' + String(_cpMes + 1).padStart(2, '0');
+    if (!appCfg.contasPagas) appCfg.contasPagas = {};
+    if (!appCfg.contasPagas[k]) appCfg.contasPagas[k] = {};
+    if (appCfg.contasPagas[k][chave]) delete appCfg.contasPagas[k][chave]; else appCfg.contasPagas[k][chave] = true;
+  }
+  saveCfg(appCfg);
+  cpDesenhar();
+  cpAtualizarBanner();
+}
+function cpRemover(id) {
+  id = cpDecode(id);
+  if (!window.confirm('Remover este boleto?')) return;
+  appCfg.contasPagar = (appCfg.contasPagar || []).filter(x => x.id !== id);
+  saveCfg(appCfg);
+  cpDesenhar();
+  cpAtualizarBanner();
 }
 
 // ── Verificação ao abrir o app ───────────────────────────────────
@@ -307,17 +437,17 @@ function verificarVencimentosAoAbrir() {
   // Notificações push para vencimentos hoje
   setTimeout(() => {
     const hoje_ = getVencimentosHoje(0);
-    const amanha_ = getVencimentosHoje(1);
+    const amanha_ = getVencimentosHoje(3); // 3 dias antes
     hoje_.forEach(i => {
       dispararPush(
         `🔴 ${i.desc} vence HOJE!`,
         `Dia ${i.diaVenc} — ${i.val ? 'R$ ' + Number(i.val).toLocaleString('pt-BR',{minimumFractionDigits:2}) : 'confira o valor'}`
       );
     });
-    if (hoje_.length === 0 && amanha_.length > 0) {
+    if (amanha_.length > 0) {
       amanha_.forEach(i => {
         dispararPush(
-          `🟠 ${i.desc} vence amanhã`,
+          `🟠 ${i.desc} vence em 3 dias`,
           `Dia ${i.diaVenc} — ${i.val ? 'R$ ' + Number(i.val).toLocaleString('pt-BR',{minimumFractionDigits:2}) : 'confira o valor'}`
         );
       });
@@ -4728,7 +4858,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.40'; // Sugestões: a pessoa vê a resposta do criador
+const APP_VERSION = 'v5.41'; // Contas a pagar: boleto avulso, Pago/A pagar, aviso 3 dias antes
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
