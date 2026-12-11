@@ -292,6 +292,7 @@ select.search-input{cursor:pointer;}
     <div class="tab" onclick="fnvTab('testes',this)">🔗 Links de teste</div>
     <div class="tab" onclick="fnvTab('uso',this)">📈 Uso</div>
     <div class="tab" onclick="fnvTab('capacidade',this)">🧭 Capacidade</div>
+    <div class="tab" onclick="fnvTab('crescimento',this)">🚀 Crescimento</div>
     <div class="tab" onclick="fnvTab('verif',this)">✅ Teste de planos</div>
     <div class="tab" onclick="fnvTab('feedbacks',this)">💡 Sugestões <span id="fb-badge" style="display:none;background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-size:10px;margin-left:4px"></span></div>
     <div class="tab" onclick="fnvTab('config',this)">⚙️ Config</div>
@@ -724,6 +725,12 @@ select.search-input{cursor:pointer;}
   <div class="card" id="verif-roteiro" style="padding:12px 16px"></div>
 </div>
 
+<div class="tab-panel" id="panel-crescimento">
+  <div class="section-title" style="margin-top:0">🚀 Crescimento: conquistar usuários sem gastar</div>
+  <p style="font-size:12px;color:var(--fg3);line-height:1.5;margin:0 0 12px">Marque o que já fez. Comece pela etapa 0 e só avance quando a anterior estiver andando. Tudo aqui é gratuito, exceto a etapa 3. <span id="cresc-prog" style="font-weight:700"></span></p>
+  <div id="cresc-lista"></div>
+</div>
+
 <div class="tab-panel" id="panel-capacidade">
   <div class="section-title" style="margin-top:0">🧭 Capacidade: quantas pessoas o app aguenta sem custo</div>
   <div class="card" style="padding:14px 16px;margin-bottom:12px">
@@ -800,6 +807,13 @@ select.search-input{cursor:pointer;}
           </div>
         </div>
 
+        <div class="section-title">🏢 Espaço Empresa: quem vê</div>
+        <div class="card" style="padding:14px 16px;margin-bottom:12px">
+          <div style="font-size:12px;color:var(--fg3);line-height:1.5;margin-bottom:8px">Quem for membro de uma empresa já vê o botão "Espaço" em qualquer aparelho. Aqui você libera outras pessoas (um e-mail por linha) ou todo mundo.</div>
+          <textarea id="empbeta-emails" class="search-input" rows="4" style="width:100%" placeholder="um e-mail por linha"></textarea>
+          <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:8px"><input type="checkbox" id="empbeta-todos"> Liberar para todos os usuários</label>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button class="btn-ghost" onclick="fnvEmpBetaSalvar()">Salvar</button><span id="empbeta-msg" style="font-size:12px"></span></div>
+        </div>
         <div class="section-title">🔔 Push Notifications (FCM)</div>
         <div class="card" style="max-width:500px">
           <div style="font-size:14px;font-weight:700;margin-bottom:4px">Firebase Cloud Messaging — API v1</div>
@@ -2123,7 +2137,7 @@ window.fnvCapRender = function() {
   const ativos = fnvCapAtivos(hoje);
   const hojeEl = document.getElementById('cap-hoje');
   hojeEl.innerHTML = fnvCapBarra('📖 Leituras de hoje', h.leituras || 0, c.limL) + fnvCapBarra('✍️ Gravações de hoje', grav, c.limG)
-    + `<div style="font-size:12px;color:var(--fg3)">Pessoas que abriram o app hoje: <strong>${ativos}</strong> · Total de cadastrados: <strong>${(todosUsuarios || []).length}</strong>${window.fnvCapErro ? ' · <span style="color:var(--red)">Não consegui ler o uso (${esc(window.fnvCapErro)}). Se disser permission-denied, as regras novas não estão publicadas.</span>' : ''}</div>`;
+    + `<div style="font-size:12px;color:var(--fg3)">Pessoas que abriram o app hoje: <strong>${ativos}</strong> · Total de cadastrados: <strong>${(todosUsuarios || []).length}</strong>${window.fnvCapErro ? ' · <span style="color:var(--red)">Não consegui ler o uso (' + esc(window.fnvCapErro) + '). Se disser permission-denied, as regras novas não estão publicadas.</span>' : ''}</div>`;
   // média por pessoa ativa nos dias com dados
   let sL = 0, sG = 0, sA = 0;
   dias.forEach(d => { const a = fnvCapAtivos(d.dia); if (a > 0 && (d.leituras || 0) > 0) { sL += d.leituras; sG += (d.gravacoes || 0) + (d.envios || 0); sA += a; } });
@@ -2146,6 +2160,88 @@ window.fnvCapRender = function() {
     return `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>${n[0]} ${d.dia.split('-').reverse().join('/')}</span><span style="color:var(--fg3)">${(d.leituras || 0).toLocaleString('pt-BR')} leituras · ${g.toLocaleString('pt-BR')} gravações · ${a} ativos</span></div>`;
   }).join('') : '<div style="padding:10px 0;font-size:13px;color:var(--fg3)">Sem registros ainda.</div>';
 };
+window.fnvEmpBetaCarregar = async function() {
+  try {
+    const d = await db.collection('admin_config').doc('empresaBeta').get();
+    const x = d.exists ? d.data() : {};
+    document.getElementById('empbeta-emails').value = (x.emails || []).join('\n');
+    document.getElementById('empbeta-todos').checked = x.todos === true;
+  } catch (e) {}
+};
+window.fnvEmpBetaSalvar = async function() {
+  const msg = document.getElementById('empbeta-msg');
+  const emails = document.getElementById('empbeta-emails').value.split(/[\n,;]+/).map(t => t.trim().toLowerCase()).filter(t => /^\S+@\S+\.\S+$/.test(t));
+  const todos = document.getElementById('empbeta-todos').checked;
+  try {
+    await db.collection('admin_config').doc('empresaBeta').set({ emails, todos });
+    msg.style.color = 'var(--green)'; msg.textContent = '✓ Salvo (' + emails.length + ' e-mail(s)' + (todos ? ', todos liberados' : '') + ').';
+  } catch (e) { msg.style.color = 'var(--red)'; msg.textContent = 'Erro: ' + e.message; }
+};
+// ── Crescimento (checklist de divulgação gratuita + textos prontos) ──
+window.CRESC = [
+  { et: '0 · Preparar a casa', itens: [
+    ['c0a', 'Criar o perfil do Instagram e do TikTok com o mesmo nome (@finanvo ou parecido)', 'Use a bio abaixo, a logo do app e o link appfinanvo.com.br na bio.', 'Finanvô: organize suas contas sem planilha 💙\nControle gastos, metas e dívidas em um app simples.\n👇 Teste grátis'],
+    ['c0b', 'Conferir se a página inicial explica o app em 5 segundos', 'Abra appfinanvo.com.br no celular de outra pessoa e pergunte "pra que serve?".', ''],
+    ['c0c', 'Cadastrar o site no Google Search Console', 'É gratuito e faz o Google encontrar o site (busque "Google Search Console", adicione appfinanvo.com.br e envie o sitemap).', ''],
+    ['c0d', 'Preparar 3 prints bonitos do app (dashboard, metas, contas a pagar)', 'Sem dados reais. Use uma conta de teste.', '']
+  ]},
+  { et: '1 · Primeiros usuários (indicação direta)', itens: [
+    ['c1a', 'Mandar o link para 20 pessoas que você conhece (WhatsApp, uma por uma)', 'Mensagem pessoal funciona melhor que envio em massa.', 'Oi! Criei um app para organizar as contas do mês, o Finanvô. Tem teste grátis. Se puder, dá uma olhada e me diz o que achou? 👉 appfinanvo.com.br'],
+    ['c1b', 'Gerar o link padrão de teste e oferecer a 10 pessoas em troca de feedback', 'Admin > Links de teste > ⚡ Link padrão.', 'Quero te dar 90 dias de acesso completo ao Finanvô para você testar e me dizer o que melhorar. Pode ser? É só abrir o link e entrar: [LINK]'],
+    ['c1c', 'Responder todas as sugestões que chegarem (aba Sugestões)', 'Quem é ouvido vira divulgador.', ''],
+    ['c1d', 'Pedir a cada testador que indique 1 amigo', 'O programa Indique e Ganhe já dá dias grátis por indicação.', 'Gostou do Finanvô? Indique um amigo pelo botão "Indique e Ganhe" no app: vocês dois ganham.']
+  ]},
+  { et: '2 · Conteúdo e prova social (grátis)', itens: [
+    ['c2a', 'Postar 3 vídeos curtos por semana (Reels/TikTok) por 4 semanas', 'Mostre o app na prática. Ideias de vídeo logo abaixo.', ''],
+    ['c2b', 'Coletar 5 depoimentos curtos de testadores (com autorização)', 'Peça por mensagem e guarde o texto e o primeiro nome.', 'Posso usar sua opinião sobre o Finanvô no meu perfil (só com seu primeiro nome)? Se sim, me manda em 1 ou 2 frases o que mais gostou.'],
+    ['c2c', 'Entrar em 5 grupos de finanças pessoais e ajudar de verdade (sem spam)', 'Leia as regras do grupo. Responda dúvidas e só cite o app quando fizer sentido ou o grupo permitir.', ''],
+    ['c2d', 'Pedir indicação em comunidades de pequenos negócios para o espaço Empresa', 'Foque em quem tem equipe e precisa controlar contas a pagar e receber.', ''],
+    ['c2e', 'Publicar 1 artigo por mês no site (ex.: "como montar o orçamento do mês")', 'Conteúdo ajuda o Google a encontrar o site.', '']
+  ]},
+  { et: '3 · Acelerar (só quando já houver depoimentos)', itens: [
+    ['c3a', 'Parceria com micro criadores de finanças (troca por plano grátis)', 'Ofereça Premium grátis em troca de uma divulgação honesta.', ''],
+    ['c3b', 'Testar anúncio pago com valor pequeno (ex.: R$ 10 por dia por 7 dias)', 'Só depois de o app e o pagamento estarem testados.', '']
+  ]}
+];
+window.CRESC_IDEIAS = [
+  '"Para onde foi seu salário?": mostre o dashboard fechando o mês',
+  '3 contas que todo mundo esquece de pagar (use Contas a pagar)',
+  'Como montar um orçamento em 2 minutos no app',
+  'Meta de viagem: como juntar sem sentir',
+  'Casal e dinheiro: contas compartilhadas sem briga (Modo Família)',
+  'Dívida de cartão: por onde começar a quitar',
+  'Antes e depois: planilha bagunçada vs. app organizado',
+  'Dono de pequeno negócio: separe o dinheiro da empresa do pessoal',
+  'Pergunte ao Filanzin: uma pergunta de dinheiro respondida pela IA',
+  'Resposta a comentário: "o app é seguro?" (explique, sem prometer o que não existe)'
+];
+window.fnvCrescCarregar = async function() {
+  let feitos = {};
+  try { const d = await db.collection('admin_config').doc('crescimento').get(); if (d.exists) feitos = (d.data() || {}).feitos || {}; } catch (e) {}
+  window._cresc = feitos; fnvCrescRender();
+};
+window.fnvCrescMarcar = async function(id, v) {
+  window._cresc = window._cresc || {}; window._cresc[id] = !!v; fnvCrescRender();
+  try { await db.collection('admin_config').doc('crescimento').set({ feitos: window._cresc }, { merge: true }); } catch (e) {}
+};
+window.fnvCrescCopiar = async function(i, j) {
+  const t = CRESC[i].itens[j][3];
+  try { await navigator.clipboard.writeText(t); const b = document.getElementById('cc-' + i + '-' + j); if (b) { b.textContent = 'Copiado ✓'; setTimeout(() => b.textContent = 'Copiar texto', 1500); } } catch (e) { prompt('Copie o texto:', t); }
+};
+window.fnvCrescRender = function() {
+  const box = document.getElementById('cresc-lista'); if (!box) return;
+  const f = window._cresc || {}; let tot = 0, ok = 0;
+  let h = CRESC.map((e, i) => {
+    const itens = e.itens.map((it, j) => {
+      tot++; if (f[it[0]]) ok++;
+      return `<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)"><input type="checkbox" ${f[it[0]] ? 'checked' : ''} onchange="fnvCrescMarcar('${it[0]}', this.checked)" style="margin-top:3px"><div style="flex:1;min-width:0;font-size:13px"><div style="font-weight:600;${f[it[0]] ? 'text-decoration:line-through;color:var(--fg3)' : ''}">${esc(it[1])}</div><div style="font-size:12px;color:var(--fg3);margin-top:2px;line-height:1.5">${esc(it[2])}</div>${it[3] ? `<pre style="white-space:pre-wrap;font:12px/1.5 inherit;background:rgba(148,163,184,.1);border-radius:8px;padding:8px 10px;margin:6px 0 4px">${esc(it[3])}</pre><button class="btn-ghost" id="cc-${i}-${j}" onclick="fnvCrescCopiar(${i},${j})">Copiar texto</button>` : ''}</div></div>`;
+    }).join('');
+    return `<div class="card" style="padding:6px 16px 8px;margin-bottom:12px"><div style="font-weight:700;font-size:14px;padding:10px 0 2px">${esc(e.et)}</div>${itens}</div>`;
+  }).join('');
+  h += `<div class="section-title">🎬 10 ideias de vídeo curto</div><div class="card" style="padding:10px 16px"><ol style="margin:0 0 0 18px;padding:0;font-size:13px;line-height:1.8">${CRESC_IDEIAS.map(x => '<li>' + esc(x) + '</li>').join('')}</ol></div>`;
+  box.innerHTML = h;
+  const pr = document.getElementById('cresc-prog'); if (pr) pr.textContent = ok + ' de ' + tot + ' feitos';
+};
 window.fnvTab = function(id, el) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -2156,7 +2252,9 @@ window.fnvTab = function(id, el) {
   if (id === 'verif' && window.fnvVerifRoteiro) fnvVerifRoteiro();
   if (id === 'uso' && window.fnvUsoRender) fnvUsoRender();
   if (id === 'capacidade' && window.fnvCapCarregar) fnvCapCarregar();
+  if (id === 'crescimento' && window.fnvCrescCarregar) fnvCrescCarregar();
   if (id === 'config' && window.fnvCarregarLimitesIA) fnvCarregarLimitesIA();
+  if (id === 'config' && window.fnvEmpBetaCarregar) fnvEmpBetaCarregar();
 };
 
 // ── LOAD DASH ────────────────────────────────────────────────────────
