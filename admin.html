@@ -1499,8 +1499,19 @@ window.fnvLogin = async function() {
   btn.disabled = true; btn.textContent = 'Redirecionando...';
   document.getElementById('login-err').textContent = '';
   try {
-    // signInWithRedirect evita bloqueio COOP em GitHub Pages / domínios customizados
-    await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
+    // Popup primeiro (igual ao app): no Chrome atual o redirecionamento perde o login
+    // quando o site é appfinanvo.com.br e o Firebase usa outro domínio, e a tela volta ao login sem erro.
+    const provider = new firebase.auth.GoogleAuthProvider();
+    try {
+      await auth.signInWithPopup(provider);
+      return; // onAuthStateChanged abre o painel
+    } catch (pe) {
+      if (pe && (pe.code === 'auth/popup-closed-by-user' || pe.code === 'auth/cancelled-popup-request')) {
+        throw pe;
+      }
+      // popup bloqueado/indisponível: tenta o redirecionamento como reserva
+      await auth.signInWithRedirect(provider);
+    }
   } catch(e) {
     document.getElementById('login-err').textContent = 'Erro: ' + e.message;
     btn.disabled = false; btn.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M12.545 10.239v3.821h5.445c-.712 2.315-2.647 3.972-5.445 3.972a6.033 6.033 0 110-12.064c1.498 0 2.866.549 3.921 1.453l2.814-2.814A9.969 9.969 0 0012.545 2C7.021 2 2.543 6.477 2.543 12s4.478 10 10.002 10c8.396 0 10.249-7.85 9.426-11.748l-9.426-.013z"/></svg> Entrar com Google`;
