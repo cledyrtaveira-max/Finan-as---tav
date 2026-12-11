@@ -87,6 +87,22 @@
 })();
 </script>
 <script>
+// ── Convite de família por link ─────────────────────────────────
+// Guarda o código do convite (?convite=FIN-XXXX) antes do login, porque entrar/cadastrar
+// pode recarregar a página. O app processa o convite depois que a pessoa estiver logada.
+(function() {
+  try {
+    var p = new URLSearchParams(location.search);
+    if (!p.has('convite')) return;
+    var c = (p.get('convite') || '').trim().toUpperCase();
+    if (/^[A-Z0-9-]{4,16}$/.test(c)) localStorage.setItem('finvo_convite_pendente', c);
+    p.delete('convite');
+    var q = p.toString();
+    history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+  } catch(e) {}
+})();
+</script>
+<script>
 // ── PWA Service Worker ───────────────────────────────────────────
 (function() {
   // ── Service Worker (cache offline) ──────────────────────────────
@@ -4357,8 +4373,9 @@ Abraços!</div>
     <div id="criar-familia-codigo" style="display:none;text-align:center;margin-bottom:16px">
       <div style="font-size:11px;color:var(--fg3);margin-bottom:6px">Código da família:</div>
       <div id="criar-familia-cod-val" style="font-size:32px;font-weight:800;letter-spacing:6px;color:var(--accent);background:var(--surface2);border:2px dashed var(--accent);border-radius:12px;padding:16px"></div>
-      <button class="btn btn-ghost" style="margin-top:10px;font-size:12px" onclick="copiarCodigoFamilia()">📋 Copiar código</button>
-      <p style="font-size:11px;color:var(--fg3);margin-top:10px">Envie este código para seu parceiro(a) pelo WhatsApp.</p>
+      <button class="btn btn-primary" style="margin-top:12px;font-size:13px;width:100%" onclick="compartilharConviteFamilia()">📲 Convidar por link</button>
+      <button class="btn btn-ghost" style="margin-top:8px;font-size:12px" onclick="copiarCodigoFamilia()">📋 Copiar código</button>
+      <p style="font-size:11px;color:var(--fg3);margin-top:10px">Envie o link pelo WhatsApp: quem abrir entra na sua família, sem digitar nada.</p>
     </div>
     <div id="criar-familia-btn-area">
       <button class="btn btn-primary" onclick="criarFamilia()" style="width:100%">✨ Gerar código de família</button>
@@ -4716,7 +4733,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.30'; // Filanzin integrado às análises IA — botão "Perguntar" em cada análise
+const APP_VERSION = 'v5.31'; // Convite de família por link + boas-vindas e tutorial do app
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -12803,6 +12820,10 @@ window._checkOnboarding = function() {
   if (!usuarioAtivo) return;
   // Usa o primeiro disparo do onSnapshot (_perfil já carregado) ou aguarda até 2s
   function verificar() {
+    // Convite de família pendente: quem entra por link herda a configuração da família,
+    // então o onboarding espera a pessoa aceitar ou recusar (ver _verificarConvitePendente).
+    try { if (localStorage.getItem('finvo_convite_pendente')) return; } catch(e) {}
+
     // M32 FIX: se veio de um reset, limpa a flag e mostra onboarding diretamente
     // independente do estado local ou do Firestore (que pode ainda não ter sincronizado)
     let veioDeReset = false;
@@ -13455,6 +13476,273 @@ window.copiarCodigoFamilia = function() {
   }
 };
 
+// ══ CONVITE DE FAMÍLIA POR LINK · BOAS-VINDAS · TUTORIAL ═════════════
+const FAMILIA_LINK_BASE = 'https://appfinanvo.com.br/finapp.html';
+const CONVITE_KEY = 'finvo_convite_pendente';
+let _conviteCod = null;
+let _conviteAberto = false;
+
+window.linkConviteFamilia = function(cod) {
+  cod = cod || getFamiliaCodigo();
+  return cod ? FAMILIA_LINK_BASE + '?convite=' + encodeURIComponent(cod) : '';
+};
+
+// Abre o compartilhamento do celular (WhatsApp etc.); sem ele, copia o link.
+window.compartilharConviteFamilia = async function() {
+  const cod = getFamiliaCodigo();
+  if (!cod) { mostrarToast('Crie ou entre em uma família primeiro.'); return; }
+  const link = window.linkConviteFamilia(cod);
+  const msg = 'Vem organizar as finanças comigo no Finanvô! Toque no link para entrar na nossa família:';
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'Convite para o Finanvô', text: msg, url: link });
+      return;
+    }
+  } catch(e) {
+    if (e && e.name === 'AbortError') return; // pessoa fechou o compartilhamento
+  }
+  try {
+    await navigator.clipboard.writeText(msg + ' ' + link);
+    mostrarToast('Link do convite copiado! Cole no WhatsApp ✓');
+  } catch(e) {
+    mostrarToast('Link do convite: ' + link);
+  }
+};
+
+function _conviteLimpar() { try { localStorage.removeItem(CONVITE_KEY); } catch(e) {} }
+
+function _conviteModal() {
+  let m = document.getElementById('modal-convite-familia');
+  if (m) return m;
+  m = document.createElement('div');
+  m.id = 'modal-convite-familia';
+  m.className = 'modal-overlay hidden';
+  m.style.zIndex = '1200';
+  m.innerHTML =
+    '<div class="modal" style="max-width:400px;text-align:center">' +
+      '<div style="font-size:44px;margin-bottom:6px">👨‍👩‍👧</div>' +
+      '<div class="modal-title" style="font-size:18px">Convite de família</div>' +
+      '<p id="convite-familia-msg" style="font-size:14px;color:var(--fg1);line-height:1.5;margin:0 0 8px"></p>' +
+      '<p style="font-size:12px;color:var(--fg3);line-height:1.5;margin:0">Vocês passam a compartilhar o mesmo orçamento, já com as configurações da família. Você não precisa configurar nada.</p>' +
+      '<div id="convite-familia-erro" style="display:none;font-size:12px;color:var(--red);margin-top:10px"></div>' +
+      '<div class="modal-actions" style="justify-content:center">' +
+        '<button class="btn btn-ghost" id="convite-familia-no">Agora não</button>' +
+        '<button class="btn btn-primary" id="convite-familia-ok">✅ Entrar na família</button>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(m);
+  document.getElementById('convite-familia-no').addEventListener('click', () => window.recusarConviteFamilia());
+  document.getElementById('convite-familia-ok').addEventListener('click', () => window.aceitarConviteFamilia());
+  return m;
+}
+
+function _conviteEncerrar(toast) {
+  _conviteLimpar();
+  _conviteAberto = false;
+  _conviteCod = null;
+  const m = document.getElementById('modal-convite-familia');
+  if (m) m.classList.add('hidden');
+  if (toast) mostrarToast(toast);
+  // Sem convite para tratar, volta o fluxo normal (configuração inicial de conta nova).
+  if (typeof window._checkOnboarding === 'function') window._checkOnboarding();
+}
+
+// Roda depois do login: se há convite guardado, mostra a tela de confirmação.
+window._verificarConvitePendente = async function() {
+  if (_conviteAberto || !usuarioAtivo || typeof fbDb === 'undefined' || !fbDb) return;
+  let cod = null;
+  try { cod = localStorage.getItem(CONVITE_KEY); } catch(e) {}
+  if (!cod) return;
+  _conviteAberto = true;
+  try {
+    const atual = getFamiliaCodigo();
+    if (atual === cod) return _conviteEncerrar('Você já faz parte dessa família ✓');
+    if (atual) return _conviteEncerrar('⚠️ Você já participa de uma família. Saia dela em Configurações para aceitar o novo convite.');
+
+    const doc = await fbDb.collection('familias').doc(cod).get();
+    if (!doc.exists) return _conviteEncerrar('❌ Este convite não é mais válido. Peça um novo link.');
+    const data = doc.data() || {};
+
+    // Só o primeiro nome de quem convidou (vem do nome curto salvo na família).
+    let quem = String((data.nomes || {})[data.donoUid || data.criador] || '').split(/[\s._-]+/)[0];
+    quem = quem ? quem.charAt(0).toUpperCase() + quem.slice(1) : '';
+    _conviteCod = cod;
+    _conviteModal();
+    document.getElementById('convite-familia-msg').textContent = quem
+      ? quem + ' convidou você para a família no Finanvô.'
+      : 'Você foi convidado(a) para uma família no Finanvô.';
+    document.getElementById('modal-convite-familia').dataset.quem = quem;
+    document.getElementById('convite-familia-erro').style.display = 'none';
+    document.getElementById('convite-familia-ok').disabled = false;
+    document.getElementById('modal-convite-familia').classList.remove('hidden');
+  } catch(e) {
+    console.error('[Finanvô] convite família:', e);
+    _conviteEncerrar('❌ Não foi possível abrir o convite agora. Abra o link de novo em instantes.');
+  }
+};
+
+window.recusarConviteFamilia = function() { _conviteEncerrar(); };
+
+window.aceitarConviteFamilia = async function() {
+  const cod = _conviteCod;
+  if (!cod || !usuarioAtivo) return;
+  const btn = document.getElementById('convite-familia-ok');
+  const erroEl = document.getElementById('convite-familia-erro');
+  const quem = (document.getElementById('modal-convite-familia') || {}).dataset?.quem || '';
+  if (btn) btn.disabled = true;
+  if (erroEl) erroEl.style.display = 'none';
+  const falhar = (html) => {
+    if (erroEl) { erroEl.innerHTML = html; erroEl.style.display = 'block'; }
+    if (btn) btn.disabled = false;
+  };
+  try {
+    const ref = fbDb.collection('familias').doc(cod);
+    const doc = await ref.get();
+    if (!doc.exists) { falhar('❌ Este convite não é mais válido. Peça um novo link.'); return; }
+    const data = doc.data() || {};
+    const membros = (data.membros || []).slice();
+
+    if (!membros.includes(usuarioAtivo)) {
+      // Mesmo limite de membros por plano da entrada por código.
+      const LIMITES = { gratuito: 0, pro: 2, familia: 6, premium: 6 };
+      const lim = LIMITES[data.planoDono || 'pro'] ?? 2;
+      if (membros.length >= lim) {
+        falhar('❌ Esta família atingiu o limite de <strong>' + lim + ' membros</strong>. Quem convidou precisa fazer upgrade do plano para adicionar mais pessoas.');
+        return;
+      }
+      membros.push(usuarioAtivo);
+      await ref.update({ membros });
+    }
+
+    // Quem entra por convite já herda a configuração da família: pula o onboarding.
+    await fbDb.collection('users').doc(usuarioAtivo).set({ familiaAtiva: cod, onboardingDone: true }, { merge: true });
+    try { appCfg._onboardingDone = true; salvarCfgLocal(appCfg); } catch(e) {}
+    window._perfil = Object.assign({}, window._perfil || {}, { onboardingDone: true });
+
+    setFamiliaCodigo(cod);
+    _familiaAtiva = cod;
+    _conviteLimpar();
+    _conviteAberto = false;
+    _conviteCod = null;
+    document.getElementById('modal-convite-familia').classList.add('hidden');
+
+    iniciarSync();
+    if (typeof renderCfgFamilia === 'function') renderCfgFamilia();
+    window.abrirTutorialApp({ boasVindas: true, quem });
+  } catch(e) {
+    console.error('[Finanvô] aceitarConviteFamilia:', e);
+    falhar('Erro ao entrar na família. Verifique a conexão e tente de novo.');
+  }
+};
+
+// Depois de qualquer iniciarSync (login/cadastro), confere se há convite guardado.
+(function() {
+  const _prev = window.iniciarSync;
+  if (typeof _prev === 'function') {
+    window.iniciarSync = function() {
+      const r = _prev.apply(this, arguments);
+      try { window._verificarConvitePendente(); } catch(e) {}
+      return r;
+    };
+  }
+  // Rede de segurança caso o login termine antes deste trecho carregar.
+  window.addEventListener('load', () => setTimeout(() => {
+    try { if (usuarioAtivo) window._verificarConvitePendente(); } catch(e) {}
+  }, 1500));
+})();
+
+// Aviso na tela de login para quem abriu um convite e ainda não entrou.
+(function() {
+  function aviso() {
+    try {
+      if (!localStorage.getItem(CONVITE_KEY)) return;
+      const sub = document.querySelector('#login-screen .login-sub');
+      if (!sub || document.getElementById('login-convite-aviso')) return;
+      const d = document.createElement('div');
+      d.id = 'login-convite-aviso';
+      d.style.cssText = 'margin:0 0 14px;padding:10px 12px;border-radius:10px;background:rgba(79,127,255,.14);border:1px solid rgba(79,127,255,.35);color:#cfe0ff;font-size:12.5px;line-height:1.45;text-align:center';
+      d.textContent = '👨‍👩‍👧 Você recebeu um convite de família! Entre ou crie sua conta para aceitar.';
+      sub.insertAdjacentElement('afterend', d);
+    } catch(e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aviso);
+  else aviso();
+})();
+
+// ── Boas-vindas + tutorial básico do app ─────────────────────────
+const TUTORIAL_PASSOS = [
+  { ico: '📊', tit: 'Dashboard', txt: 'Seu painel principal: quanto entrou, quanto saiu e quanto sobrou no mês, com alertas e dicas para o seu momento.' },
+  { ico: '➕', tit: 'Lançamentos', txt: 'Toque em "+ Lançamento" para registrar uma entrada ou uma despesa. Escolha a categoria e pronto: quem está na família vê na hora.' },
+  { ico: '🗓️', tit: 'Mês a Mês e Gráficos', txt: 'Veja o mês com calma, compare com os anteriores e descubra para onde o dinheiro está indo, por categoria.' },
+  { ico: '💳', tit: 'Dívidas e Estratégia', txt: 'Em Planejamento (ou no menu "Mais", no celular), cadastre suas dívidas e veja o melhor caminho para quitar, pelo método bola de neve.' },
+  { ico: '🎯', tit: 'Metas, Projeções e Checklist', txt: 'Defina objetivos, veja quando você chega lá e acompanhe o checklist mensal para não esquecer nenhuma conta.' },
+  { ico: '🧠', tit: 'Análise IA e Filanzin', txt: 'Em Análise IA você recebe diagnósticos do seu dinheiro. O Filanzin é o assistente financeiro: toque no botão flutuante para tirar dúvidas e pedir estratégias.' },
+  { ico: '👨‍👩‍👧', tit: 'Família e Configurações', txt: 'Em Família você vê quem participa e pode convidar mais pessoas por link. Em Configurações ajusta renda, categorias e preferências. Este tutorial fica sempre disponível em Configurações.' }
+];
+
+window.abrirTutorialApp = function(opts) {
+  opts = opts || {};
+  const passos = [];
+  if (opts.boasVindas) {
+    passos.push({
+      ico: '🎉', tit: 'Bem-vindo(a) à família!',
+      txt: (opts.quem ? opts.quem + ' e você' : 'Vocês') + ' agora compartilham o mesmo orçamento: tudo que um lançar, o outro vê. Vamos fazer um tour rápido de 1 minuto pelo app?'
+    });
+  }
+  TUTORIAL_PASSOS.forEach(p => passos.push(p));
+
+  const antigo = document.getElementById('modal-tutorial-app');
+  if (antigo) antigo.remove();
+  const m = document.createElement('div');
+  m.id = 'modal-tutorial-app';
+  m.className = 'modal-overlay';
+  m.style.zIndex = '1200';
+  m.innerHTML =
+    '<div class="modal" style="max-width:400px;text-align:center">' +
+      '<div id="tut-ico" style="font-size:48px;margin-bottom:8px"></div>' +
+      '<div id="tut-tit" class="modal-title" style="font-size:18px;margin-bottom:10px"></div>' +
+      '<p id="tut-txt" style="font-size:14px;color:var(--fg2);line-height:1.55;margin:0;min-height:88px"></p>' +
+      '<div id="tut-dots" style="display:flex;justify-content:center;gap:6px;margin-top:14px"></div>' +
+      '<div class="modal-actions" style="justify-content:space-between">' +
+        '<button class="btn btn-ghost" id="tut-pular">Pular</button>' +
+        '<div style="display:flex;gap:8px">' +
+          '<button class="btn btn-ghost" id="tut-voltar">Voltar</button>' +
+          '<button class="btn btn-primary" id="tut-prox">Próximo</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(m);
+
+  let i = 0;
+  function fechar(irDashboard) {
+    try { localStorage.setItem('finvo_tutorial_visto', '1'); } catch(e) {}
+    m.remove();
+    if (irDashboard && typeof navTo === 'function') { try { navTo('dashboard'); } catch(e) {} }
+  }
+  function render() {
+    const p = passos[i];
+    m.querySelector('#tut-ico').textContent = p.ico;
+    m.querySelector('#tut-tit').textContent = p.tit;
+    m.querySelector('#tut-txt').textContent = p.txt;
+    const dots = m.querySelector('#tut-dots');
+    dots.innerHTML = '';
+    passos.forEach((_, k) => {
+      const d = document.createElement('span');
+      d.style.cssText = 'width:7px;height:7px;border-radius:50%;background:' + (k === i ? 'var(--accent)' : 'var(--border2)');
+      dots.appendChild(d);
+    });
+    m.querySelector('#tut-voltar').style.visibility = i === 0 ? 'hidden' : 'visible';
+    m.querySelector('#tut-pular').style.visibility = i === passos.length - 1 ? 'hidden' : 'visible';
+    m.querySelector('#tut-prox').textContent = i === passos.length - 1 ? 'Começar a usar' : 'Próximo';
+  }
+  m.querySelector('#tut-pular').addEventListener('click', () => fechar(false));
+  m.querySelector('#tut-voltar').addEventListener('click', () => { if (i > 0) { i--; render(); } });
+  m.querySelector('#tut-prox').addEventListener('click', () => {
+    if (i < passos.length - 1) { i++; render(); } else fechar(true);
+  });
+  render();
+};
+
 // ── Renderizar seção família na Config ───────────────────────────
 function renderCfgFamilia() {
   const el = document.getElementById('cfg-familia-section');
@@ -13484,12 +13772,16 @@ function renderCfgFamilia() {
             <span style="font-size:22px;font-weight:800;letter-spacing:4px;color:var(--accent)">${fam}</span>
             <button class="btn btn-ghost" style="font-size:11px;padding:4px 10px" onclick="copiarCodigoFamilia()">📋 Copiar</button>
           </div>
-          <div style="font-size:11px;color:var(--fg3);margin-top:6px">Compartilhe este código para adicionar membros.</div>
+          <button class="btn btn-primary" style="font-size:12px;margin-top:10px;width:100%" onclick="compartilharConviteFamilia()">📲 Convidar por link</button>
+          <div style="font-size:11px;color:var(--fg3);margin-top:6px">Envie o link: quem abrir entra na família sem digitar código.</div>
         </div>
         ${plano === 'pro' ? `
         <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:12px;color:var(--fg2)">
           ⭐ Quer adicionar até 6 pessoas? <a href="https://appfinanvo.com.br/preview-planos.html" target="_blank" style="color:var(--accent);font-weight:700">Upgrade para Finanvô Família →</a>
         </div>` : ''}
+        <button class="btn btn-ghost" style="font-size:12px;margin-right:8px" onclick="abrirTutorialApp()">
+          📖 Tutorial do app
+        </button>
         <button class="btn btn-ghost" style="font-size:12px;color:var(--red);border:1px solid rgba(239,68,68,0.3)" onclick="sairFamilia()">
           🚪 Sair da família
         </button>
@@ -17670,6 +17962,7 @@ window.iniciarViewFamilia = async function() {
             <div style="font-size:11px;opacity:.7;margin-top:2px">${membros.length || 1} membro(s) conectado(s)</div>
           </div>
           <div style="display:flex;gap:8px">
+            <button onclick="compartilharConviteFamilia()" style="padding:7px 14px;background:rgba(255,255,255,0.3);border:1px solid rgba(255,255,255,0.5);color:#fff;border-radius:8px;font-size:12px;cursor:pointer;font-weight:700">📲 Convidar</button>
             <button onclick="copiarCodigoFamilia()" style="padding:7px 14px;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.35);color:#fff;border-radius:8px;font-size:12px;cursor:pointer;font-weight:600">📋 Copiar código</button>
             <button onclick="sairFamilia()" style="padding:7px 14px;background:rgba(255,80,80,0.25);border:1px solid rgba(255,80,80,0.4);color:#fca5a5;border-radius:8px;font-size:12px;cursor:pointer">Sair</button>
           </div>
