@@ -290,6 +290,7 @@ select.search-input{cursor:pointer;}
     <div class="tab" onclick="fnvTab('chatbot',this)">💬 Chatbot</div>
     <div class="tab" onclick="fnvTab('ia-admin',this)">🧠 IA Ops</div>
     <div class="tab" onclick="fnvTab('testes',this)">🔗 Links de teste</div>
+    <div class="tab" onclick="fnvTab('uso',this)">📈 Uso</div>
     <div class="tab" onclick="fnvTab('verif',this)">✅ Teste de planos</div>
     <div class="tab" onclick="fnvTab('feedbacks',this)">💡 Sugestões <span id="fb-badge" style="display:none;background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-size:10px;margin-left:4px"></span></div>
     <div class="tab" onclick="fnvTab('config',this)">⚙️ Config</div>
@@ -716,6 +717,19 @@ select.search-input{cursor:pointer;}
   </div>
   <div class="section-title">📋 Roteiro antes de lançar (você faz, marca aqui)</div>
   <div class="card" id="verif-roteiro" style="padding:12px 16px"></div>
+</div>
+
+<div class="tab-panel" id="panel-uso">
+  <div class="section-title" style="margin-top:0">📈 Frequência de uso</div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
+    <select id="uso-filtro" class="search-input" style="max-width:210px" onchange="fnvUsoRender()">
+      <option value="testadores">Só testadores</option><option value="todos">Todos os usuários</option></select>
+    <select id="uso-ordem" class="search-input" style="max-width:210px" onchange="fnvUsoRender()">
+      <option value="ultimo">Último acesso</option><option value="dias7">Mais ativos (7 dias)</option><option value="dias30">Mais ativos (30 dias)</option></select>
+    <span id="uso-resumo" style="font-size:12px;color:var(--fg3)"></span>
+  </div>
+  <div class="card" style="padding:4px 16px 8px"><div id="uso-lista"></div></div>
+  <p style="font-size:11px;color:var(--fg3);margin-top:10px;line-height:1.5">O registro de uso começa quando cada pessoa abre a versão nova do app. Antes disso aparece "sem registro". Conta 1 dia quando a pessoa abre o app naquele dia (horário de Brasília).</p>
 </div>
 
 <div class="tab-panel" id="panel-config">
@@ -1849,6 +1863,55 @@ window.fnvVerifRodar = async function() {
     `<div style="font-size:11px;color:var(--fg3);margin-top:10px">Verificado em ${new Date().toLocaleString('pt-BR')}</div>`;
 };
 
+// ── USO DOS USUÁRIOS ─────────────────────────────────────────────────
+function fnvUsoDados(u) {
+  const dias = Array.from(new Set([].concat(u.acessoDias || [], u.diasAcesso || []))).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  const hoje = new Date();
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const lim = n => { const d = new Date(hoje); d.setDate(d.getDate() - (n - 1)); return ymd(d); };
+  const d7 = dias.filter(d => d >= lim(7)).length, d30 = dias.filter(d => d >= lim(30)).length;
+  let ultimo = u.acessoUltimo ? new Date(u.acessoUltimo) : (dias.length ? new Date(dias[dias.length - 1] + 'T12:00:00') : null);
+  if (ultimo && isNaN(ultimo)) ultimo = null;
+  const faz = ultimo ? Math.floor((hoje - ultimo) / 86400000) : null;
+  let rotulo, cor;
+  if (!dias.length && !ultimo) { rotulo = '— sem registro ainda'; cor = 'var(--fg3)'; }
+  else if (d7 >= 4) { rotulo = '🔥 Muito ativo'; cor = 'var(--green)'; }
+  else if (d7 >= 2) { rotulo = '🙂 Regular'; cor = 'var(--accent)'; }
+  else if (d7 === 1) { rotulo = '😐 Pouco uso'; cor = 'var(--yellow)'; }
+  else { rotulo = '😴 Parado' + (faz != null ? ' há ' + faz + (faz === 1 ? ' dia' : ' dias') : ''); cor = 'var(--red)'; }
+  return { d7, d30, ultimo, faz, rotulo, cor, total: dias.length, versao: u.acessoVersao || '' };
+}
+window.fnvFbLigar = async function(uid, ligar) {
+  try {
+    await db.collection('users').doc(uid).update({ feedbackAtivo: ligar });
+    const u = (todosUsuarios || []).find(x => x.id === uid); if (u) u.feedbackAtivo = ligar;
+    toast(ligar ? 'Botão de sugestão ligado para esta pessoa' : 'Botão de sugestão desligado');
+    fnvUsoRender();
+  } catch (e) { toast('Erro: ' + e.message, true); }
+};
+window.fnvUsoRender = function() {
+  const box = document.getElementById('uso-lista'); if (!box) return;
+  const agora = new Date();
+  const soTest = document.getElementById('uso-filtro').value === 'testadores';
+  let lista = (todosUsuarios || []).filter(u => !soTest || (u.planoBonus && u.planoBonusExpira) || u.origemBonus === 'link-teste')
+    .map(u => ({ u, m: fnvUsoDados(u) }));
+  const ord = document.getElementById('uso-ordem').value;
+  lista.sort((a, b) => ord === 'dias7' ? b.m.d7 - a.m.d7 : ord === 'dias30' ? b.m.d30 - a.m.d30 : (b.m.ultimo || 0) - (a.m.ultimo || 0));
+  document.getElementById('uso-resumo').textContent = lista.length + ' pessoa(s)';
+  if (!lista.length) { box.innerHTML = '<div style="color:var(--fg3);font-size:12px;padding:12px 0">Ninguém nesta lista ainda.</div>'; return; }
+  box.innerHTML = lista.map(({ u, m }) => {
+    const nome = u.nome || u.displayName || u.email || '—';
+    const ult = m.ultimo ? m.ultimo.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+    const teste = u.planoBonus && u.planoBonusExpira && new Date(u.planoBonusExpira) > agora ? ' · 🧪 teste até ' + new Date(u.planoBonusExpira).toLocaleDateString('pt-BR') : '';
+    return `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid var(--border)">
+      <div style="min-width:0"><div style="font-weight:700;font-size:13px">${esc(nome)}</div>
+        <div style="font-size:11px;color:var(--fg3)">${esc(u.email || '')}${esc(teste)}</div></div>
+      <div style="text-align:right"><div style="font-size:13px;font-weight:700;color:${m.cor}">${m.rotulo}</div>
+        <div style="margin-top:4px"><button class="btn-ghost" onclick="fnvFbLigar('${esc(u.id)}',${u.feedbackAtivo === true ? 'false' : 'true'})">${u.feedbackAtivo === true ? '💡 Sugestão: ligada (desligar)' : '💡 Ligar botão de sugestão'}</button></div>
+        <div style="font-size:11px;color:var(--fg3)">${m.d7} dia(s) em 7 · ${m.d30} em 30 · último: ${esc(ult)}${m.versao ? ' · ' + esc(m.versao) : ''}</div></div></div>`;
+  }).join('');
+};
+
 window.fnvTab = function(id, el) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -1857,6 +1920,7 @@ window.fnvTab = function(id, el) {
   if (id === 'testes' && window.fnvTesteCarregar) fnvTesteCarregar();
   if (id === 'feedbacks' && window.fnvFbCarregar) fnvFbCarregar();
   if (id === 'verif' && window.fnvVerifRoteiro) fnvVerifRoteiro();
+  if (id === 'uso' && window.fnvUsoRender) fnvUsoRender();
 };
 
 // ── LOAD DASH ────────────────────────────────────────────────────────
