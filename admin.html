@@ -1020,6 +1020,7 @@ window.fnvRenderSim = function() {
   // Conta usuários reais por plano
   const contagem = { basico: 0, familia: 0, premium: 0 };
   todosUsuarios.forEach(u => {
+    if (!ehPagante(u)) return; // simulador parte só de pagantes reais
     const p = (u.plano||'').toLowerCase();
     if (p==='basico'||p==='pro') contagem.basico++;
     else if (p==='familia') contagem.familia++;
@@ -1583,23 +1584,25 @@ async function loadUsuarios() {
     return agora - ts < dia;
   }).length;
 
-  const contPlanos = { gratuito:0, pro:0, familia:0, premium:0, vitalicio:0, bloqueado:0 };
+  const contPlanos = { gratuito:0, pro:0, familia:0, premium:0, vitalicio:0, teste:0, bloqueado:0 };
   todosUsuarios.forEach(u => {
     if (u.bloqueado) { contPlanos.bloqueado++; return; }
     const p = normPlano(u);
     // normPlano pode retornar 'vitalicio:premium' — extrair só o tipo
-    const chave = p.startsWith('vitalicio') ? 'vitalicio' : p;
+    let chave = p.startsWith('vitalicio') ? 'vitalicio' : p;
+    // Plano pago sem compra confirmada no Hotmart (manual, teste, vencido) vai para "Teste/manual"
+    if ((chave === 'pro' || chave === 'familia' || chave === 'premium') && !ehPagante(u)) chave = 'teste';
     contPlanos[chave] = (contPlanos[chave] || 0) + 1;
   });
 
-  const pagos = contPlanos.pro + contPlanos.familia + contPlanos.premium; // vitalício não conta como pago
+  const pagos = contPlanos.pro + contPlanos.familia + contPlanos.premium; // só compras do Hotmart; vitalício, teste e manual ficam de fora
   const total = todosUsuarios.length;
   const receita = contPlanos.pro*PRECOS.basico + contPlanos.familia*PRECOS.familia + contPlanos.premium*PRECOS.premium;
 
   document.getElementById('kpi-total').textContent = total;
   document.getElementById('kpi-total-sub').textContent = `${contPlanos.gratuito} no plano grátis`;
   document.getElementById('kpi-pagos').textContent = pagos;
-  document.getElementById('kpi-pagos-sub').textContent = total > 0 ? `${Math.round(pagos/total*100)}% dos usuários` : '';
+  document.getElementById('kpi-pagos-sub').textContent = total > 0 ? `${Math.round(pagos/total*100)}% dos usuários · ${contPlanos.teste} em teste/manual` : '';
   document.getElementById('kpi-receita').textContent = `R$${receita.toFixed(2).replace('.',',')}`;
   document.getElementById('kpi-hoje').textContent = hoje;
   document.getElementById('kpi-bloqueados').textContent = contPlanos.bloqueado;
@@ -1611,6 +1614,7 @@ async function loadUsuarios() {
     {key:'familia',  label:'Família',   color:'#fb923c'},
     {key:'premium',  label:'Premium',   color:'#c084fc'},
     {key:'vitalicio',label:'Vitalício', color:'#fbbf24'},
+    {key:'teste',    label:'Teste/manual', color:'#22d3ee'},
   ];
   const maxP = Math.max(...planosConf.map(p => contPlanos[p.key]), 1);
   document.getElementById('planos-bar').innerHTML = planosConf.map(p => `
@@ -1643,6 +1647,19 @@ async function loadUsuarios() {
 
   recalcCadastroNums();
   renderUsuarios(todosUsuarios);
+}
+
+// Pagante de verdade = plano pago vindo do Hotmart (origemPlano) e ainda dentro da validade.
+// Plano mudado à mão pelo admin, bônus/testes, vitalícios e planos vencidos NÃO contam.
+function ehPagante(u) {
+  if (!u || u.bloqueado || u.origemPlano !== 'hotmart') return false;
+  const p = normPlano(u);
+  if (p !== 'pro' && p !== 'familia' && p !== 'premium') return false;
+  if (u.planoExpira) {
+    const d = new Date(u.planoExpira);
+    if (!isNaN(d) && d < new Date()) return false;
+  }
+  return true;
 }
 
 function normPlano(u) {
@@ -1722,7 +1739,9 @@ function renderUsuarioRow(u) {
           ? `<span title="Bloqueado" style="font-size:18px">🔒</span>`
           : planoReal === 'gratuito'
             ? `<span title="Gratuito" style="font-size:18px">🆓</span>`
-            : `<span title="Pagante" style="font-size:18px">💳</span>`;
+            : ehPagante(u)
+              ? `<span title="Pagante (Hotmart)" style="font-size:18px">💳</span>`
+              : `<span title="Teste / plano manual (não conta como pago)" style="font-size:18px">🧪</span>`;
 
     // Coluna Plano: badge + dropdown (apenas para não-vit e não-bloqueado)
     const planoOpts = ['gratuito','pro','familia','premium'].map(p =>
@@ -1814,7 +1833,9 @@ window.fnvMudarPlano = async function(uid, novoPlano) {
     const update = {
       plano: novoPlano,
       planoAtualizadoEm: agora,
-      planoExpira: planoExpira || null
+      planoExpira: planoExpira || null,
+      // Mudança feita à mão não conta como pagamento no painel
+      origemPlano: novoPlano === 'gratuito' ? null : 'manual'
     };
     await db.collection('users').doc(uid).update(update);
 
@@ -1828,7 +1849,7 @@ window.fnvMudarPlano = async function(uid, novoPlano) {
       timestamp: firebase.firestore.FieldValue.serverTimestamp()
     });
 
-    if (u) { u.plano = novoPlano; u.planoExpira = planoExpira; }
+    if (u) { u.plano = novoPlano; u.planoExpira = planoExpira; u.origemPlano = novoPlano === "gratuito" ? null : "manual"; }
     fnvFiltrarUsuarios();
     toast(`✅ Plano de ${emailAlvo} alterado para ${PLANO_LABEL[novoPlano] || novoPlano}`);
   } catch(e) { toast('Erro: '+e.message, true); }
