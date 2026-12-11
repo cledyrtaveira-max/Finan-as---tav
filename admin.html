@@ -205,6 +205,8 @@ select.search-input{cursor:pointer;}
 .loading{text-align:center;padding:36px;color:var(--fg3);}
 .spinner{display:inline-block;width:22px;height:22px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg);}}
+.btn-ghost{padding:7px 12px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg1);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
 .card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:20px 24px;}
 
 /* ── NOTIF TOAST ── */
@@ -287,6 +289,8 @@ select.search-input{cursor:pointer;}
     <div class="tab" onclick="fnvTab('perfil-base',this)">🎯 Perfil Base</div>
     <div class="tab" onclick="fnvTab('chatbot',this)">💬 Chatbot</div>
     <div class="tab" onclick="fnvTab('ia-admin',this)">🧠 IA Ops</div>
+    <div class="tab" onclick="fnvTab('testes',this)">🔗 Links de teste</div>
+    <div class="tab" onclick="fnvTab('feedbacks',this)">💡 Sugestões <span id="fb-badge" style="display:none;background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-size:10px;margin-left:4px"></span></div>
     <div class="tab" onclick="fnvTab('config',this)">⚙️ Config</div>
   </div>
 
@@ -664,6 +668,43 @@ select.search-input{cursor:pointer;}
 })();
 </script>
 <!-- ── Fim IA Ops ──────────────────────────────────────────────────── -->
+
+<div class="tab-panel" id="panel-testes">
+  <div class="section-title" style="margin-top:0">🔗 Criar link de teste</div>
+  <div class="card" style="margin-bottom:16px">
+    <p style="font-size:12px;color:var(--fg2);margin-bottom:14px">Quem abrir o link, entrar (ou criar conta) ganha o plano escolhido pelo tempo que você definir. Ao acabar, volta sozinho para o gratuito e os dados continuam guardados. Não conta como plano pago no painel.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end">
+      <label style="font-size:11px;color:var(--fg2)">Plano<select id="teste-plano" class="search-input" style="width:100%">
+        <option value="premium">Premium</option><option value="familia">Família</option><option value="pro">Básico</option></select></label>
+      <label style="font-size:11px;color:var(--fg2)">Tempo<input id="teste-qtd" type="number" min="1" value="7" class="search-input" style="width:100%"></label>
+      <label style="font-size:11px;color:var(--fg2)">Unidade<select id="teste-un" class="search-input" style="width:100%">
+        <option value="1">dias</option><option value="7">semanas</option><option value="30">meses</option><option value="365">anos</option></select></label>
+      <label style="font-size:11px;color:var(--fg2)">Quantas pessoas podem usar<input id="teste-usos" type="number" min="1" value="1" class="search-input" style="width:100%"></label>
+      <label style="font-size:11px;color:var(--fg2)">Nome (só para você)<input id="teste-nome" type="text" maxlength="60" placeholder="Ex.: Maria – amiga" class="search-input" style="width:100%"></label>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap">
+      <button class="btn-primary" onclick="fnvTesteCriar()" style="padding:10px 18px;border:none;border-radius:10px;cursor:pointer;font-weight:700;color:#fff;background:var(--accent)">➕ Criar link</button>
+      <span id="teste-msg" style="font-size:12px;color:var(--fg2)"></span>
+    </div>
+  </div>
+
+  <div class="section-title">Links criados</div>
+  <div id="teste-lista" class="card" style="padding:12px 16px"><div style="color:var(--fg3);font-size:12px">Carregando...</div></div>
+
+  <div class="section-title">Testes ativos agora (quem já entrou)</div>
+  <div id="teste-ativos" class="card" style="padding:12px 16px"><div style="color:var(--fg3);font-size:12px">—</div></div>
+</div>
+
+<div class="tab-panel" id="panel-feedbacks">
+  <div class="section-title" style="margin-top:0">💡 Sugestões dos testadores</div>
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
+    <select id="fb-filtro" class="search-input" style="max-width:200px" onchange="fnvFbRender()">
+      <option value="novo">Novas</option><option value="visto">Vistas</option><option value="feito">Feitas</option><option value="todas">Todas</option></select>
+    <button class="btn-ghost" onclick="fnvFbCarregar()">🔄 Atualizar</button>
+    <span id="fb-resumo" style="font-size:12px;color:var(--fg3)"></span>
+  </div>
+  <div id="fb-lista" class="card" style="padding:12px 16px"><div style="color:var(--fg3);font-size:12px">Carregando...</div></div>
+</div>
 
 <div class="tab-panel" id="panel-config">
         <div class="section-title" style="margin-top:0">Segurança</div>
@@ -1483,6 +1524,7 @@ auth.onAuthStateChanged(async user => {
   // Oculta PIN overlay — autenticação agora é via Firebase Custom Claim
   document.getElementById('pin-overlay').classList.add('hidden');
   fnvLoadDash();
+  try { fnvFbCarregar(); } catch (e) {}
 });
 function showLogin() {
   document.getElementById('login-screen').style.display = 'flex';
@@ -1552,11 +1594,144 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // ── TABS ─────────────────────────────────────────────────────────────
+// ── LINKS DE TESTE ───────────────────────────────────────────────────
+const TESTE_LINK_BASE = 'https://appfinanvo.com.br/finapp.html';
+const TESTE_NOMES = { pro:'Básico', familia:'Família', premium:'Premium' };
+function fnvTesteCodigo() {
+  const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = '';
+  const r = crypto.getRandomValues(new Uint8Array(8));
+  r.forEach(n => c += a[n % a.length]);
+  return c;
+}
+function fnvTesteTempoTxt(d) {
+  if (d % 365 === 0) return (d/365) + (d/365 === 1 ? ' ano' : ' anos');
+  if (d % 30 === 0) return (d/30) + (d/30 === 1 ? ' mês' : ' meses');
+  return d + (d === 1 ? ' dia' : ' dias');
+}
+window.fnvTesteCriar = async function() {
+  const msg = document.getElementById('teste-msg');
+  const plano = document.getElementById('teste-plano').value;
+  const qtd = parseInt(document.getElementById('teste-qtd').value, 10);
+  const un = parseInt(document.getElementById('teste-un').value, 10);
+  const usosMax = parseInt(document.getElementById('teste-usos').value, 10);
+  const nome = (document.getElementById('teste-nome').value || '').trim().slice(0, 60);
+  if (!TESTE_NOMES[plano]) { msg.textContent = 'Escolha um plano.'; return; }
+  if (!(qtd >= 1) || !(usosMax >= 1)) { msg.textContent = 'Tempo e quantidade de pessoas precisam ser 1 ou mais.'; return; }
+  const dias = qtd * un;
+  if (dias > 365 * 50) { msg.textContent = 'Máximo de 50 anos.'; return; }
+  const codigo = fnvTesteCodigo();
+  try {
+    await db.collection('convitesTeste').doc(codigo).set({
+      plano, dias, usosMax, usos: 0, ativo: true, nome,
+      criadoEm: new Date().toISOString(), criadoPor: ADMIN_EMAIL
+    });
+    msg.textContent = '✅ Link criado: ' + TESTE_NOMES[plano] + ' por ' + fnvTesteTempoTxt(dias);
+    toast('Link de teste criado');
+    fnvTesteCarregar();
+  } catch (e) { msg.textContent = 'Erro ao criar: ' + e.message; }
+};
+function fnvTesteLink(cod) { return TESTE_LINK_BASE + '?teste=' + encodeURIComponent(cod); }
+function fnvTesteTexto(c) {
+  return 'Oi! Preparei um acesso de teste do Finanvô para você: plano ' + TESTE_NOMES[c.plano] + ' por ' + fnvTesteTempoTxt(c.dias) + '. Abra o link, crie sua conta e aproveite: ' + fnvTesteLink(c.id);
+}
+window.fnvTesteCarregar = async function() {
+  const box = document.getElementById('teste-lista'); if (!box) return;
+  try {
+    const snap = await db.collection('convitesTeste').orderBy('criadoEm', 'desc').limit(100).get();
+    window._testes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (!window._testes.length) { box.innerHTML = '<div style="color:var(--fg3);font-size:12px">Nenhum link criado ainda.</div>'; }
+    else box.innerHTML = window._testes.map(c => `
+      <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div style="min-width:0">
+          <div style="font-weight:700;font-size:13px">${esc(c.nome || 'Sem nome')} · <span style="color:var(--accent)">${esc(TESTE_NOMES[c.plano] || c.plano)}</span> · ${fnvTesteTempoTxt(c.dias)}</div>
+          <div style="font-size:11px;color:var(--fg3)">Código ${esc(c.id)} · usado ${c.usos || 0} de ${c.usosMax} · ${c.ativo ? '🟢 ativo' : '⚪ desativado'}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn-ghost" onclick="fnvTesteCopiar('${esc(c.id)}','link')">📋 Link</button>
+          <button class="btn-ghost" onclick="fnvTesteCopiar('${esc(c.id)}','msg')">💬 Mensagem</button>
+          <a class="btn-ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(fnvTesteTexto(c))}">WhatsApp</a>
+          <button class="btn-ghost" onclick="fnvTesteAtivo('${esc(c.id)}',${c.ativo ? 'false' : 'true'})">${c.ativo ? '⏸ Desativar' : '▶ Reativar'}</button>
+        </div>
+      </div>`).join('');
+  } catch (e) { box.innerHTML = '<div style="color:var(--red);font-size:12px">Erro ao carregar: ' + esc(e.message) + '</div>'; }
+  fnvTesteAtivos();
+};
+window.fnvTesteCopiar = async function(id, tipo) {
+  const c = (window._testes || []).find(x => x.id === id); if (!c) return;
+  const txt = tipo === 'link' ? fnvTesteLink(id) : fnvTesteTexto(c);
+  try { await navigator.clipboard.writeText(txt); toast('Copiado!'); }
+  catch (_) { window.prompt('Copie o texto:', txt); }
+};
+window.fnvTesteAtivo = async function(id, ativo) {
+  try { await db.collection('convitesTeste').doc(id).update({ ativo }); toast(ativo ? 'Link reativado' : 'Link desativado'); fnvTesteCarregar(); }
+  catch (e) { toast('Erro: ' + e.message, true); }
+};
+function fnvTesteAtivos() {
+  const box = document.getElementById('teste-ativos'); if (!box) return;
+  const agora = new Date();
+  const lista = (todosUsuarios || []).filter(u => u.planoBonus && u.planoBonusExpira && new Date(u.planoBonusExpira) > agora && u.origemBonus === 'link-teste')
+    .sort((a, b) => new Date(a.planoBonusExpira) - new Date(b.planoBonusExpira));
+  if (!lista.length) { box.innerHTML = '<div style="color:var(--fg3);font-size:12px">Ninguém em teste por link agora.</div>'; return; }
+  box.innerHTML = lista.map(u => {
+    const dias = Math.ceil((new Date(u.planoBonusExpira) - agora) / 86400000);
+    const nome = u.nome || u.displayName || u.email || '—';
+    const txt = 'Oi, ' + String(nome).split(' ')[0] + '! Seu teste do Finanvô ' + (TESTE_NOMES[u.planoBonus] || '') + ' termina em ' + dias + (dias === 1 ? ' dia' : ' dias') + '. Para continuar com tudo liberado, escolha seu plano em https://appfinanvo.com.br/finapp.html';
+    return `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="min-width:0"><div style="font-weight:600;font-size:13px">${esc(nome)}</div>
+        <div style="font-size:11px;color:var(--fg3)">${esc(u.email || '')} · ${esc(TESTE_NOMES[u.planoBonus] || u.planoBonus)} · termina em ${dias} ${dias === 1 ? 'dia' : 'dias'}</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn-ghost" onclick='navigator.clipboard&&navigator.clipboard.writeText(${JSON.stringify(txt).replace(/'/g, "&#39;")}).then(()=>toast("Mensagem copiada"))'>💬 Copiar aviso</button>
+        <a class="btn-ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">WhatsApp</a>
+      </div></div>`;
+  }).join('');
+}
+
+// ── SUGESTÕES DOS TESTADORES ─────────────────────────────────────────
+const FB_TIPOS = { melhoria:'✨ Melhoria', problema:'🐞 Problema', ideia:'💭 Ideia' };
+window.fnvFbCarregar = async function() {
+  const box = document.getElementById('fb-lista'); if (!box) return;
+  try {
+    const snap = await db.collection('feedbacks').orderBy('criadoEm', 'desc').limit(200).get();
+    window._fbs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const novos = window._fbs.filter(f => f.status === 'novo').length;
+    const bd = document.getElementById('fb-badge');
+    if (bd) { bd.style.display = novos ? 'inline-block' : 'none'; bd.textContent = novos; }
+    fnvFbRender();
+  } catch (e) { box.innerHTML = '<div style="color:var(--red);font-size:12px">Erro ao carregar: ' + esc(e.message) + '</div>'; }
+};
+window.fnvFbRender = function() {
+  const box = document.getElementById('fb-lista'); if (!box) return;
+  const filtro = document.getElementById('fb-filtro').value;
+  const todas = window._fbs || [];
+  const lista = filtro === 'todas' ? todas : todas.filter(f => (f.status || 'novo') === filtro);
+  document.getElementById('fb-resumo').textContent = lista.length + ' de ' + todas.length;
+  if (!lista.length) { box.innerHTML = '<div style="color:var(--fg3);font-size:12px">Nada por aqui.</div>'; return; }
+  box.innerHTML = lista.map(f => {
+    const dt = f.criadoEm ? new Date(f.criadoEm).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+    return `<div style="padding:12px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--fg3)">
+        <span><strong style="color:var(--fg1)">${esc(f.nome || f.email || 'Anônimo')}</strong> · ${esc(FB_TIPOS[f.tipo] || f.tipo || '')} · tela: ${esc(f.tela || '—')} · ${esc(f.versao || '')}</span><span>${esc(dt)}</span></div>
+      <div style="font-size:13px;line-height:1.5;margin:6px 0;white-space:pre-wrap;word-break:break-word">${esc(f.texto || '')}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${f.status !== 'visto' ? `<button class="btn-ghost" onclick="fnvFbStatus('${esc(f.id)}','visto')">👁 Marcar como vista</button>` : ''}
+        ${f.status !== 'feito' ? `<button class="btn-ghost" onclick="fnvFbStatus('${esc(f.id)}','feito')">✅ Feita</button>` : ''}
+        ${f.status !== 'novo' ? `<button class="btn-ghost" onclick="fnvFbStatus('${esc(f.id)}','novo')">↩ Voltar para nova</button>` : ''}
+      </div></div>`;
+  }).join('');
+};
+window.fnvFbStatus = async function(id, status) {
+  try { await db.collection('feedbacks').doc(id).update({ status }); const f = (window._fbs || []).find(x => x.id === id); if (f) f.status = status;
+    const novos = (window._fbs || []).filter(x => (x.status || 'novo') === 'novo').length; const bd = document.getElementById('fb-badge'); if (bd) { bd.style.display = novos ? 'inline-block' : 'none'; bd.textContent = novos; }
+    fnvFbRender(); } catch (e) { toast('Erro: ' + e.message, true); }
+};
+
 window.fnvTab = function(id, el) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   el.classList.add('active');
   document.getElementById('panel-'+id).classList.add('active');
+  if (id === 'testes' && window.fnvTesteCarregar) fnvTesteCarregar();
+  if (id === 'feedbacks' && window.fnvFbCarregar) fnvFbCarregar();
 };
 
 // ── LOAD DASH ────────────────────────────────────────────────────────
