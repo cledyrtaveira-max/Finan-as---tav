@@ -4728,7 +4728,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.39'; // Botão de sugestão pode ser ligado pelo admin (feedbackAtivo)
+const APP_VERSION = 'v5.40'; // Sugestões: a pessoa vê a resposta do criador
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -13805,6 +13805,7 @@ window.aceitarConviteFamilia = async function() {
         '<button type="button" class="mes-tab" data-t="ideia">💭 Ideia</button></div>' +
       '<textarea id="fnv-fb-texto" maxlength="1000" rows="5" placeholder="Escreva aqui..." style="width:100%;resize:vertical;padding:10px 12px;font-family:inherit;font-size:14px;background:var(--surface2);color:var(--fg1);border:1px solid var(--border2)"></textarea>' +
       '<div id="fnv-fb-msg" style="font-size:12px;min-height:16px;margin-top:6px;color:var(--fg3)"></div>' +
+      '<div id="fnv-fb-minhas" style="margin-top:8px"></div>' +
       '<div class="modal-actions"><button class="btn btn-ghost" id="fnv-fb-cancel">Fechar</button><button class="btn btn-primary" id="fnv-fb-send">Enviar</button></div></div>';
     document.body.appendChild(m);
     let tipo = 'melhoria';
@@ -13815,6 +13816,33 @@ window.aceitarConviteFamilia = async function() {
     document.getElementById('fnv-fb-cancel').addEventListener('click', fechar);
     document.getElementById('fnv-fb-send').addEventListener('click', () => enviar(tipo));
     setTimeout(() => { const t = document.getElementById('fnv-fb-texto'); if (t) t.focus(); }, 50);
+    minhas(true);
+  }
+  // Lê as sugestões da própria pessoa; mostra a resposta do criador e marca como vista
+  let minhasTs = 0;
+  async function minhas(mostrar) {
+    try {
+      if (typeof fbAuth === 'undefined' || !fbAuth.currentUser) return;
+      const snap = await fbDb.collection('feedbacks').where('uid', '==', fbAuth.currentUser.uid).limit(30).get();
+      const lista = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm)));
+      let vistos = []; try { vistos = JSON.parse(localStorage.getItem('finvo_fb_vistos') || '[]'); } catch(e) {}
+      const novas = lista.filter(f => f.resposta && !vistos.includes(f.id + ':' + (f.respondidoEm || '')));
+      window._fbRespNovas = novas.length;
+      const b = document.getElementById('fnv-fb-btn');
+      if (b) { const pt = b.querySelector('.fnv-dot'); if (novas.length && !pt) { const d = document.createElement('span'); d.className = 'fnv-dot'; d.style.cssText = 'position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#ef4444;border:2px solid #fff'; b.appendChild(d); } else if (!novas.length && pt) pt.remove(); }
+      const box = document.getElementById('fnv-fb-minhas');
+      if (!mostrar || !box || !lista.length) return;
+      const st = { novo: '⏳ Recebida', visto: '👁 Vista', feito: '✅ Feita' };
+      const esc2 = t => String(t || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      box.innerHTML = '<div style="font-size:12px;font-weight:700;margin:6px 0 4px;color:var(--fg2)">Suas sugestões</div>' +
+        lista.slice(0, 5).map(f => '<div style="font-size:12px;padding:8px 10px;margin-bottom:6px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2)">' +
+          '<div style="color:var(--fg3);margin-bottom:2px">' + (st[f.status] || st.novo) + '</div>' +
+          '<div style="word-break:break-word">' + esc2(f.texto) + '</div>' +
+          (f.resposta ? '<div style="margin-top:6px;padding-left:8px;border-left:3px solid #22d3ee"><strong>Resposta:</strong> ' + esc2(f.resposta) + '</div>' : '') + '</div>').join('');
+      lista.filter(f => f.resposta).forEach(f => { const k = f.id + ':' + (f.respondidoEm || ''); if (!vistos.includes(k)) vistos.push(k); });
+      try { localStorage.setItem('finvo_fb_vistos', JSON.stringify(vistos.slice(-100))); } catch(e) {}
+      const dot = document.querySelector('#fnv-fb-btn .fnv-dot'); if (dot) dot.remove();
+    } catch(e) {}
   }
   async function enviar(tipo) {
     const msg = document.getElementById('fnv-fb-msg');
@@ -13858,6 +13886,8 @@ window.aceitarConviteFamilia = async function() {
   }
   window._atualizarBotaoFeedback = botao;
   setInterval(() => { try { botao(); } catch(e) {} }, 3000);
+  setInterval(() => { try { if (document.getElementById('fnv-fb-btn') && !document.hidden) minhas(false); } catch(e) {} }, 120000);
+  setTimeout(() => { try { if (document.getElementById('fnv-fb-btn')) minhas(false); } catch(e) {} }, 8000);
 })();
 
 // Aviso na tela de login para quem abriu um convite e ainda não entrou.
