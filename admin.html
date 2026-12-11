@@ -715,10 +715,10 @@ select.search-input{cursor:pointer;}
 </div>
 
 <div class="tab-panel" id="panel-verif">
-  <div class="section-title" style="margin-top:0">✅ Verificação automática</div>
+  <div class="section-title" style="margin-top:0">✅ Testador automático</div>
   <div class="card" style="margin-bottom:16px">
-    <p style="font-size:12px;color:var(--fg2);margin-bottom:12px">Confere se o Worker está no ar e se os planos dos usuários estão coerentes. Não altera nada e não gasta crédito de IA.</p>
-    <button class="btn-primary" onclick="fnvVerifRodar()" style="padding:10px 18px;border:none;border-radius:10px;cursor:pointer;font-weight:700;color:#fff;background:var(--accent)">▶ Rodar verificação</button>
+    <p style="font-size:12px;color:var(--fg2);margin-bottom:12px">Confere o app, os arquivos do site, os Workers (IA, equipe e Hotmart), as regras do Firebase e os planos dos usuários. Para cada problema mostra <strong>como resolver</strong>. Não altera nada e não gasta crédito de IA.</p>
+    <button class="btn-primary" onclick="fnvVerifRodar()" style="padding:10px 18px;border:none;border-radius:10px;cursor:pointer;font-weight:700;color:#fff;background:var(--accent)">▶ Rodar testador</button>
     <div id="verif-res" style="margin-top:14px"></div>
   </div>
   <div class="section-title">📋 Roteiro antes de lançar (você faz, marca aqui)</div>
@@ -1980,24 +1980,62 @@ window.fnvVerifRodar = async function() {
   const out = document.getElementById('verif-res');
   out.innerHTML = '<div style="color:var(--fg3);font-size:12px">Verificando...</div>';
   const linhas = [];
-  const add = (nivel, titulo, det) => linhas.push({ nivel, titulo, det: det || '' });
+  const add = (nivel, titulo, det, sol) => linhas.push({ nivel, titulo, det: det || '', sol: sol || '' });
 
   // 1) Worker no ar (rota do link de teste responde a um código inválido sem tocar em nada)
   try {
     const r = await fetch(WORKER_URL + '/teste/resgatar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo: 'x' }) });
     const d = await r.json().catch(() => ({}));
     if (r.status === 400 && d.erro) add('ok', 'Worker no ar com a rota do link de teste', 'Responde corretamente.');
-    else add('erro', 'Rota do link de teste não respondeu como esperado', 'Código ' + r.status + '. Publique o index.js novo no Cloudflare.');
-  } catch (e) { add('erro', 'Não consegui falar com o Worker', e.message); }
+    else add('erro', 'Rota do link de teste não respondeu como esperado', 'Código ' + r.status, 'No Cloudflare, abra o Worker finanvo-ia → Editar código → cole o arquivo Passo3-worker-ia.txt → Implantar.');
+  } catch (e) { add('erro', 'Não consegui falar com o Worker', e.message, 'Veja no Cloudflare se o Worker finanvo-ia está implantado e se o endereço workers.dev é o mesmo do app.'); }
 
   // 2) Rota da IA do admin (pergunta vazia: confirma a chave sem gastar crédito)
   try {
     const r = await fetch(WORKER_URL + '/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
     const d = await r.json().catch(() => ({}));
     if (r.status === 400) add('ok', 'Worker da IA no ar e chave da Anthropic configurada', 'A conferência de crédito só acontece quando a IA é usada de verdade.');
-    else if (r.status === 500) add('erro', 'Chave da IA não configurada no Worker', d.erro || '');
+    else if (r.status === 500) add('erro', 'Chave da IA não configurada no Worker', d.erro || '', 'No Cloudflare: Worker finanvo-ia → Configurações → Variáveis e segredos → confira o segredo da chave da Anthropic.');
     else add('aviso', 'Resposta inesperada da rota da IA', 'Código ' + r.status);
   } catch (e) { add('erro', 'Não consegui falar com a rota da IA', e.message); }
+
+  // 2b) App e arquivos do site
+  try {
+    const r = await fetch('/finapp.html?_=' + Date.now(), { cache: 'no-store' });
+    const t = await r.text();
+    const m = t.match(/APP_VERSION\s*=\s*'([^']+)'/);
+    if (r.ok && m && t.length > 200000) add('ok', 'App no ar, versão ' + m[1], 'O arquivo do app está sendo entregue inteiro.');
+    else add('erro', 'O app não está sendo entregue direito (código ' + r.status + (m ? '' : ', sem versão') + ')', '', 'No GitHub, confira se o finapp.html está na raiz e tem o tamanho certo (mais de 1 MB). Se estiver errado, suba o arquivo de novo (Add file → Upload files → Commit changes) e espere 2 minutos.');
+  } catch (e) { add('erro', 'Não consegui abrir o app', e.message, 'Veja se o site appfinanvo.com.br abre no navegador. Se não abrir, confira o domínio no GitHub Pages (Settings → Pages).'); }
+  for (const [arq, rot] of [['/manifest.json', 'Arquivo de instalação do app (manifest)'], ['/sw.js', 'Arquivo de funcionamento offline (sw.js)'], ['/politica.html', 'Página da política de privacidade']]) {
+    try {
+      const r = await fetch(arq + '?_=' + Date.now(), { cache: 'no-store' });
+      if (r.ok) add('ok', rot + ' no ar');
+      else add('erro', rot + ' não encontrado (código ' + r.status + ')', '', 'Suba de novo o arquivo ' + arq.slice(1) + ' no GitHub, na raiz do repositório.');
+    } catch (e) { add('erro', rot + ': falha ao abrir', e.message, 'Suba de novo o arquivo ' + arq.slice(1) + ' no GitHub.'); }
+  }
+  // 2c) Worker tem a versão nova (equipe da Empresa)
+  try {
+    const r = await fetch(WORKER_URL + '/empresa/entrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+    const d = await r.json().catch(() => null);
+    if (r.status === 401 && d && d.ok === false) add('ok', 'Worker com a versão nova (equipe da Empresa)', 'Convites de equipe vão funcionar.');
+    else add('erro', 'Worker está com a versão antiga (sem convite de equipe)', 'Código ' + r.status, 'No Cloudflare, abra o Worker finanvo-ia → Editar código → apague tudo, cole o arquivo Passo3-worker-ia.txt → Implantar.');
+  } catch (e) { add('erro', 'Não consegui falar com a rota de equipe', e.message); }
+  // 2d) Worker da Hotmart responde (só confere se está no ar)
+  try {
+    await fetch('https://finanvo-webhook.cledyrtaveira.workers.dev/', { mode: 'no-cors', cache: 'no-store' });
+    add('ok', 'Worker da Hotmart no ar', 'Responde. A compra de teste do roteiro confirma o resto.');
+  } catch (e) { add('erro', 'Worker da Hotmart não respondeu', e.message, 'No Cloudflare, abra Workers e Pages e veja se o finanvo-webhook existe e está implantado. Se não, publique o worker.js da pasta hotmart-webhook.'); }
+  // 2e) Regras do Firebase (leitura do uso diário e das configs)
+  try {
+    const hj = new Date(); const dk = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0') + '-' + String(hj.getDate()).padStart(2, '0');
+    const dc = await db.collection('uso_diario').doc(dk).get();
+    add('ok', 'Regras do Firebase com o controle de uso publicadas');
+    const l = dc.exists ? (dc.data().leituras || 0) : 0, g = dc.exists ? ((dc.data().gravacoes || 0) + (dc.data().envios || 0)) : 0;
+    const ativosHj = (todosUsuarios || []).filter(u => [].concat(u.acessoDias || [], u.diasAcesso || []).includes(dk)).length;
+    if (l > 0 && g > 0) add('ok', 'O app está sendo usado hoje: ' + ativosHj + (ativosHj === 1 ? ' pessoa' : ' pessoas') + ', ' + l + ' leituras e ' + g + ' gravações', 'Gravações acontecendo indica que entrar e lançar estão funcionando para quem usa.');
+    else add('info', 'Ainda sem uso registrado hoje', 'Entrar e lançar só dá para confirmar quando alguém usa.', 'Abra o app numa janela anônima, entre com a sua conta de teste e faça um lançamento. Depois rode a verificação de novo: as gravações devem aparecer aqui.');
+  } catch (e) { add('erro', 'Regras do Firebase sem o controle de uso', (e.code || '') + ' ' + (e.message || ''), 'No Firebase, abra Firestore Database → Regras, cole o arquivo Passo1-regras-firestore.txt e clique em Publicar.'); }
 
   // 3) Dados dos usuários
   const us = todosUsuarios || [];
@@ -2006,7 +2044,7 @@ window.fnvVerifRodar = async function() {
   const hot = us.filter(u => u.origemPlano === 'hotmart');
   add(pagos.length ? 'ok' : 'info', 'Pagantes reais (Hotmart, dentro da validade): ' + pagos.length, pagos.length ? '' : 'Ainda não há compra real registrada. Faça a compra de teste do roteiro abaixo.');
   const venc = us.filter(u => { const p = normPlano(u); return (p === 'pro' || p === 'familia' || p === 'premium') && u.planoExpira && new Date(u.planoExpira) < agora; });
-  add(venc.length ? 'aviso' : 'ok', 'Planos vencidos ainda marcados como pagos: ' + venc.length, venc.length ? 'O app já trata como gratuito. Pessoas: ' + venc.slice(0, 5).map(u => esc(u.email || u.id)).join(', ') : '');
+  add(venc.length ? 'aviso' : 'ok', 'Planos vencidos ainda marcados como pagos: ' + venc.length, venc.length ? 'O app já trata como gratuito. Pessoas: ' + venc.slice(0, 5).map(u => esc(u.email || u.id)).join(', ') : '', venc.length ? 'Nada quebrou: o app já trata como gratuito. Se a pessoa renovou, confira a compra na Hotmart.' : '');
   const bonusFim = us.filter(u => u.planoBonus && u.planoBonusExpira && new Date(u.planoBonusExpira) < agora);
   add('info', 'Testes por link/bônus já encerrados: ' + bonusFim.length, 'Voltam sozinhos ao gratuito.');
   const testeAtivo = us.filter(u => u.planoBonus && u.planoBonusExpira && new Date(u.planoBonusExpira) > agora);
@@ -2016,18 +2054,18 @@ window.fnvVerifRodar = async function() {
   const semOrigem = us.filter(u => { const p = normPlano(u); return (p === 'pro' || p === 'familia' || p === 'premium') && !u.origemPlano; });
   add(semOrigem.length ? 'aviso' : 'ok', 'Planos pagos sem origem registrada: ' + semOrigem.length, semOrigem.length ? 'São de antes da marcação. Aparecem em Teste/manual. Pessoas: ' + semOrigem.slice(0, 5).map(u => esc(u.email || u.id)).join(', ') : '');
   const estranhos = us.filter(u => u.plano && !['gratuito','free','pro','basico','familia','premium'].includes(String(u.plano).toLowerCase()));
-  add(estranhos.length ? 'aviso' : 'ok', 'Planos com nome desconhecido: ' + estranhos.length, estranhos.length ? estranhos.slice(0, 5).map(u => esc(u.email || u.id) + ' = ' + esc(u.plano)).join(', ') : '');
+  add(estranhos.length ? 'aviso' : 'ok', 'Planos com nome desconhecido: ' + estranhos.length, estranhos.length ? estranhos.slice(0, 5).map(u => esc(u.email || u.id) + ' = ' + esc(u.plano)).join(', ') : '', estranhos.length ? 'Na aba Usuários, abra a pessoa e escolha um plano válido (Gratuito, Básico, Família ou Premium).' : '');
   const bloq = us.filter(u => u.bloqueado);
   add(bloq.length ? 'aviso' : 'ok', 'Contas bloqueadas: ' + bloq.length);
   // 4) Pendentes do Hotmart
   try {
     const sn = await db.collection('planos_pendentes').limit(50).get();
     add(sn.size ? 'aviso' : 'ok', 'Compras aguardando o cliente criar conta: ' + sn.size, sn.size ? 'O plano ativa sozinho quando a pessoa entrar com o mesmo e-mail da compra.' : '');
-  } catch (e) { add('aviso', 'Não consegui ler as compras pendentes', e.message); }
+  } catch (e) { add('aviso', 'Não consegui ler as compras pendentes', e.message, 'Provável falta de regra publicada: publique o Passo1-regras-firestore.txt no Firebase.'); }
 
   const cor = { ok: 'var(--green)', aviso: 'var(--yellow)', erro: 'var(--red)', info: 'var(--fg3)' };
   const ico = { ok: '✅', aviso: '⚠️', erro: '❌', info: 'ℹ️' };
-  out.innerHTML = linhas.map(l => `<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)"><span>${ico[l.nivel]}</span><div style="min-width:0"><div style="font-size:13px;font-weight:600;color:${cor[l.nivel]}">${l.titulo}</div>${l.det ? `<div style="font-size:12px;color:var(--fg3);margin-top:2px;word-break:break-word">${l.det}</div>` : ''}</div></div>`).join('') +
+  out.innerHTML = linhas.map(l => `<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)"><span>${ico[l.nivel]}</span><div style="min-width:0"><div style="font-size:13px;font-weight:600;color:${cor[l.nivel]}">${l.titulo}</div>${l.det ? `<div style="font-size:12px;color:var(--fg3);margin-top:2px;word-break:break-word">${l.det}</div>` : ''}${l.sol && l.nivel !== 'ok' ? `<div style="font-size:12px;margin-top:4px;padding:6px 8px;border-radius:6px;background:rgba(148,163,184,.12);word-break:break-word">🛠 <strong>Como resolver:</strong> ${l.sol}</div>` : ''}</div></div>`).join('') +
     `<div style="font-size:11px;color:var(--fg3);margin-top:10px">Verificado em ${new Date().toLocaleString('pt-BR')}</div>`;
 };
 
