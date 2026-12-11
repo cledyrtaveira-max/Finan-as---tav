@@ -706,6 +706,85 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const fbAuth = firebase.auth();
 const fbDb   = firebase.firestore();
+
+// ── Monitor de uso (para o painel "Capacidade" do admin) ─────────────────
+// Só CONTA quantas leituras/gravações o app faz e envia o total a cada 10 min.
+// Não lê nem envia nenhum dado financeiro. Qualquer erro aqui é ignorado.
+(function(){
+  try {
+    var FS = firebase.firestore;
+    if (!FS || window.__usoMon) return; window.__usoMon = true;
+    var C = { l: 0, g: 0 };
+    var cache = function(s){ try { return !!(s.metadata && (s.metadata.fromCache || s.metadata.hasPendingWrites)); } catch(e){ return false; } };
+    var ehUso = function(r){ try { return /^uso_diario/.test(r.path || ''); } catch(e){ return false; } };
+    var contar = function(s, doc){
+      try {
+        if (!s || cache(s)) return;
+        C.l += doc ? 1 : Math.max(1, (s.docChanges ? s.docChanges().length : (s.size || 1)));
+      } catch(e){}
+    };
+    function embrulhaSnap(proto, doc){
+      var orig = proto && proto.onSnapshot; if (!orig) return;
+      proto.onSnapshot = function(){
+        var a = Array.prototype.slice.call(arguments), self = this;
+        try {
+          if (!ehUso(self)) {
+            var i = a.findIndex(function(x){ return typeof x === 'function'; });
+            if (i >= 0) { var f = a[i]; a[i] = function(s){ contar(s, doc); return f.apply(this, arguments); }; }
+            else {
+              var j = a.findIndex(function(x){ return x && typeof x.next === 'function'; });
+              if (j >= 0) { var o = a[j]; a[j] = { next: function(s){ contar(s, doc); return o.next(s); }, error: o.error && o.error.bind(o), complete: o.complete && o.complete.bind(o) }; }
+            }
+          }
+        } catch(e){}
+        return orig.apply(self, a);
+      };
+    }
+    function embrulhaGet(proto, doc){
+      var orig = proto && proto.get; if (!orig) return;
+      proto.get = function(){
+        var p = orig.apply(this, arguments);
+        try { if (!ehUso(this) && p && p.then) p.then(function(s){ contar(s, doc); }, function(){}); } catch(e){}
+        return p;
+      };
+    }
+    function embrulhaEscrita(proto, nomes){
+      nomes.forEach(function(n){
+        var orig = proto && proto[n]; if (!orig) return;
+        proto[n] = function(){ try { if (!ehUso(this)) C.g++; } catch(e){} return orig.apply(this, arguments); };
+      });
+    }
+    embrulhaSnap(FS.Query && FS.Query.prototype, false);
+    embrulhaSnap(FS.DocumentReference && FS.DocumentReference.prototype, true);
+    embrulhaGet(FS.Query && FS.Query.prototype, false);
+    embrulhaGet(FS.DocumentReference && FS.DocumentReference.prototype, true);
+    embrulhaEscrita(FS.DocumentReference && FS.DocumentReference.prototype, ['set','update','delete']);
+    embrulhaEscrita(FS.CollectionReference && FS.CollectionReference.prototype, ['add']);
+    if (FS.WriteBatch) {
+      ['set','update','delete'].forEach(function(n){
+        var orig = FS.WriteBatch.prototype[n]; if (!orig) return;
+        FS.WriteBatch.prototype[n] = function(){ C.g++; return orig.apply(this, arguments); };
+      });
+    }
+    function enviar(){
+      try {
+        if (!C.l && !C.g) return;
+        var u = firebase.auth().currentUser; if (!u) return;
+        var d = new Date(); var dia = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+        var inc = FS.FieldValue.increment;
+        var l = Math.min(C.l, 15000), g = Math.min(C.g, 15000);
+        C.l -= l; C.g -= g;
+        firebase.firestore().collection('uso_diario').doc(dia).set(
+          { leituras: inc(l), gravacoes: inc(g), envios: inc(1), atualizadoEm: new Date().toISOString() },
+          { merge: true }
+        ).catch(function(){ C.l += l; C.g += g; });
+      } catch(e){}
+    }
+    setInterval(enviar, 10 * 60 * 1000);
+    document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') enviar(); });
+    window.__usoEnviar = enviar;
+  } catch(e){ console.warn('monitor de uso:', e); }
+})();
 // Persistência offline desabilitada — evita travamento no carregamento inicial
 // (enablePersistence com synchronizeTabs pode travar quando outra aba já tem o lock)
 </script>
@@ -3722,23 +3801,23 @@ body.vals-ocultos .valor-ocultavel { filter: blur(6px); user-select: none; point
             <div style="display:flex;flex-direction:column;gap:8px">
               <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(148,163,184,0.08);border-radius:8px">
                 <div style="font-size:12px;color:var(--fg2)">1–6 indicações</div>
-                <div style="font-size:12px;font-weight:700;color:var(--fg1)">+30 dias cada</div>
+                <div style="font-size:12px;font-weight:700;color:var(--fg1)">+15 dias cada</div>
               </div>
               <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(148,163,184,0.12);border-radius:8px">
                 <div style="font-size:12px;color:var(--fg2)">7–15 indicações · 🥈 Embaixador Prata</div>
-                <div style="font-size:12px;font-weight:700;color:var(--fg1)">+45 dias cada</div>
+                <div style="font-size:12px;font-weight:700;color:var(--fg1)">+30 dias cada</div>
               </div>
               <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(245,158,11,0.08);border-radius:8px">
                 <div style="font-size:12px;color:var(--fg2)">16–25 indicações · 🥇 Embaixador Ouro</div>
-                <div style="font-size:12px;font-weight:700;color:#f59e0b">+60 dias cada</div>
+                <div style="font-size:12px;font-weight:700;color:#f59e0b">+45 dias cada</div>
               </div>
               <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(139,92,246,0.08);border-radius:8px">
                 <div style="font-size:12px;color:var(--fg2)">26–29 indicações · 💎 Super Embaixador</div>
-                <div style="font-size:12px;font-weight:700;color:#a78bfa">+90 dias cada</div>
+                <div style="font-size:12px;font-weight:700;color:#a78bfa">+60 dias cada</div>
               </div>
               <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:linear-gradient(135deg,rgba(251,191,36,0.12),rgba(245,158,11,0.08));border:1px solid rgba(251,191,36,0.25);border-radius:8px">
                 <div style="font-size:12px;font-weight:700;color:var(--fg1)">30+ indicações · 👑 Lenda Finanvô</div>
-                <div style="font-size:12px;font-weight:800;color:#fbbf24">+120 dias cada</div>
+                <div style="font-size:12px;font-weight:800;color:#fbbf24">+60 dias cada</div>
               </div>
             </div>
           </div>
@@ -14103,7 +14182,7 @@ window.aceitarConviteFamilia = async function() {
   }
   async function criar() {
     const msg = document.getElementById('fnv-esp-msg');
-    const nome = (window.prompt('Nome fantasia da empresa (ex.: CT Prime):') || '').trim().slice(0, 60);
+    const nome = (window.prompt('Nome fantasia da empresa (ex.: Minha Empresa):') || '').trim().slice(0, 60);
     if (nome.length < 2) { msg.textContent = 'Escreva o nome fantasia da empresa.'; return; }
     try {
       const ref = fbDb.collection('empresas').doc();
@@ -18017,11 +18096,11 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(injetarBotaoImpor
 // Pirâmide: quantas indicações em 60 dias → dias por indicação acumulados
 // Sem vitalício — recompensa em dias que o usuário usa enquanto durar
 const PIRAMIDE_INDICACAO = [
-  { min: 1,  max: 6,  diasPorInd: 30,  badge: null,                  bonus: null, prazo: 60 },
-  { min: 7,  max: 15, diasPorInd: 45,  badge: 'Embaixador Prata 🥈', bonus: null, prazo: 60 },
-  { min: 16, max: 25, diasPorInd: 60,  badge: 'Embaixador Ouro 🥇',  bonus: null, prazo: 60 },
-  { min: 26, max: 29, diasPorInd: 90,  badge: 'Super Embaixador 💎', bonus: null, prazo: 60 },
-  { min: 30, max: 999,diasPorInd: 120, badge: 'Lenda Finanvô 👑',    bonus: null, prazo: 60 },
+  { min: 1,  max: 6,  diasPorInd: 15,  badge: null,                  bonus: null, prazo: 60 },
+  { min: 7,  max: 15, diasPorInd: 30,  badge: 'Embaixador Prata 🥈', bonus: null, prazo: 60 },
+  { min: 16, max: 25, diasPorInd: 45,  badge: 'Embaixador Ouro 🥇',  bonus: null, prazo: 60 },
+  { min: 26, max: 29, diasPorInd: 60,  badge: 'Super Embaixador 💎', bonus: null, prazo: 60 },
+  { min: 30, max: 999,diasPorInd: 60,  badge: 'Lenda Finanvô 👑',    bonus: null, prazo: 60 },
 ];
 
 function getNivelIndicacao(total) {
