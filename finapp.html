@@ -35,6 +35,8 @@
     https://*.googleapis.com
     https://*.firebaseio.com
     https://*.cloudfunctions.net
+    https://finanvo-ia.cledyrtaveira.workers.dev
+    https://finanvo-webhook.cledyrtaveira.workers.dev
     wss://*.firebaseio.com
     https://identitytoolkit.googleapis.com
     https://securetoken.googleapis.com
@@ -93,10 +95,18 @@
 (function() {
   try {
     var p = new URLSearchParams(location.search);
-    if (!p.has('convite')) return;
-    var c = (p.get('convite') || '').trim().toUpperCase();
-    if (/^[A-Z0-9-]{4,16}$/.test(c)) localStorage.setItem('finvo_convite_pendente', c);
-    p.delete('convite');
+    if (p.has('feedback')) { localStorage.setItem('finvo_feedback_on', p.get('feedback') === '0' ? '' : '1'); p.delete('feedback'); }
+    if (!p.has('convite') && !p.has('teste')) { var q0 = p.toString(); history.replaceState(null, '', location.pathname + (q0 ? '?' + q0 : '') + location.hash); return; }
+    if (p.has('convite')) {
+      var c = (p.get('convite') || '').trim().toUpperCase();
+      if (/^[A-Z0-9-]{4,16}$/.test(c)) localStorage.setItem('finvo_convite_pendente', c);
+      p.delete('convite');
+    }
+    if (p.has('teste')) {
+      var t = (p.get('teste') || '').trim().toUpperCase();
+      if (/^[A-Z2-9]{6,12}$/.test(t)) localStorage.setItem('finvo_teste_pendente', t);
+      p.delete('teste');
+    }
     var q = p.toString();
     history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
   } catch(e) {}
@@ -4718,7 +4728,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.34'; // Visual Azul Elite no app inteiro
+const APP_VERSION = 'v5.36'; // Aba flutuante de sugestões para testadores
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -13634,6 +13644,211 @@ window.aceitarConviteFamilia = async function() {
   window.addEventListener('load', () => setTimeout(() => {
     try { if (usuarioAtivo) window._verificarConvitePendente(); } catch(e) {}
   }, 1500));
+})();
+
+// ── Link de teste (?teste=CODIGO) ───────────────────────────────────
+// Depois do login, o Worker confere o link e libera o plano temporário no perfil.
+// Também avisa quando o teste está acabando e quando acabou, com botão para escolher o plano.
+(function() {
+  const KEY = 'finvo_teste_pendente';
+  const URL_RESGATE = 'https://finanvo-ia.cledyrtaveira.workers.dev/teste/resgatar';
+  const NOMES = { pro: 'Básico', familia: 'Família', premium: 'Premium' };
+  let emAndamento = false;
+
+  function tempoTxt(d) {
+    if (d >= 365 && d % 365 === 0) return (d / 365) + (d / 365 === 1 ? ' ano' : ' anos');
+    if (d >= 30 && d % 30 === 0) return (d / 30) + (d / 30 === 1 ? ' mês' : ' meses');
+    return d + (d === 1 ? ' dia' : ' dias');
+  }
+  function limpar() { try { localStorage.removeItem(KEY); } catch(e) {} }
+
+  function modal(icone, titulo, texto, botao, aoFechar) {
+    const ant = document.getElementById('modal-teste-link'); if (ant) ant.remove();
+    const m = document.createElement('div');
+    m.id = 'modal-teste-link'; m.className = 'modal-overlay'; m.style.zIndex = '1250';
+    m.innerHTML = '<div class="modal" style="max-width:400px;text-align:center">' +
+      '<div style="font-size:44px;margin-bottom:6px">' + icone + '</div>' +
+      '<div class="modal-title" style="font-size:18px">' + titulo + '</div>' +
+      '<p style="font-size:14px;color:var(--fg1);line-height:1.5;margin:0 0 8px">' + texto + '</p>' +
+      '<div class="modal-actions" style="justify-content:center"><button class="btn btn-primary" id="teste-link-ok">' + botao + '</button></div></div>';
+    document.body.appendChild(m);
+    document.getElementById('teste-link-ok').addEventListener('click', () => { m.remove(); if (aoFechar) aoFechar(); });
+  }
+
+  window._resgatarTestePendente = async function(tentativa) {
+    tentativa = tentativa || 0;
+    let cod = null;
+    try { cod = localStorage.getItem(KEY); } catch(e) {}
+    if (!cod || emAndamento) return;
+    if (typeof fbAuth === 'undefined' || !fbAuth.currentUser) return;
+    emAndamento = true;
+    try {
+      const idToken = await fbAuth.currentUser.getIdToken();
+      const r = await fetch(URL_RESGATE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo: cod, idToken }) });
+      const d = await r.json().catch(() => ({}));
+      emAndamento = false;
+      if (d.ok && !d.jaResgatado && !d.jaTemMais) {
+        limpar();
+        modal('🎁', 'Teste liberado!', 'Você ganhou o plano <strong>' + (NOMES[d.plano] || d.plano) + '</strong> por <strong>' + tempoTxt(d.dias) + '</strong>. Aproveite tudo que o Finanvô oferece. Ao terminar, avisamos você antes.', 'Começar', () => { try { location.reload(); } catch(e) {} });
+      } else if (d.ok) {
+        limpar();
+        mostrarToast('✅ Seu teste já está ativo: plano ' + (NOMES[d.plano] || d.plano), 'success');
+      } else if (d.tentarDeNovo && tentativa < 4) {
+        setTimeout(() => window._resgatarTestePendente(tentativa + 1), 3000);
+      } else {
+        limpar();
+        mostrarToast('⚠️ ' + (d.erro || 'Não foi possível ativar o teste.'), 'error');
+      }
+    } catch (e) {
+      emAndamento = false;
+      if (tentativa < 3) setTimeout(() => window._resgatarTestePendente(tentativa + 1), 4000);
+      else mostrarToast('⚠️ Sem conexão para ativar o teste. Abra o link de novo mais tarde.', 'error');
+    }
+  };
+
+  // Aviso de fim de teste (faltando até 7 dias) e mensagem quando acabou
+  window._avisoFimTeste = function() {
+    try {
+      const p = window._perfil || {};
+      if (p.origemBonus !== 'link-teste' || !p.planoBonusExpira) return;
+      const fim = new Date(p.planoBonusExpira);
+      if (isNaN(fim)) return;
+      const agora = new Date();
+      const dias = Math.ceil((fim - agora) / 86400000);
+      if (fim > agora && dias <= 7) {
+        if (document.getElementById('banner-fim-teste')) return;
+        const dia = agora.toISOString().slice(0, 10);
+        if (localStorage.getItem('finvo_teste_aviso_dia') === dia) return;
+        const alvo = document.getElementById('dash-alerta'); if (!alvo) return;
+        const b = document.createElement('div');
+        b.id = 'banner-fim-teste';
+        b.style.cssText = 'background:linear-gradient(135deg,rgba(59,130,246,.14),rgba(34,211,238,.08));border:1.5px solid rgba(59,130,246,.4);border-radius:14px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap';
+        b.innerHTML = '<span style="font-size:26px">⏳</span><div style="flex:1;min-width:180px"><div style="font-size:14px;font-weight:700;color:var(--fg1)">Seu teste termina em ' + dias + (dias === 1 ? ' dia' : ' dias') + '</div><div style="font-size:12px;color:var(--fg3);margin-top:2px">Escolha um plano para continuar com tudo liberado. Seus dados ficam guardados.</div></div>' +
+          '<button class="btn btn-primary" id="fim-teste-ver">Ver planos</button><button class="btn btn-ghost" id="fim-teste-fechar">Depois</button>';
+        alvo.prepend(b);
+        document.getElementById('fim-teste-ver').addEventListener('click', () => { try { mostrarModalUpgrade('upgrade', p.planoBonus || 'pro'); } catch(e) {} });
+        document.getElementById('fim-teste-fechar').addEventListener('click', () => { try { localStorage.setItem('finvo_teste_aviso_dia', dia); } catch(e) {} b.remove(); });
+      } else if (fim <= agora) {
+        if (localStorage.getItem('finvo_teste_fim_visto') === p.planoBonusExpira) return;
+        try { localStorage.setItem('finvo_teste_fim_visto', p.planoBonusExpira); } catch(e) {}
+        modal('⌛', 'Seu teste terminou', 'Esperamos que você tenha gostado! Seus dados continuam guardados. Para voltar a ter tudo liberado, escolha um plano.', 'Ver planos', () => { try { mostrarModalUpgrade('upgrade', p.planoBonus || 'pro'); } catch(e) {} });
+      }
+    } catch(e) {}
+  };
+
+  // Depois do login
+  const _prev = window.iniciarSync;
+  if (typeof _prev === 'function') {
+    window.iniciarSync = function() {
+      const r = _prev.apply(this, arguments);
+      setTimeout(() => { try { window._resgatarTestePendente(); } catch(e) {} }, 1200);
+      setTimeout(() => { try { window._avisoFimTeste(); } catch(e) {} }, 4000);
+      return r;
+    };
+  }
+  window.addEventListener('load', () => setTimeout(() => {
+    try { if (usuarioAtivo) { window._resgatarTestePendente(); window._avisoFimTeste(); } } catch(e) {}
+  }, 2500));
+  setInterval(() => { try { if (usuarioAtivo) window._avisoFimTeste(); } catch(e) {} }, 10 * 60 * 1000);
+
+  // Aviso na tela de login para quem abriu um link de teste e ainda não entrou
+  function avisoLogin() {
+    try {
+      if (!localStorage.getItem(KEY)) return;
+      const sub = document.querySelector('#login-screen .login-sub');
+      if (!sub || document.getElementById('login-teste-aviso')) return;
+      const d = document.createElement('div');
+      d.id = 'login-teste-aviso';
+      d.style.cssText = 'margin:10px 0 0;padding:9px 12px;border-radius:12px;background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.35);font-size:12px;color:var(--fg1);line-height:1.45';
+      d.innerHTML = '🎁 Você abriu um <strong>link de teste</strong>. Entre ou crie sua conta para ativar.';
+      sub.insertAdjacentElement('afterend', d);
+    } catch(e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avisoLogin); else avisoLogin();
+})();
+
+// ── Aba flutuante de sugestões (para quem está testando) ────────────
+// Aparece para quem entrou por link de teste (ou quando ligada com ?feedback=1 no endereço).
+// A mensagem vai para a coleção "feedbacks", que só o painel admin lê.
+(function() {
+  let enviando = false, ultimo = 0;
+  function ativo() {
+    try {
+      if (localStorage.getItem('finvo_feedback_on') === '1') return true;
+      const p = window._perfil || {};
+      return p.origemBonus === 'link-teste' && !!p.planoBonusExpira && new Date(p.planoBonusExpira) > new Date();
+    } catch(e) { return false; }
+  }
+  function telaAtual() {
+    try { const v = document.querySelector('.view.active'); return v ? v.id.replace('view-', '') : ''; } catch(e) { return ''; }
+  }
+  function fechar() { const m = document.getElementById('fnv-fb-modal'); if (m) m.remove(); }
+  function abrir() {
+    if (document.getElementById('fnv-fb-modal')) return;
+    const m = document.createElement('div');
+    m.id = 'fnv-fb-modal'; m.className = 'modal-overlay'; m.style.zIndex = '1300';
+    m.innerHTML = '<div class="modal" style="max-width:420px">' +
+      '<div class="modal-title" style="font-size:17px">💡 Sua opinião ajuda muito</div>' +
+      '<p style="font-size:12px;color:var(--fg3);margin:0 0 10px;line-height:1.5">Conte o que melhorar, o que não funcionou ou uma ideia. Vai direto para o criador do app.</p>' +
+      '<div style="display:flex;gap:6px;margin-bottom:10px" id="fnv-fb-tipos">' +
+        '<button type="button" class="mes-tab active" data-t="melhoria">✨ Melhoria</button>' +
+        '<button type="button" class="mes-tab" data-t="problema">🐞 Problema</button>' +
+        '<button type="button" class="mes-tab" data-t="ideia">💭 Ideia</button></div>' +
+      '<textarea id="fnv-fb-texto" maxlength="1000" rows="5" placeholder="Escreva aqui..." style="width:100%;resize:vertical;padding:10px 12px;font-family:inherit;font-size:14px;background:var(--surface2);color:var(--fg1);border:1px solid var(--border2)"></textarea>' +
+      '<div id="fnv-fb-msg" style="font-size:12px;min-height:16px;margin-top:6px;color:var(--fg3)"></div>' +
+      '<div class="modal-actions"><button class="btn btn-ghost" id="fnv-fb-cancel">Fechar</button><button class="btn btn-primary" id="fnv-fb-send">Enviar</button></div></div>';
+    document.body.appendChild(m);
+    let tipo = 'melhoria';
+    m.querySelectorAll('#fnv-fb-tipos .mes-tab').forEach(b => b.addEventListener('click', () => {
+      tipo = b.dataset.t; m.querySelectorAll('#fnv-fb-tipos .mes-tab').forEach(x => x.classList.toggle('active', x === b));
+    }));
+    m.addEventListener('click', e => { if (e.target === m) fechar(); });
+    document.getElementById('fnv-fb-cancel').addEventListener('click', fechar);
+    document.getElementById('fnv-fb-send').addEventListener('click', () => enviar(tipo));
+    setTimeout(() => { const t = document.getElementById('fnv-fb-texto'); if (t) t.focus(); }, 50);
+  }
+  async function enviar(tipo) {
+    const msg = document.getElementById('fnv-fb-msg');
+    const texto = (document.getElementById('fnv-fb-texto').value || '').trim();
+    if (texto.length < 3) { msg.style.color = 'var(--red)'; msg.textContent = 'Escreva um pouco mais para eu entender.'; return; }
+    if (enviando) return;
+    if (Date.now() - ultimo < 15000) { msg.style.color = 'var(--red)'; msg.textContent = 'Aguarde alguns segundos para enviar outra.'; return; }
+    try {
+      if (typeof fbAuth === 'undefined' || !fbAuth.currentUser) throw new Error('Entre na sua conta para enviar.');
+      enviando = true;
+      const u = fbAuth.currentUser;
+      const p = window._perfil || {};
+      await fbDb.collection('feedbacks').add({
+        uid: u.uid,
+        email: u.email || '',
+        nome: String(u.displayName || p.nome || '').split(' ')[0].slice(0, 40),
+        tipo, texto: texto.slice(0, 1000), tela: telaAtual(),
+        versao: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''),
+        plano: (typeof getPlanoAtual === 'function' ? getPlanoAtual() : ''),
+        status: 'novo', criadoEm: new Date().toISOString()
+      });
+      ultimo = Date.now(); enviando = false;
+      fechar();
+      mostrarToast('✅ Obrigado! Sua sugestão foi enviada.', 'success');
+    } catch (e) {
+      enviando = false;
+      msg.style.color = 'var(--red)'; msg.textContent = e && e.message ? e.message : 'Não foi possível enviar. Tente de novo.';
+    }
+  }
+  function botao() {
+    let b = document.getElementById('fnv-fb-btn');
+    const mostrar = ativo() && typeof usuarioAtivo !== 'undefined' && !!usuarioAtivo;
+    if (!mostrar) { if (b) b.remove(); return; }
+    if (b) return;
+    b = document.createElement('button');
+    b.id = 'fnv-fb-btn'; b.type = 'button'; b.setAttribute('aria-label', 'Enviar sugestão');
+    b.innerHTML = '💡 <span style="margin-left:4px">Sugestão</span>';
+    b.style.cssText = 'position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:900;padding:10px 14px;border:none;border-radius:999px;cursor:pointer;font:700 12px Inter,system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#2563eb,#22d3ee);box-shadow:0 8px 22px rgba(37,99,235,.45)';
+    b.addEventListener('click', abrir);
+    document.body.appendChild(b);
+  }
+  window._atualizarBotaoFeedback = botao;
+  setInterval(() => { try { botao(); } catch(e) {} }, 3000);
 })();
 
 // Aviso na tela de login para quem abriu um convite e ainda não entrou.
