@@ -748,6 +748,20 @@ select.search-input{cursor:pointer;}
           <div style="font-size:12px;color:var(--green);margin-top:8px;min-height:18px" id="pin-ok"></div>
         </div>
 
+        <div class="section-title">🧠 Limite da IA por mês</div>
+        <div class="card" style="max-width:420px">
+          <div style="font-size:13px;color:var(--fg2);margin-bottom:12px">Quantas conversas com a IA (Filanzin e Análises) cada pessoa pode fazer por mês. Grátis e Básico não têm IA, só uma mensagem de upgrade. Vale na hora, sem subir arquivo.</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px">
+            <label style="font-size:11px;color:var(--fg2)">Família<input id="lim-familia" type="number" min="0" class="search-input" style="width:100%" value="35"></label>
+            <label style="font-size:11px;color:var(--fg2)">Premium<input id="lim-premium" type="number" min="0" class="search-input" style="width:100%" value="125"></label>
+            <label style="font-size:11px;color:var(--fg2)">Teste 7 dias (conta nova)<input id="lim-teste" type="number" min="0" class="search-input" style="width:100%" value="15"></label>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
+            <button class="icon-btn" onclick="fnvSalvarLimitesIA()">Salvar limites</button>
+            <span id="lim-msg" style="font-size:12px;color:var(--green)"></span>
+          </div>
+        </div>
+
         <div class="section-title">🔔 Push Notifications (FCM)</div>
         <div class="card" style="max-width:500px">
           <div style="font-size:14px;font-weight:700;margin-bottom:4px">Firebase Cloud Messaging — API v1</div>
@@ -2002,6 +2016,24 @@ window.fnvUsoRender = function() {
   }).join('');
 };
 
+window.fnvCarregarLimitesIA = async function() {
+  try {
+    const d = await db.collection('admin_config').doc('limitesIA').get();
+    if (!d.exists) return;
+    const x = d.data();
+    [['familia','lim-familia'],['premium','lim-premium'],['teste','lim-teste']].forEach(([k, id]) => { const el = document.getElementById(id); if (el && typeof x[k] === 'number') el.value = x[k]; });
+  } catch (e) {}
+};
+window.fnvSalvarLimitesIA = async function() {
+  const msg = document.getElementById('lim-msg');
+  const v = id => parseInt(document.getElementById(id).value, 10);
+  const dados = { familia: v('lim-familia'), premium: v('lim-premium'), teste: v('lim-teste') };
+  if (Object.values(dados).some(n => !(n >= 0) || n > 100000)) { msg.style.color = 'var(--red)'; msg.textContent = 'Use números de 0 a 100000.'; return; }
+  try {
+    await db.collection('admin_config').doc('limitesIA').set(dados, { merge: true });
+    msg.style.color = 'var(--green)'; msg.textContent = '✓ Salvo. Já vale para todos.';
+  } catch (e) { msg.style.color = 'var(--red)'; msg.textContent = 'Erro: ' + e.message; }
+};
 window.fnvTab = function(id, el) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -2011,6 +2043,7 @@ window.fnvTab = function(id, el) {
   if (id === 'feedbacks' && window.fnvFbCarregar) fnvFbCarregar();
   if (id === 'verif' && window.fnvVerifRoteiro) fnvVerifRoteiro();
   if (id === 'uso' && window.fnvUsoRender) fnvUsoRender();
+  if (id === 'config' && window.fnvCarregarLimitesIA) fnvCarregarLimitesIA();
 };
 
 // ── LOAD DASH ────────────────────────────────────────────────────────
