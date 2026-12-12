@@ -5007,7 +5007,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.65'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.66'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -13973,16 +13973,22 @@ window.recusarConviteFamilia = function() { _conviteEncerrar(); };
 
 window.aceitarConviteFamilia = async function() {
   const cod = _conviteCod;
-  if (!cod || !usuarioAtivo) return;
   const btn = document.getElementById('convite-familia-ok');
   const erroEl = document.getElementById('convite-familia-erro');
   const quem = (document.getElementById('modal-convite-familia') || {}).dataset?.quem || '';
-  if (btn) btn.disabled = true;
-  if (erroEl) erroEl.style.display = 'none';
+  const textoBtn = btn ? btn.textContent : '';
   const falhar = (html) => {
+    clearTimeout(_t);
     if (erroEl) { erroEl.innerHTML = html; erroEl.style.display = 'block'; }
-    if (btn) btn.disabled = false;
+    if (btn) { btn.disabled = false; btn.textContent = textoBtn; }
   };
+  let _t = null;
+  // Antes saía sem avisar quando faltava o convite ou o login; agora explica.
+  if (!cod) { falhar('⚠️ Este convite não está mais aberto. Feche e abra o link do convite de novo.'); return; }
+  if (!usuarioAtivo) { falhar('⚠️ Você precisa estar com a conta aberta. Entre na sua conta e abra o link do convite de novo.'); return; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Entrando na família…'; }
+  if (erroEl) erroEl.style.display = 'none';
+  _t = setTimeout(() => falhar('⏳ Está demorando. Verifique a internet e toque em "Entrar na família" de novo.'), 15000);
   try {
     const ref = fbDb.collection('familias').doc(cod);
     const doc = await ref.get();
@@ -14007,6 +14013,7 @@ window.aceitarConviteFamilia = async function() {
     try { appCfg._onboardingDone = true; salvarCfgLocal(appCfg); } catch(e) {}
     window._perfil = Object.assign({}, window._perfil || {}, { onboardingDone: true });
 
+    clearTimeout(_t);
     setFamiliaCodigo(cod);
     _familiaAtiva = cod;
     _conviteLimpar();
