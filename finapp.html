@@ -5015,7 +5015,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.78'; // v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.79'; // v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -14782,6 +14782,25 @@ window.aceitarConviteFamilia = async function() {
     return { numero, emissao: emis, emitente: emit, destinatario: dest, valor, parcelas: dups };
   };
 
+  // v5.79 leitura do QR da NFC-e: a chave de acesso (44 dígitos) traz CNPJ, número e mês; sem IA, sem guardar a foto
+  window.gestaoLerChaveNFe = function(txt) {
+    const t = String(txt || ''); const q = t.match(/[?&]p=([^&#\s]+)/i); const p = q ? decodeURIComponent(q[1]) : t;
+    const partes = p.split('|'); const chave = (partes[0].match(/\d{44}/) || t.replace(/\D/g, '').match(/\d{44}/) || [])[0];
+    if (!chave) throw new Error('Esse QR não é de uma nota fiscal.');
+    const aa = chave.slice(2, 4), mm = chave.slice(4, 6); const cn = chave.slice(6, 20);
+    let valor = 0; if (partes.length >= 7 && /^\d+(\.\d+)?$/.test(partes[4])) valor = parseFloat(partes[4]);
+    return { chave, cnpj: cn.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5'), numero: String(parseInt(chave.slice(25, 34), 10)), emissao: '20' + aa + '-' + mm + '-01', valor };
+  };
+  window.gestaoLerQR = async function(file) {
+    const bmp = await createImageBitmap(file);
+    if (window.BarcodeDetector) { try { const r = await new BarcodeDetector({ formats: ['qr_code'] }).detect(bmp); if (r && r[0]) return r[0].rawValue; } catch (e) {} }
+    if (!window.jsQR) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js'; s.onload = ok; s.onerror = () => no(new Error('Não consegui carregar o leitor agora. Tente de novo com internet.')); document.head.appendChild(s); });
+    const w = Math.min(1400, bmp.width), h = Math.round(bmp.height * w / bmp.width); const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'); cx.drawImage(bmp, 0, 0, w, h); const d = cx.getImageData(0, 0, w, h); const r = window.jsQR(d.data, w, h);
+    if (!r) throw new Error('Não achei o QR na foto. Chegue mais perto, sem reflexo.');
+    return r.data;
+  };
+
   function col() { return userCol('empnotas'); }
   async function carregar() {
     const emp = getEmpresaAtiva(); if (!emp) return;
@@ -14870,7 +14889,9 @@ window.aceitarConviteFamilia = async function() {
       '<button class="btn btn-primary" id="gm-add">Salvar lançamento</button> <span id="gm-msg" class="gm-sub"></span>' +
       '<div class="gm-h">Importar nota fiscal (XML)</div><div class="gm-sub" style="margin-bottom:6px">Escolha se a nota é sua (emitida) ou de um fornecedor (recebida) e envie o arquivo XML. As parcelas viram contas automaticamente.</div>' +
       '<select class="gm-in" id="gm-xt"><option value="emitida">É uma nota que eu emiti</option><option value="recebida">É uma nota que recebi</option></select> <input type="file" id="gm-xml" accept=".xml,text/xml" class="gm-in" multiple>' +
-      '<div class="gm-sub" style="margin-top:6px">PDF e foto de nota: em breve (leitura automática).</div>';
+      '<div class="gm-h">📷 Ler pelo QR da nota (foto)</div><div class="gm-sub" style="margin-bottom:6px">Tire uma foto do QR code da nota (NFC-e/cupom). O app lê o código, preenche número, CNPJ e mês, e você confere antes de salvar. A foto não é guardada.</div>' +
+      '<input type="file" id="gm-qr" accept="image/*" capture="environment" class="gm-in"> <span id="gm-qrmsg" class="gm-sub"></span>' +
+      '<div class="gm-sub" style="margin-top:6px">PDF de nota: em breve.</div>';
   }
   function vCentros() {
     return '<div class="gm-sub" style="margin-bottom:6px">Centros de custo separam o resultado por obra, local físico, veículo ou setor.</div>' + G.centros.map(x => '<div class="gm-row"><span>' + esc(x) + '</span>' + (G.pode && G.centros.length > 1 ? '<button class="btn btn-ghost" data-rc="' + esc(x) + '" style="color:#ef4444">✕</button>' : '') + '</div>').join('') +
@@ -14901,6 +14922,17 @@ window.aceitarConviteFamilia = async function() {
         } catch (e) { erro = e.message; }
       }
       mostrarToast(ok ? ok + ' nota(s) importada(s).' : (erro || 'Nada importado.'), ok ? 'success' : 'error'); G.aba = 'contas'; desenhar();
+    });
+    const qr = c.querySelector('#gm-qr'); if (qr) qr.addEventListener('change', async () => {
+      const m = c.querySelector('#gm-qrmsg'); const f = qr.files && qr.files[0]; if (!f) return; m.textContent = 'Lendo…';
+      try {
+        const txt = await gestaoLerQR(f); const r = gestaoLerChaveNFe(txt);
+        const set = (i, v) => { const e = c.querySelector('#' + i); if (e && v) e.value = v; };
+        set('gm-num', r.numero); set('gm-parte', 'CNPJ ' + r.cnpj); set('gm-em', r.emissao); set('gm-ve', r.emissao); if (r.valor) set('gm-val', String(r.valor).replace('.', ','));
+        c.querySelector('#gm-tipo').value = 'recebida';
+        m.textContent = '✓ Li a nota nº ' + r.numero + '. ' + (r.valor ? 'Confira os dados e salve.' : 'O QR não traz o valor: digite o valor, ajuste o dia e salve.');
+      } catch (e) { m.textContent = e.message || 'Não consegui ler. Tente outra foto, mais perto e sem reflexo.'; }
+      qr.value = '';
     });
     const ac = c.querySelector('#gm-ac'); if (ac) ac.addEventListener('click', async () => { const v = c.querySelector('#gm-nc').value.trim().slice(0, 40); if (v && !G.centros.includes(v)) { G.centros.push(v); await salvarCfg(); } desenhar(); });
     c.querySelectorAll('[data-rc]').forEach(b => b.addEventListener('click', async () => { G.centros = G.centros.filter(x => x !== b.getAttribute('data-rc')); await salvarCfg(); desenhar(); }));
