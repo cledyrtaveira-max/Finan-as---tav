@@ -5007,7 +5007,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.66'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.67'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -17064,7 +17064,7 @@ function coletarDividasIA(mes, ano) {
 window.coletarDividasIA = coletarDividasIA; // Item 32: a aba Dívidas usa a mesma leitura das Análises
 
 // Item 33: diagnóstico para o dono (só números; sem nomes, descrições ou e-mail)
-window.fnvDiagnostico = function () {
+window.fnvDiagnostico = async function () {
   const mes = (typeof mesSelecionado !== 'undefined') ? mesSelecionado : '';
   const ano = (typeof anoSelecionado !== 'undefined') ? anoSelecionado : new Date().getFullYear();
   const r2 = v => Math.round((Number(v) || 0) * 100) / 100;
@@ -17093,6 +17093,11 @@ window.fnvDiagnostico = function () {
     }
     return r;
   });
+  // Quantos lançamentos existem na área PESSOAL na nuvem (independe do espaço aberto agora)
+  try {
+    const sn = await fbDb.collection('users').doc(usuarioAtivo).collection('lancamentos').get();
+    out.lancamentosPessoalNaNuvem = sn.size;
+  } catch (e) { out.lancamentosPessoalNaNuvem = 'erro: ' + (e && (e.code || e.message)); }
   const txt = JSON.stringify(out);
   const ta = document.getElementById('fnv-diag-txt');
   if (ta) { ta.value = txt; ta.style.display = 'block'; }
