@@ -2134,6 +2134,14 @@ window.fnvVerifRodar = async function() {
     `<div style="font-size:11px;color:var(--fg3);margin-top:10px">Verificado em ${new Date().toLocaleString('pt-BR')}</div>` +
     `<button onclick="fnvVerifCopiar(this)" style="margin-top:10px;padding:8px 14px;border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--fg);cursor:pointer;font-size:13px">📋 Copiar resultado para o Claude</button>`;
   window._verifLinhas = linhas;
+  // v2: guarda um resumo (sem e-mails) para o Claude ler pelo conector. Só admin grava (regra de admin_config).
+  try {
+    const limpa = t => String(t || '').replace(/<[^>]*>/g, ' ').replace(/[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})/g, '***@$1').replace(/\s+/g, ' ').trim().slice(0, 300);
+    await db.collection('admin_config').doc('ultimo_testador').set({
+      em: new Date().toISOString(),
+      itens: linhas.slice(0, 60).map(l => ({ nivel: String(l.nivel), titulo: limpa(l.titulo), det: limpa(l.det), sol: limpa(l.sol) }))
+    });
+  } catch (e) { console.warn('[admin] resumo do testador não gravou:', e && e.code); }
 };
 
 // Copia texto; se o navegador não deixar, mostra o texto numa caixa já selecionada para copiar à mão.
