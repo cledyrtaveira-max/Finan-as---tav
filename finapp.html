@@ -5007,7 +5007,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.61'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.62'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -11595,7 +11595,8 @@ function excluirMeta(id) {
 function calcProgressoMeta(meta) {
   // Calcula valor atual com base no tipo da meta
   const metaAno = meta.ano || anoSelecionado;
-  const lanMes = (appData.lancamentos||[]).filter(l => l.mes===meta.mes && (l.ano === metaAno || l.ano === undefined));
+  // Item 32: mesmas regras do saldo e das Análises (ano comparado como texto; extra de outro mês não entra)
+  const lanMes = (appData.lancamentos||[]).filter(l => l.mes===meta.mes && String(l.ano||metaAno)===String(metaAno));
   const cfgKey = metaAno + '/' + meta.mes;
   const cfgM = (appCfg.periodos&&appCfg.periodos[cfgKey]) || {};
   const base = DESPESAS_BASE.map((item,idx) => ({
@@ -11603,7 +11604,8 @@ function calcProgressoMeta(meta) {
     val: (cfgM.overrides&&cfgM.overrides[String(idx)]!==undefined) ? cfgM.overrides[String(idx)] : (appCfg.overrides&&appCfg.overrides[String(idx)]!==undefined ? appCfg.overrides[String(idx)] : item.val),
     tipo: (cfgM.tipos&&cfgM.tipos[String(idx)]) || (appCfg.tipos&&appCfg.tipos[String(idx)]) || item.tipo
   })).filter((_,idx) => !(cfgM.ocultas&&cfgM.ocultas[String(idx)]) && !(appCfg.ocultas&&appCfg.ocultas[String(idx)]));
-  const extras = (cfgM.extras||[]).concat(appCfg.extras||[]);
+  const _doMesM = d => { const m = d.mesAtivo || d.mes; return !m || m === 'Todos' || m === meta.mes; };
+  const extras = (cfgM.extras||[]).concat(appCfg.extras||[]).filter(_doMesM);
   const todos = [...base, ...extras];
   const ent = todos.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+l.val,0) + lanMes.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+l.val,0);
   const sai = todos.filter(l=>l.tipo==='saida').reduce((s,l)=>s+l.val,0) + lanMes.filter(l=>l.tipo==='saida').reduce((s,l)=>s+l.val,0);
