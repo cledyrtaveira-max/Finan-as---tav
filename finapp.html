@@ -5014,7 +5014,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.76'; // v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.77'; // v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -13789,6 +13789,25 @@ async function copiarPessoalParaFamilia(codigo) {
     }
     if (novos.length) resumo[nome] = novos.length;
   }
+  // Configuração (renda do mês, períodos, extras): completa o que falta na família, sem trocar o que já existe lá.
+  try {
+    const pc = await fbDb.collection('users').doc(usuarioAtivo).collection('config').doc('cfg_full').get();
+    if (pc.exists) {
+      const refF = fbDb.collection('familias').doc(codigo).collection('config').doc('cfg_full');
+      const fc = await refF.get();
+      const P = pc.data() || {}, F = fc.exists ? (fc.data() || {}) : {};
+      const novo = {}; let mudou = false;
+      Object.keys(P).forEach(k => {
+        if (!(k in F)) { novo[k] = P[k]; mudou = true; }
+        else if (k === 'periodos' && P[k] && F[k] && typeof P[k] === 'object' && typeof F[k] === 'object') {
+          const m = Object.assign({}, F[k]); let alt = false;
+          Object.keys(P[k]).forEach(mes => { if (!(mes in m)) { m[mes] = P[k][mes]; alt = true; } });
+          if (alt) { novo[k] = m; mudou = true; }
+        }
+      });
+      if (mudou) { await refF.set(novo, { merge: true }); resumo.configuracao = Object.keys(novo).length; }
+    }
+  } catch (e) { console.warn('[Finanvô] config pessoal -> família:', e && e.code); }
   return resumo;
 }
 window.trazerDadosParaFamilia = function() {
