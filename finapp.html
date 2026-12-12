@@ -5007,7 +5007,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.59'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.61'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -10556,7 +10556,14 @@ function renderDividas() {
     <div class="kpi-card kpi-orange"><div class="kpi-label">Com juros</div>
       <div class="kpi-value">${brl(divComJuros)}</div><div class="kpi-sub">Prioridade de pagamento</div></div>
     <div class="kpi-card kpi-blue"><div class="kpi-label">Parcela estimada/mês</div>
-      <div class="kpi-value">${brl(parcelaMes)}</div><div class="kpi-sub">Soma das parcelas mensais</div></div>`;
+      <div class="kpi-value">${brl(parcelaMes)}</div><div class="kpi-sub">Soma das parcelas mensais</div></div>
+    ${(() => { try {
+      const L = (window.coletarDividasIA ? window.coletarDividasIA(mesSelecionado, anoSelecionado) : []).filter(x => x.origem === 'lancamento');
+      if (!L.length) return '';
+      const t = L.reduce((a, x) => a + x.saldo, 0);
+      return `<div class="kpi-card kpi-orange" style="grid-column:1/-1"><div class="kpi-label">⚠️ Dívidas lançadas em ${esc(mesSelecionado)} fora desta lista</div>
+        <div class="kpi-value">${brl(t)}</div><div class="kpi-sub">${L.length} lançamento(s) de Dívida/Empréstimo. As Análises já contam esse valor; cadastre aqui para acompanhar o saldo.</div></div>`;
+    } catch (e) { return ''; } })()}`;
 
   // Semáforo
   const sem = calcSemaforo(dividas, invs);
@@ -17042,6 +17049,8 @@ function coletarDividasIA(mes, ano) {
   return lista;
 }
 
+window.coletarDividasIA = coletarDividasIA; // Item 32: a aba Dívidas usa a mesma leitura das Análises
+
 // Item 33: diagnóstico para o dono (só números; sem nomes, descrições ou e-mail)
 window.fnvDiagnostico = function () {
   const mes = (typeof mesSelecionado !== 'undefined') ? mesSelecionado : '';
@@ -17223,6 +17232,9 @@ function renderDetector(dados3m, mes, ano) {
   dados3m.forEach(dm => {
     (dm.lancamentos || []).forEach(l => {
       if (l.tipo !== 'saida') return;
+      // Item 29: gasto essencial ou pagamento de dívida não é vazamento.
+      const _ess = String(l.cat || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      if (/^(moradia|saude|divida|emprestimo|educacao|impostos)$/.test(_ess)) return;
       todosLanc.push({ ...l, _mes: dm.mes });
     });
   });
@@ -17265,6 +17277,11 @@ function renderDetector(dados3m, mes, ano) {
   const invest5        = totalAnual > 0 ? totalAnual * ((Math.pow(1+10/100/12,60)-1)/(10/100/12)) : 0;
   const metas          = _detMetas();
   let idxCard          = 0;
+  if (totalVazamento <= 0 && !flagrados.length) {
+    return iaCard('🔎','Detector de Vazamento','azul',
+      iaLinha('ℹ️','Não encontrei gastos repetidos ou padrões de desperdício nos últimos 3 meses com os lançamentos que existem. Isso pode significar poucos lançamentos: quanto mais você lança, mais preciso fica.') +
+      iaLinha('📝','Moradia, saúde, educação, impostos e dívidas não entram aqui, porque não são vazamento.')) + iaRodape('Detector de Vazamento');
+  }
 
   // ── HERO: impacto total PRIMEIRO — o número que choca ──
   let html = `
