@@ -5015,7 +5015,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.79'; // v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.80'; // v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -15359,7 +15359,11 @@ window.prazoAssinarAtivo = function() {
 window.getPlanoAtual = function() {
   try {
     // Dono/admin vitalício — plano fixo no código
-    if (window.usuarioEmail && ADMINS_VITALICIOS.includes(window.usuarioEmail.toLowerCase())) return 'premium';
+    if (window.usuarioEmail && ADMINS_VITALICIOS.includes(window.usuarioEmail.toLowerCase())) {
+      // v5.80 só o dono pode "ver como" outro plano (apenas neste aparelho; nada é gravado)
+      try { const sim = sessionStorage.getItem('finvo_ver_como'); if (sim && PLANOS[sim]) return sim; } catch(e) {}
+      return 'premium';
+    }
     // Vitalícios gerenciados pelo painel admin (plano individual)
     // _vitalicios pode ser null se ainda não carregou — trata como array vazio (sem bloquear)
     if (window.usuarioEmail && Array.isArray(window._vitalicios) && window._vitalicios.length) {
@@ -20627,6 +20631,30 @@ window.initCrispSeElegivel = function() {
       document.getElementById('fnv-notif').classList.add('show');
     }
   }, 8000);
+})();
+
+// v5.80 Simulador por plano: o dono vê o app como cada plano. Só neste aparelho, nada é gravado.
+(function(){
+  const orig = window.renderCfgPlano; if (typeof orig !== 'function') return;
+  window.renderCfgPlano = function() {
+    orig.apply(this, arguments);
+    try {
+      if (!(window.usuarioEmail && ADMINS_VITALICIOS.includes(window.usuarioEmail.toLowerCase()))) return;
+      const el = document.getElementById('cfg-plano-section'); if (!el) return;
+      const atual = sessionStorage.getItem('finvo_ver_como') || '';
+      const nomes = { '': 'Meu plano (dono)', gratuito: 'Gratuito', pro: 'Básico', familia: 'Família', premium: 'Premium' };
+      const box = document.createElement('div');
+      box.style.cssText = 'margin-top:12px;padding:12px;border:1px dashed var(--border);border-radius:12px;font-size:12px;color:var(--fg2)';
+      box.innerHTML = '<div style="font-weight:700;margin-bottom:6px">👁️ Ver o app como outro plano (só você)</div>' +
+        Object.keys(nomes).map(k => '<button class="btn" style="margin:2px;font-size:12px;' + (k === atual ? 'border-color:var(--accent);font-weight:700' : '') + '" data-vc="' + k + '">' + nomes[k] + '</button>').join('') +
+        '<div style="margin-top:6px;color:var(--fg3)">Muda só a visão neste aparelho. Seu plano e seus dados não mudam. Fechar o app volta ao normal.</div>';
+      box.querySelectorAll('[data-vc]').forEach(b => b.addEventListener('click', () => {
+        try { const v = b.getAttribute('data-vc'); if (v) sessionStorage.setItem('finvo_ver_como', v); else sessionStorage.removeItem('finvo_ver_como'); } catch(e) {}
+        location.reload();
+      }));
+      el.appendChild(box);
+    } catch(e) {}
+  };
 })();
 </script>
 <!-- ── Fim Chatbot Finanvô ─────────────────────────────────────────── -->
