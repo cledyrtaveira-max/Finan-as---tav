@@ -5007,7 +5007,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.62'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.64'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -13681,7 +13681,7 @@ window.criarFamilia = async function() {
       criador: usuarioAtivo,
       donoUid: usuarioAtivo,
       membros: [usuarioAtivo],
-      nomes: { [usuarioAtivo]: String(window.usuarioEmail || '').split('@')[0] || 'Membro' }
+      nomes: { [usuarioAtivo]: String((fbAuth.currentUser && fbAuth.currentUser.displayName) || '').trim().split(/\s+/)[0] || 'Membro' }
     });
 
     // Registra membro no documento do usuário (campo não protegido)
@@ -13952,6 +13952,7 @@ window._verificarConvitePendente = async function() {
 
     // Só o primeiro nome de quem convidou (vem do nome curto salvo na família).
     let quem = String((data.nomes || {})[data.donoUid || data.criador] || '').split(/[\s._-]+/)[0];
+    if (quem === 'Membro' || /\d/.test(quem) || (quem.length > 12 && quem === quem.toLowerCase())) quem = ''; // parece usuário de e-mail, não nome
     quem = quem ? quem.charAt(0).toUpperCase() + quem.slice(1) : '';
     _conviteCod = cod;
     _conviteModal();
@@ -14018,7 +14019,9 @@ window.aceitarConviteFamilia = async function() {
     window.abrirTutorialApp({ boasVindas: true, quem });
   } catch(e) {
     console.error('[Finanvô] aceitarConviteFamilia:', e);
-    falhar('Erro ao entrar na família. Verifique a conexão e tente de novo.');
+    // Mostra só o código técnico do erro (sem dados), para sabermos a causa de verdade.
+    const _cod = String((e && (e.code || e.message)) || 'desconhecido').replace(/[<>&]/g, '').slice(0, 60);
+    falhar('Erro ao entrar na família (' + _cod + '). Verifique a conexão e tente de novo.');
   }
 };
 
