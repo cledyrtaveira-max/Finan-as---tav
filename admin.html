@@ -364,6 +364,14 @@ select.search-input{cursor:pointer;}
       <!-- ── USUÁRIOS ── -->
       <div class="tab-panel" id="panel-usuarios">
         <div class="section-title" style="margin-top:0">Gestão de Usuários</div>
+        <div class="card" style="margin-bottom:16px">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <strong style="font-size:14px">👨‍👩‍👧 Famílias</strong>
+            <button class="btn-ghost" onclick="fnvFamiliasCarregar()" id="fam-btn">Carregar famílias</button>
+            <span id="fam-status" style="font-size:12px;color:var(--fg3)"></span>
+          </div>
+          <div id="fam-lista" style="margin-top:10px"></div>
+        </div>
         <div class="search-row">
           <input class="search-input" id="busca-usuario" placeholder="🔍 Buscar por nome ou email..." oninput="fnvFiltrarUsuarios()">
           <select class="search-input" id="filtro-plano" onchange="fnvFiltrarUsuarios()" style="max-width:160px">
@@ -2028,6 +2036,26 @@ window.fnvPendZerar = async function(key) {
     fnvVerifRodar();
   } catch (e) { toast('Erro: ' + e.message, true); }
 };
+
+// Famílias: o titular e quem entrou. E-mail mascarado e só o primeiro nome (o Worker já devolve assim).
+window.fnvFamiliasCarregar = async function() {
+  const st = document.getElementById('fam-status'), box = document.getElementById('fam-lista'), btn = document.getElementById('fam-btn');
+  if (!getAdminPushKey()) { st.textContent = 'Configure a chave do Worker na aba Config primeiro.'; return; }
+  btn.disabled = true; st.textContent = 'Carregando…'; box.innerHTML = '';
+  try {
+    const r = await fetch(WORKER_URL + '/admin/familias', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adminKey: getAdminPushKey(), adminPin: getAdminPin() }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) { st.textContent = 'Não consegui carregar (' + (d.error || d.erro || r.status) + ').'; btn.disabled = false; return; }
+    const nomePlano = { gratuito: 'Grátis', pro: 'Básico', familia: 'Família', premium: 'Premium' };
+    st.textContent = d.familias.length + ' família(s)';
+    box.innerHTML = d.familias.map(f => `<div style="padding:9px 0;border-top:1px solid var(--border)">
+      <div style="font-size:13px"><strong>${esc(f.codigo)}</strong> · plano ${esc(nomePlano[f.plano] || f.plano)} · ${f.membros.length} membro(s)</div>
+      ${f.membros.map(m => `<div style="font-size:12px;color:var(--fg2);margin-left:12px">${m.papel === 'titular' ? '👑' : '👤'} ${esc(m.nome)} · ${esc(m.email || 'sem e-mail')}${m.papel === 'titular' ? ' (titular)' : ''}</div>`).join('')}
+    </div>`).join('') || '<div style="font-size:12px;color:var(--fg3)">Nenhuma família ainda.</div>';
+  } catch (e) { st.textContent = 'Não consegui falar com o Worker.'; }
+  btn.disabled = false;
+};
+
 window.fnvVerifRodar = async function() {
   const out = document.getElementById('verif-res');
   out.innerHTML = '<div style="color:var(--fg3);font-size:12px">Verificando...</div>';
