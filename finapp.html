@@ -144,6 +144,12 @@
     history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
   } catch(e) {}
 })();
+
+// v5.74: avisa na tela de login que a pessoa foi convidada e precisa entrar com um Gmail.
+(function() {
+  function mostrar() { try { if (localStorage.getItem('finvo_convite_pendente')) { var e = document.getElementById('login-aviso-convite'); if (e) e.style.display = 'block'; } } catch(x) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mostrar); else mostrar();
+})();
 </script>
 <script>
 // ── PWA Service Worker ───────────────────────────────────────────
@@ -1029,6 +1035,7 @@ const fbDb   = firebase.firestore();
     <div class="login-eyebrow">Gestão Financeira</div>
     <div class="login-title">Finanvô</div>
     <div class="login-sub">Controle inteligente para sua família</div>
+    <div id="login-aviso-convite" style="display:none;margin:0 0 14px;padding:10px 12px;border-radius:10px;background:rgba(79,127,255,0.12);border:1px solid rgba(79,127,255,0.35);color:#c8d4f0;font-size:13px;line-height:1.45">👨‍👩‍👧 <strong>Você foi convidado(a) para uma família.</strong><br>Entre com o seu Gmail ou crie sua conta. Depois toque em "Entrar na família". Use sempre o mesmo Gmail.</div>
 
     <!-- Tab Login / Cadastro -->
     <div id="login-tabs" style="display:flex;gap:4px;background:rgba(79,127,255,0.1);border-radius:10px;padding:4px;margin-bottom:20px;">
@@ -5007,7 +5014,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.73'; // v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.74'; // v5.74 anexo de print na opinião;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -14204,7 +14211,26 @@ window.aceitarConviteFamilia = async function() {
 // Aparece para quem entrou por link de teste (ou quando ligada com ?feedback=1 no endereço).
 // A mensagem vai para a coleção "feedbacks", que só o painel admin lê.
 (function() {
-  let enviando = false, ultimo = 0;
+  let enviando = false, ultimo = 0, anexoImg = '';
+  // v5.74: reduz o print no aparelho (até 900px, JPEG) para caber junto da sugestão.
+  function reduzirImagem(file) {
+    return new Promise((ok, no) => {
+      const url = URL.createObjectURL(file); const img = new Image();
+      img.onload = () => {
+        try {
+          const max = 900, k = Math.min(1, max / Math.max(img.width, img.height));
+          const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          let q = 0.65, d = c.toDataURL('image/jpeg', q);
+          while (d.length > 180000 && q > 0.3) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+          URL.revokeObjectURL(url);
+          d.length > 190000 ? no(new Error('grande')) : ok(d);
+        } catch(e) { no(e); }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); no(new Error('img')); };
+      img.src = url;
+    });
+  }
   function ativo() {
     try {
       if (localStorage.getItem('finvo_feedback_on') === '1') return true;
@@ -14229,6 +14255,8 @@ window.aceitarConviteFamilia = async function() {
         '<button type="button" class="mes-tab" data-t="problema">🐞 Problema</button>' +
         '<button type="button" class="mes-tab" data-t="ideia">💭 Ideia</button></div>' +
       '<textarea id="fnv-fb-texto" maxlength="1000" rows="5" placeholder="Escreva aqui..." style="width:100%;resize:vertical;padding:10px 12px;font-family:inherit;font-size:14px;background:var(--surface2);color:var(--fg1);border:1px solid var(--border2)"></textarea>' +
+      '<div style="margin-top:8px"><label for="fnv-fb-img" class="btn btn-ghost" style="font-size:12px;cursor:pointer;display:inline-block">📎 Anexar print</label>' +
+        '<input id="fnv-fb-img" type="file" accept="image/*" style="display:none"> <span id="fnv-fb-img-nome" style="font-size:12px;color:var(--fg3)"></span></div>' +
       '<div id="fnv-fb-msg" style="font-size:12px;min-height:16px;margin-top:6px;color:var(--fg3)"></div>' +
       '<div id="fnv-fb-minhas" style="margin-top:8px"></div>' +
       '<div class="modal-actions"><button class="btn btn-ghost" id="fnv-fb-cancel">Fechar</button><button class="btn btn-primary" id="fnv-fb-send">Enviar</button></div></div>';
@@ -14238,6 +14266,14 @@ window.aceitarConviteFamilia = async function() {
       tipo = b.dataset.t; m.querySelectorAll('#fnv-fb-tipos .mes-tab').forEach(x => x.classList.toggle('active', x === b));
     }));
     m.addEventListener('click', e => { if (e.target === m) fechar(); });
+    anexoImg = '';
+    document.getElementById('fnv-fb-img').addEventListener('change', async ev => {
+      const f = ev.target.files && ev.target.files[0]; const nome = document.getElementById('fnv-fb-img-nome'); const msg = document.getElementById('fnv-fb-msg');
+      anexoImg = ''; if (nome) nome.textContent = '';
+      if (!f) return;
+      try { anexoImg = await reduzirImagem(f); if (nome) nome.textContent = '✓ ' + f.name.slice(0, 24); if (msg) msg.textContent = ''; }
+      catch(e) { if (msg) { msg.style.color = 'var(--red)'; msg.textContent = 'Não consegui ler essa imagem. Tente outra.'; } }
+    });
     document.getElementById('fnv-fb-cancel').addEventListener('click', fechar);
     document.getElementById('fnv-fb-send').addEventListener('click', () => enviar(tipo));
     setTimeout(() => { const t = document.getElementById('fnv-fb-texto'); if (t) t.focus(); }, 50);
@@ -14280,7 +14316,7 @@ window.aceitarConviteFamilia = async function() {
       enviando = true;
       const u = fbAuth.currentUser;
       const p = window._perfil || {};
-      await fbDb.collection('feedbacks').add({
+      const docFb = {
         uid: u.uid,
         email: u.email || '',
         nome: String(u.displayName || p.nome || '').split(' ')[0].slice(0, 40),
@@ -14288,10 +14324,18 @@ window.aceitarConviteFamilia = async function() {
         versao: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''),
         plano: (typeof getPlanoAtual === 'function' ? getPlanoAtual() : ''),
         status: 'novo', criadoEm: new Date().toISOString()
-      });
-      ultimo = Date.now(); enviando = false;
+      };
+      let semAnexo = false;
+      if (anexoImg) {
+        try { await fbDb.collection('feedbacks').add(Object.assign({ anexo: anexoImg }, docFb)); }
+        catch (e1) {
+          if (e1 && e1.code === 'permission-denied') { await fbDb.collection('feedbacks').add(docFb); semAnexo = true; } // regras ainda sem o campo do print
+          else throw e1;
+        }
+      } else { await fbDb.collection('feedbacks').add(docFb); }
+      ultimo = Date.now(); enviando = false; anexoImg = '';
       fechar();
-      mostrarToast('✅ Obrigado! Sua sugestão foi enviada.', 'success');
+      mostrarToast(semAnexo ? '✅ Sugestão enviada (o print não pôde ir agora).' : '✅ Obrigado! Sua sugestão foi enviada.', 'success');
     } catch (e) {
       enviando = false;
       msg.style.color = 'var(--red)'; msg.textContent = e && e.message ? e.message : 'Não foi possível enviar. Tente de novo.';
