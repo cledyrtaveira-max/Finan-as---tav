@@ -5007,7 +5007,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.70'; // v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.71'; // v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -14012,7 +14012,9 @@ window.aceitarConviteFamilia = async function() {
     _etapaConvite = 'perfil da pessoa';
 
     // Quem entra por convite já herda a configuração da família: pula o onboarding.
-    await fbDb.collection('users').doc(usuarioAtivo).set({ familiaAtiva: cod, onboardingDone: true }, { merge: true });
+    // v5.71: se o perfil não gravar (regra do banco), a pessoa entra mesmo assim; a família fica guardada neste aparelho.
+    try { await fbDb.collection('users').doc(usuarioAtivo).set({ familiaAtiva: cod, onboardingDone: true }, { merge: true }); }
+    catch (ePerfil) { console.warn('[Finanvô] perfil não gravou ao entrar na família:', ePerfil && ePerfil.code); }
     try { appCfg._onboardingDone = true; salvarCfgLocal(appCfg); } catch(e) {}
     window._perfil = Object.assign({}, window._perfil || {}, { onboardingDone: true });
 
