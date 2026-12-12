@@ -5014,7 +5014,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.75'; // v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.76'; // v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -13836,7 +13836,7 @@ window.entrarFamilia = async function() {
     if (!membros.includes(usuarioAtivo)) {
       // Verificar limite pelo plano armazenado no doc da família (planoDono salvo pelo Worker)
       // O convidado não tem permissão de ler users/{donoUid}, então usamos planoDono do próprio doc
-      const LIMITES_FAMILIA = { gratuito: 0, pro: 2, familia: 6, premium: 6 };
+      const LIMITES_FAMILIA = { gratuito: 0, pro: 2, familia: 6, premium: 12 };
       const NOMES_PLANOS = { gratuito: 'Gratuito', pro: 'Finanvô Básico', familia: 'Finanvô Família', premium: 'Finanvô Premium' };
       // planoDono fica salvo no doc da família pelo Worker quando o dono cria/atualiza
       const planoDono = data.planoDono || 'pro';
@@ -14070,7 +14070,7 @@ window.aceitarConviteFamilia = async function() {
 
     if (!membros.includes(usuarioAtivo)) {
       // Mesmo limite de membros por plano da entrada por código.
-      const LIMITES = { gratuito: 0, pro: 2, familia: 6, premium: 6 };
+      const LIMITES = { gratuito: 0, pro: 2, familia: 6, premium: 12 };
       const lim = LIMITES[data.planoDono || 'pro'] ?? 2;
       if (membros.length >= lim) {
         falhar('❌ Esta família atingiu o limite de <strong>' + lim + ' membros</strong>. Quem convidou precisa fazer upgrade do plano para adicionar mais pessoas.');
