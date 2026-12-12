@@ -4659,7 +4659,7 @@ Abraços!</div>
     <p style="font-size:13px;color:var(--fg2);margin:0 0 16px">Digite o código que seu parceiro(a) gerou para unir vocês no mesmo orçamento.</p>
     <div class="field">
       <label>Código da família</label>
-      <input id="entrar-familia-cod" type="text" maxlength="10" placeholder="Ex: FIN-4829" style="font-size:22px;font-weight:700;text-align:center;letter-spacing:4px;text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+      <input id="entrar-familia-cod" type="text" maxlength="14" placeholder="Ex: FIN-K7M3Q9XP" style="font-size:20px;font-weight:700;text-align:center;letter-spacing:2px;text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
     </div>
     <div id="entrar-familia-erro" style="display:none;font-size:12px;color:var(--red);margin-top:-8px;margin-bottom:8px"></div>
     <div class="modal-actions">
@@ -4999,7 +4999,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.56'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.58'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -11265,9 +11265,11 @@ function calcSaldoMes(mes, ano) {
     return { ...item, val: ov,
       tipo: (cfgM.tipos&&cfgM.tipos[String(idx)]) || (appCfg.tipos&&appCfg.tipos[String(idx)]) || item.tipo };
   }).filter((_,idx) => !(cfgM.ocultas&&cfgM.ocultas[String(idx)]) && !(appCfg.ocultas&&appCfg.ocultas[String(idx)]));
-  const extras = (cfgM.extras||[]).concat(appCfg.extras||[]);
+  // Item 32: mesmas regras das Análises. Despesa extra que vale só para outro mês não entra neste, e o ano do lançamento é comparado como texto (2026 e '2026' são o mesmo ano).
+  const _doMes = d => { const m = d.mesAtivo || d.mes; return !m || m === 'Todos' || m === mes; };
+  const extras = (cfgM.extras||[]).concat(appCfg.extras||[]).filter(_doMes);
   const todos = [...base, ...extras];
-  const manuais = (appData.lancamentos||[]).filter(l => l.mes===mes && (!l.ano||l.ano===ano));
+  const manuais = (appData.lancamentos||[]).filter(l => l.mes===mes && String(l.ano||ano)===String(ano));
   const ent = todos.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+l.val,0) + manuais.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+l.val,0);
   const sai = todos.filter(l=>l.tipo==='saida').reduce((s,l)=>s+l.val,0) + manuais.filter(l=>l.tipo==='saida').reduce((s,l)=>s+l.val,0);
   const div = todos.filter(l=>l.tipo==='divida').reduce((s,l)=>s+l.val,0) + manuais.filter(l=>l.tipo==='divida').reduce((s,l)=>s+l.val,0);
@@ -13632,7 +13634,7 @@ renderDashboard = function() {
 function gerarCodigo() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let cod = 'FIN-';
-  for (let i = 0; i < 4; i++) cod += chars[Math.floor(Math.random() * chars.length)];
+  for (let i = 0; i < 8; i++) cod += chars[Math.floor(Math.random() * chars.length)];
   return cod;
 }
 
