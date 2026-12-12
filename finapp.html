@@ -4999,7 +4999,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.51'; // Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.56'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -5108,12 +5108,7 @@ fbAuth.onAuthStateChanged(async function(user) {
             dias.push(hoje);
             if (dias.length > 60) dias = dias.slice(-60);
             try { localStorage.setItem(chave, JSON.stringify(dias)); } catch(e) {}
-            if (fbDb) {
-              fbDb.collection('users').doc(uid).set(
-                { diasAcesso: dias, ultimoAcesso: hoje },
-                { merge: true }
-              ).catch(() => {});
-            }
+            // (a gravação de diasAcesso era bloqueada pelas regras; acessoDias acima já guarda os dias)
           }
         } catch(e) {}
       })(user.uid);
@@ -6742,10 +6737,10 @@ function renderDashboard() {
       // Usuário configurou nome manualmente
       labelFamilia = emFamilia ? 'Família ' + nomeFam : nomeFam;
     } else if (partesNome.length >= 3) {
-      // displayName com 3+ partes: usa o último (ex: "Cledyr Julio Taveira" → "Taveira")
+      // displayName com 3+ partes: usa o último (ex: "Maria Souza Lima" → "Lima")
       labelFamilia = emFamilia ? 'Família ' + ultimoNome : ultimoNome;
     } else if (partesNome.length === 2 && ultimoNome.length > 3) {
-      // displayName com 2 partes: usa o último (ex: "Cledyr Taveira" → "Taveira")
+      // displayName com 2 partes: usa o último (ex: "Maria Lima" → "Lima")
       labelFamilia = emFamilia ? 'Família ' + ultimoNome : ultimoNome;
     } else {
       // Fallback: primeiro nome apenas
@@ -15642,6 +15637,15 @@ function popularSelectsCat() {
     const sel = document.getElementById(id);
     if (!sel) return;
     const val = sel.value;
+    // completa a lista com todas as categorias do app (a lista fixa do HTML tinha só 13)
+    const outros = Array.from(sel.options).find(o => o.value === 'Outros');
+    base.forEach(nome => {
+      if (nome === 'Outros') return;
+      if (Array.from(sel.options).some(o => o.value === nome)) return;
+      const o = document.createElement('option');
+      o.value = nome; o.textContent = nome;
+      if (outros) sel.insertBefore(o, outros); else sel.appendChild(o);
+    });
     // remove options de categorias custom anteriores
     Array.from(sel.options).forEach(o => { if (o.dataset.custom) o.remove(); });
     if (custom.length > 0) {
@@ -16808,7 +16812,7 @@ window.rodarAnaliseIA = async function() {
 
   const dadosMes   = coletarDadosMesIA(mes, ano);
   const dados3m    = coletarDados3MesesIA(mes, ano);
-  const dadosDividas = coletarDividasIA();
+  const dadosDividas = coletarDividasIA(mes, ano);
 
   // Item 34/35: para raioxdinheiro, tentar Worker de IA; fallback local imediato
   if (_iaModeSelecionado === 'raioxdinheiro') {
@@ -16818,56 +16822,8 @@ window.rodarAnaliseIA = async function() {
     renderAnaliseIA(analiseLocal, mes, ano);
     if (btn) btn.disabled = false;
 
-    // Tenta melhorar com Worker de IA — apenas planos pagos
-    const _planoIA = window.getPlanoAtual ? window.getPlanoAtual() : 'gratuito';
-    const _planosPagos = ['pro', 'familia', 'premium'];
-    if (IA_WORKER_URL && IA_WORKER_URL !== '' && _planosPagos.includes(_planoIA)) {
-      // SEC-05: Pegar Firebase ID token para autenticar no worker
-      let _idToken = null;
-      try {
-        if (fbAuth && fbAuth.currentUser) {
-          _idToken = await fbAuth.currentUser.getIdToken();
-        }
-      } catch(_e) {}
-      const payload = {
-        mes, ano,
-        uid: fbAuth && fbAuth.currentUser ? fbAuth.currentUser.uid : null,
-        idToken: _idToken,
-        plano: _planoIA,
-        entradas: dadosMes.entradas,
-        saidas: dadosMes.saidas,
-        saldo: dadosMes.saldo,
-        categorias: dadosMes.categorias,
-        lancamentos: dadosMes.lancamentos,
-        historico3m: dados3m,
-        // M43: contexto completo para a IA do servidor
-        dividasMes: dadosMes.dividasMes,
-        historico6m: ctxIA.historico6m,
-        saldoAnterior: ctxIA.saldoAnterior,
-        acumulado: ctxIA.acumulado,
-        despMedia: ctxIA.despMedia,
-        sobraMedia: ctxIA.sobraMedia,
-        dividas: ctxIA.dividas,
-        investido: ctxIA.investido,
-        objetivos: ctxIA.objetivos
-      };
-      fetch(IA_WORKER_URL + '/analise', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(8000)
-      })
-      .then(r => r.ok ? r.json() : null)
-      .then(data => {
-        if (data && data.insights) {
-          // Exibe resposta do Worker se vier com dados extras
-          // M43: a resposta do servidor complementa, não apaga, os insights e o plano locais
-          const _ins = [...(analiseLocal.insights || []), ...(Array.isArray(data.insights) ? data.insights : [])];
-          renderAnaliseIA({ ...analiseLocal, ...data, insights: _ins, planoSobra: analiseLocal.planoSobra, cats: analiseLocal.cats, pct: analiseLocal.pct }, mes, ano);
-        }
-      })
-      .catch(() => {}); // silencia erros — análise local já está visível
-    }
+    // Item 29: a análise do Raio-X é calculada aqui no aparelho (sem custo de IA).
+    // A chamada ao servidor (/analise) não existia e dava erro 400; a IA entra depois, só como extra.
     return;
   }
 
@@ -16949,7 +16905,7 @@ function coletarContextoIA(mes, ano, dadosMes) {
   for (let i = hist.length - 1; i >= 0 && hist[i].saldo > 0; i--) mesesPositivos++;
 
   const saldoAnterior = (typeof saldoAcumuladoAnterior === 'function') ? saldoAcumuladoAnterior(mes, ano) : 0;
-  const dividas = coletarDividasIA();
+  const dividas = coletarDividasIA(mes, ano);
   let invs = [], objs = [];
   try { invs = loadInvestimentos() || []; } catch(e) {}
   try { objs = loadObjetivos() || []; } catch(e) {}
@@ -17047,13 +17003,29 @@ function coletarDados3MesesIA(mesAtual, anoAtual) {
   return periodos.map(p => ({ ...coletarDadosMesIA(p.mes, p.ano), mes: p.mes, ano: p.ano }));
 }
 
-function coletarDividasIA() {
+function coletarDividasIA(mes, ano) {
   // Lê do mesmo storage que a tela Dívidas usa (loadDividas → DIV_KEY)
-  // Os campos salvos por salvarDivida() são: valor, juros, parcelas, nome, cat
-  return loadDividas()
+  const norm = t => String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  const lista = loadDividas()
     .filter(d => d.valor > 0)
-    .map(d => ({ nome: d.nome||'Dívida', saldo: d.valor||0, taxa: d.juros||0, tipo: d.cat||'pessoal' }))
+    .map(d => ({ nome: d.nome||'Dívida', saldo: d.valor||0, taxa: d.juros||0, tipo: d.cat||'pessoal', origem: 'modulo' }))
     .sort((a,b) => b.taxa - a.taxa);
+  // Item 29: dívidas lançadas no mês (categoria Dívida/Empréstimo ou tipo dívida) também contam,
+  // sem repetir uma dívida que já está no módulo Dívidas.
+  if (mes) {
+    const nomes = new Set(lista.map(d => norm(d.nome)));
+    (appData?.lancamentos || [])
+      .filter(l => l.mes === mes && String(l.ano || ano) === String(ano))
+      .filter(l => l.tipo === 'divida' || /^(divida|emprestimo)$/.test(norm(l.cat)))
+      .filter(l => Number(l.val) > 0)
+      .forEach(l => {
+        const nome = l.desc || l.cat || 'Dívida';
+        if (nomes.has(norm(nome))) return;
+        nomes.add(norm(nome));
+        lista.push({ nome, saldo: Number(l.val), taxa: 0, tipo: l.cat || 'divida', origem: 'lancamento' });
+      });
+  }
+  return lista;
 }
 
 // ── Helpers de renderização ──────────────────────────────────────────
@@ -17360,7 +17332,7 @@ function renderZerandoDividas(dividas, dadosMes) {
 
   if (!dividas.length) {
     return iaCard('💳','Zerando as Dívidas','verde',`
-      ${iaLinha('🎉','<b>Parabéns!</b> Nenhuma dívida ativa encontrada no app.')}
+      ${iaLinha('🎉','<b>Tudo em dia!</b> Nenhuma dívida encontrada no módulo Dívidas nem nos lançamentos deste mês.')}
       ${iaLinha('🚀','Com zero dívidas, é hora de investir o saldo. Use a análise <b>Primeiro Milhão</b> para planejar.')}
     `) + iaRodape('Zerando Dívidas');
   }
@@ -17391,7 +17363,7 @@ function renderZerandoDividas(dividas, dadosMes) {
         <div style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">${i+1}</div>
         <div>
           <div style="font-size:13px;font-weight:600;color:var(--fg1)">${esc(d.nome)}</div>
-          <div style="font-size:11px;color:var(--fg3)">${d.taxa>0?`${d.taxa}% a.m. · `:''}Saldo R$${d.saldo.toFixed(0)}</div>
+          <div style="font-size:11px;color:var(--fg3)">${d.taxa>0?`${d.taxa}% a.m. · `:''}${d.origem==='lancamento'?'Lançado no mês':'Saldo'} R$${d.saldo.toFixed(0)}</div>
         </div>
       </div>
       <div style="font-size:11px;color:var(--fg3);text-align:right">${saldoLivre > 0 ? `~${Math.ceil(d.saldo/saldoLivre)} meses` : '—'}</div>
@@ -17418,18 +17390,22 @@ function renderOrcamento(d, mes, ano) {
 
   const valNec = d.categorias.filter(c => CATS_NEC.includes(c.nome)).reduce((s,c)=>s+c.val,0);
   const valInv = d.categorias.filter(c => CATS_INV.includes(c.nome)).reduce((s,c)=>s+c.val,0);
-  const valDes = Math.max(0, d.saidas - valNec - valInv);
+  // Item 29: pagamento de dívida não é "desejo". Entra no grupo dos 20% (poupar e quitar dívidas).
+  const CATS_DIV = ['Dívida','Empréstimo','Parcelas de dívidas'];
+  const valDiv = d.categorias.filter(c => CATS_DIV.includes(c.nome)).reduce((s,c)=>s+c.val,0);
+  const valDes = Math.max(0, d.saidas - valNec - valInv - valDiv);
 
   const pNec = Math.round(valNec/renda*100);
   const pDes = Math.round(valDes/renda*100);
-  const pInv = Math.round((d.saldo + valInv)/renda*100);
+  const pInv = Math.round((d.saldo + valInv + valDiv)/renda*100);
 
   const idealNec = renda * 0.50;
   const idealDes = renda * 0.30;
   const idealInv = renda * 0.20;
 
   function linha503020(label, real, ideal, pct, emoji) {
-    const ok = real <= ideal;
+    // Necessidades e Desejos: ok quando gasta até o ideal. Poupar/quitar: ok quando chega ao ideal ou passa.
+    const ok = label === 'Investimento/Reserva' ? real >= ideal : real <= ideal;
     const cor = ok ? '#4ade80' : '#f87171';
     const dif = Math.abs(real - ideal);
     return `<div style="margin-bottom:12px">
@@ -17440,25 +17416,26 @@ function renderOrcamento(d, mes, ano) {
       <div style="background:var(--surface2);border-radius:6px;height:8px;overflow:hidden;margin-bottom:3px">
         <div style="width:${Math.min(pct,100)}%;height:8px;background:${cor};border-radius:6px;transition:width .5s"></div>
       </div>
-      <div style="font-size:11px;color:var(--fg3)">R$${real.toFixed(0)} real · R$${ideal.toFixed(0)} ideal · ${ok?`✅ dentro`:`⚠️ R$${dif.toFixed(0)} ${real>ideal?'acima':'abaixo'}`}</div>
+      <div style="font-size:11px;color:var(--fg3)">R$${real.toFixed(0)} real · R$${ideal.toFixed(0)} ideal · ${ok?(label==='Investimento/Reserva'?'✅ meta atingida':'✅ dentro'):`⚠️ R$${dif.toFixed(0)} ${real>ideal?'acima':'abaixo'}`}</div>
     </div>`;
   }
 
-  const lazer = d.categorias.filter(c => !CATS_NEC.includes(c.nome) && !CATS_INV.includes(c.nome));
+  const lazer = d.categorias.filter(c => !CATS_NEC.includes(c.nome) && !CATS_INV.includes(c.nome) && !CATS_DIV.includes(c.nome));
   const lazerTop = [...lazer].sort((a,b)=>b.val-a.val).slice(0,3);
 
   // 3 regras simples personalizadas
   const regras = [];
   if (pNec > 50) regras.push(`Reduza necessidades em R$${(valNec - idealNec).toFixed(0)} — revise <b>${d.categorias.filter(c=>CATS_NEC.includes(c.nome)).sort((a,b)=>b.val-a.val)[0]?.nome||'contas fixas'}</b>`);
   if (pDes > 30) regras.push(`Corte desejos em R$${(valDes - idealDes).toFixed(0)} — comece pelo menor gasto não-essencial`);
-  if (pInv < 20) regras.push(`Invista mais R$${(idealInv - valInv - Math.max(0,d.saldo)).toFixed(0)}/mês para chegar aos 20% ideais`);
-  if (!regras.length) regras.push('Parabéns! Você está dentro da regra 50/30/20. Mantenha esse ritmo!');
+  if (pInv < 20) regras.push(`Reserve mais R$${(idealInv - valInv - valDiv - Math.max(0,d.saldo)).toFixed(0)}/mês (poupança ou dívida) para chegar aos 20% ideais`);
+  if (d.saldo < 0) regras.unshift(`O mês fechou no vermelho em R$${Math.abs(d.saldo).toFixed(0)}: as saídas passaram da renda. Esse é o primeiro ponto a resolver.`);
+  if (!regras.length) regras.push(valDiv > 0 ? 'Você está dentro da regra 50/30/20 e já destina parte da renda às dívidas. Mantenha o ritmo.' : 'Você está dentro da regra 50/30/20 neste mês. Mantenha o ritmo.');
 
   return `<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px">
     <div style="font-size:10px;font-weight:700;color:var(--fg3);text-transform:uppercase;margin-bottom:12px">📐 Regra 50/30/20 · ${mes} ${ano} · Renda R$${renda.toFixed(0)}</div>
     ${linha503020('Necessidades',valNec,idealNec,pNec,'🏠')}
     ${linha503020('Desejos/Lazer',valDes,idealDes,pDes,'🎯')}
-    ${linha503020('Investimento/Reserva',valInv+Math.max(0,d.saldo),idealInv,Math.max(0,pInv),'📈')}
+    ${linha503020('Investimento/Reserva',valInv+valDiv+Math.max(0,d.saldo),idealInv,Math.max(0,pInv),'📈')}
     <div style="font-size:10px;font-weight:700;color:var(--fg3);text-transform:uppercase;margin:14px 0 8px">3 Regras para sua vida real</div>
     ${regras.map(r => iaLinha('✅',r)).join('')}
     ${lazerTop.length ? `<div style="font-size:10px;font-weight:700;color:var(--fg3);text-transform:uppercase;margin:14px 0 8px">Gastos de lazer/desejo do mês</div>${lazerTop.map(c=>iaBarra(c.nome,c.val,lazerTop[0].val,'#a855f7')).join('')}` : ''}
@@ -17528,7 +17505,7 @@ function renderPrimeiroMilhao(d, mes, ano) {
   const corStatus = noRitmo ? '#22c55e' : diff < renda * 0.2 ? '#f59e0b' : '#ef4444';
   const iconStatus = noRitmo ? '✅' : diff < renda * 0.2 ? '⚠️' : '❌';
   const msgStatus = noRitmo
-    ? `No ritmo certo! Você chega em <b>${anosAtual} anos</b> investindo R$${investAtual.toFixed(0)}/mês`
+    ? `Boa projeção! Guardando R$${investAtual.toFixed(0)}/mês você chegaria em <b>${anosAtual} anos</b>`
     : `Falta <b>R$${diff.toFixed(0)}/mês</b> para chegar em ${anosSlider} anos`;
 
   // Próximo passo
@@ -17537,13 +17514,66 @@ function renderPrimeiroMilhao(d, mes, ano) {
   else if (investAtual < 500) proximoPasso = `Invista R$${investAtual.toFixed(0)} em um CDB ou Tesouro Selic — rende mais que poupança.`;
   else proximoPasso = `Diversifique: R$${(investAtual*0.5).toFixed(0)} em renda fixa e R$${(investAtual*0.3).toFixed(0)} em um FII.`;
 
-  return `<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px">
+  // Item 30: Primeiro Milhão como jogo. Tudo calculado aqui, com dados reais, sem IA.
+  const jogoHtml = (function () {
+    const brl0 = v => 'R$' + Math.round(v).toLocaleString('pt-BR');
+    const ctx = coletarContextoIA(mes, ano, d);
+    const dividas = coletarDividasIA(mes, ano);
+    const totalDiv = dividas.reduce((t, x) => t + (Number(x.saldo) || 0), 0);
+    const mensal = ctx.despMedia > 0 ? ctx.despMedia : d.saidas;
+    const guardado = Math.max(0, Number(ctx.investido) || 0);
+    const livre = Math.max(0, d.saldo);
+    const fases = [
+      { n: 1, nome: 'Dívidas sob controle', ok: totalDiv <= 0, txt: totalDiv > 0 ? `Você tem ${brl0(totalDiv)} em dívidas. Pague o mínimo de todas e foque em uma.` : 'Sem dívidas registradas.' },
+      { n: 2, nome: 'Reserva de 1 mês', ok: mensal > 0 && guardado >= mensal, txt: mensal > 0 ? `${brl0(Math.min(guardado, mensal))} de ${brl0(mensal)}` : 'Lance seus gastos para calcular.' },
+      { n: 3, nome: 'Reserva de 3 meses', ok: mensal > 0 && guardado >= mensal * 3, txt: mensal > 0 ? `${brl0(Math.min(guardado, mensal * 3))} de ${brl0(mensal * 3)} (renda variável: 6 meses)` : 'Lance seus gastos para calcular.' },
+      { n: 4, nome: 'Investir para o milhão', ok: guardado >= 1000000, txt: `${brl0(guardado)} de R$1.000.000` }
+    ];
+    let atual = fases.findIndex(f => !f.ok);
+    if (atual < 0) atual = fases.length - 1;
+    // dívida ativa trava a escada: não avança além da fase 1
+    if (totalDiv > 0) atual = 0;
+    const conquistas = [
+      { ok: ctx.mesesPositivos >= 1, t: '🌱 Mês no azul' },
+      { ok: ctx.mesesPositivos >= 3, t: '🔥 3 meses seguidos no azul' },
+      { ok: guardado > 0, t: '💰 Primeiro valor guardado' },
+      { ok: mensal > 0 && guardado >= mensal, t: '🛡 Reserva de 1 mês' },
+      { ok: totalDiv <= 0 && ctx.mesesComDados >= 1, t: '✨ Sem dívidas registradas' }
+    ];
+    const pontos = conquistas.filter(c => c.ok).length * 10 + fases.filter(f => f.ok).length * 25;
+    let missao;
+    if (d.entradas <= 0 && d.saidas <= 0) missao = 'Lance suas entradas e gastos do mês para começar o jogo.';
+    else if (atual === 0 && totalDiv > 0) missao = livre > 0 ? `Destine ${brl0(livre)} deste mês à dívida prioritária (a de juros mais altos).` : 'Este mês não sobrou saldo. Veja no Detector de Vazamento um gasto para cortar.';
+    else if (livre > 0) missao = `Guarde ${brl0(livre * 0.5)} (metade do que sobrou) para a próxima fase.`;
+    else missao = 'Feche o mês sem déficit: é a próxima conquista.';
+    const faseAtual = fases[atual];
+    return `<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-size:13px;font-weight:800;color:var(--fg1)">🎮 Sua jornada</div>
+        <div style="font-size:12px;font-weight:700;color:var(--accent)">${pontos} pontos</div>
+      </div>
+      ${fases.map((f, i) => `<div style="display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);opacity:${i > atual ? .5 : 1}">
+        <div style="width:24px;height:24px;border-radius:50%;background:${f.ok ? '#22c55e' : i === atual ? 'var(--accent)' : 'var(--border2)'};color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">${f.ok ? '✓' : f.n}</div>
+        <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:${i === atual ? 700 : 500};color:var(--fg1)">Fase ${f.n}: ${f.nome}</div><div style="font-size:11px;color:var(--fg3)">${esc(f.txt)}</div></div>
+      </div>`).join('')}
+      <div style="margin-top:12px;padding:10px;background:rgba(79,127,255,.08);border:1px solid rgba(79,127,255,.2);border-radius:10px">
+        <div style="font-size:10px;font-weight:800;color:var(--accent);text-transform:uppercase;margin-bottom:4px">🎯 Missão do mês · fase ${faseAtual.n}</div>
+        <div style="font-size:13px;color:var(--fg1);line-height:1.5">${esc(missao)}</div>
+      </div>
+      ${totalDiv > 0 ? '<div style="margin-top:10px;font-size:11px;color:var(--fg3);line-height:1.5">⚠️ Com dívida ativa, o foco é quitar antes de investir. A simulação abaixo é só uma projeção, não um conselho de investimento.</div>' : ''}
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+        ${conquistas.map(c => `<span style="font-size:11px;padding:4px 8px;border-radius:99px;border:1px solid var(--border);opacity:${c.ok ? 1 : .4};color:var(--fg1)">${c.t}</span>`).join('')}
+      </div>
+    </div>`;
+  })();
+
+  return jogoHtml + `<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px">
 
     <!-- Hero: quanto investe hoje -->
     <div style="background:linear-gradient(135deg,rgba(79,127,255,.1),rgba(168,85,247,.1));border-radius:10px;padding:12px;margin-bottom:16px;text-align:center">
-      <div style="font-size:11px;color:var(--fg3);margin-bottom:2px">Você investe hoje</div>
+      <div style="font-size:11px;color:var(--fg3);margin-bottom:2px">Simulação: guardando por mês</div>
       <div style="font-size:28px;font-weight:800;color:var(--accent)">R$${investAtual.toFixed(0)}<span style="font-size:14px;font-weight:500">/mês</span></div>
-      <div style="font-size:11px;color:var(--fg3)">${saldoAtual > 0 ? '80% do saldo do mês' : '10% da renda estimada'}</div>
+      <div style="font-size:11px;color:var(--fg3)">${saldoAtual > 0 ? 'estimativa: 80% do saldo do mês' : 'estimativa: 10% da renda'}</div>
     </div>
 
     <!-- Slider: em quantos anos quer chegar -->
@@ -18769,7 +18799,7 @@ async function verificarIndicacoesAtivas(uid) {
       await Promise.all(lote.map(async uidInd => {
         try {
           const snapInd = await db.collection('users').doc(uidInd).get();
-          diasAcessoMap[uidInd] = (snapInd.data() || {}).diasAcesso || [];
+          diasAcessoMap[uidInd] = (snapInd.data() || {}).acessoDias || (snapInd.data() || {}).diasAcesso || [];
         } catch(e) { diasAcessoMap[uidInd] = []; }
       }));
     }
@@ -20208,11 +20238,10 @@ window.initCrispSeElegivel = function() {
 
   function fnvLogarPergunta(pergunta, resposta) {
     try {
-      if (typeof fbFirestore === 'undefined' || typeof fbAuth === 'undefined') return;
+      if (typeof fbDb === 'undefined' || typeof fbAuth === 'undefined') return;
       const user = fbAuth.currentUser;
-      fbFirestore.collection('chatbot_logs').add({
+      fbDb.collection('chatbot_logs').add({
         uid: user ? user.uid : null,
-        email: user ? user.email : null,
         pergunta,
         resposta,
         ts: firebase.firestore.FieldValue.serverTimestamp()
