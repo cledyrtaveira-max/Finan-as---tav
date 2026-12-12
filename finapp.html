@@ -3615,7 +3615,8 @@ body.em-empresa .nav-item[onclick*="navTo('familia'"]{display:none!important}
         <!-- Contador de lançamentos do plano (mostrado só p/ plano free) -->
         <div id="lanc-contador-plano" style="display:none;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:10px"></div>
         <!-- Botão importar extrato -->
-        <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+        <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn" onclick="abrirMoverEmpresa()" style="font-size:12px;padding:7px 14px;background:var(--surface);border:1px solid var(--border);color:var(--fg2);border-radius:20px">🏢 Mover para a Empresa</button>
           <button class="btn" onclick="abrirImportarExtrato()" style="font-size:12px;padding:7px 14px;background:var(--surface);border:1px solid var(--border);color:var(--fg2);border-radius:20px;display:flex;align-items:center;gap:6px">
             📥 Importar extrato
           </button>
@@ -5014,7 +5015,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.77'; // v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.78'; // v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -9893,6 +9894,86 @@ function userCol(sub) {
   return fbDb.collection('users').doc(usuarioAtivo).collection(sub);
 }
 
+// ── v5.78 Mover lançamentos para a Empresa (copia; o original fica marcado, nada é apagado; desfazer 30 dias) ──
+function _mvEsc(t){ return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+window.abrirMoverEmpresa = async function() {
+  if (getEmpresaAtiva()) { mostrarToast('Você já está na Empresa. Volte ao espaço Pessoal ou Família para mover lançamentos.'); return; }
+  let m = document.getElementById('modal-mover-emp');
+  if (!m) { m = document.createElement('div'); m.id='modal-mover-emp'; m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9500;display:flex;align-items:center;justify-content:center;padding:16px'; document.body.appendChild(m); }
+  m.innerHTML = '<div style="background:var(--surface);color:var(--fg);border-radius:14px;max-width:460px;width:100%;padding:18px">Carregando…</div>';
+  m.style.display='flex';
+  let emps = [];
+  try {
+    const sn = await fbDb.collection('empresas').where('membrosUids','array-contains',usuarioAtivo).get();
+    sn.forEach(d => { const x=d.data(); const pap=(x.papeis||{})[usuarioAtivo]; if (pap==='dono'||pap==='operador') emps.push({id:d.id,nome:x.nome||'Empresa'}); });
+  } catch(e) {}
+  const lista = (appData.lancamentos||[]).filter(l => (l.mes===mesSelecionado || l.mes==='Todos') && (!l.ano || l.ano===anoSelecionado) && !l.movidoParaEmpresa);
+  const movidos = (window.__lancMovidos||[]).filter(l => l.movidoEm && (Date.now()-l.movidoEm) < 30*86400000);
+  const fmt = v => 'R$ ' + (Number(v)||0).toFixed(2).replace('.',',');
+  let h = '<div style="background:var(--surface);color:var(--fg);border-radius:14px;max-width:460px;width:100%;max-height:88vh;overflow:auto;padding:18px">';
+  h += '<div style="font-weight:700;font-size:16px;margin-bottom:6px">🏢 Mover para a Empresa</div>';
+  if (!emps.length) {
+    h += '<div style="font-size:13px;color:var(--fg2);margin:10px 0">Você ainda não tem uma Empresa (ou não é dono/operador). Crie uma em Espaço → Empresa.</div>';
+  } else {
+    h += '<div style="font-size:12px;color:var(--fg2);margin-bottom:8px">Uma cópia vai para a Empresa. O original fica guardado como movido e nada é apagado. Dá para desfazer por 30 dias.</div>';
+    h += '<select id="mv-emp" style="width:100%;padding:8px;margin-bottom:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--fg)">' + emps.map(e=>'<option value="'+_mvEsc(e.id)+'">'+_mvEsc(e.nome)+'</option>').join('') + '</select>';
+    h += '<div style="font-size:12px;color:var(--fg3);margin-bottom:6px">Lançamentos de '+_mvEsc(mesSelecionado)+' '+_mvEsc(anoSelecionado)+'</div>';
+    if (!lista.length) h += '<div style="font-size:13px;color:var(--fg2);padding:8px 0">Nenhum lançamento neste mês.</div>';
+    h += lista.map(l=>'<label style="display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px"><input type="checkbox" class="mv-chk" value="'+_mvEsc(l.id)+'" data-v="'+(Number(l.val)||0)+'" onchange="_mvResumo()"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+_mvEsc(l.desc||l.nome||l.cat||'Lançamento')+'</span><b>'+fmt(l.val)+'</b></label>').join('');
+    h += '<div id="mv-resumo" style="font-size:12px;color:var(--fg2);margin:10px 0">Nada selecionado</div>';
+    h += '<button id="mv-btn" class="btn btn-primary" style="width:100%" onclick="_mvExecutar()" disabled>Mover</button>';
+  }
+  if (movidos.length) {
+    h += '<div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border)"><div style="font-size:12px;color:var(--fg2);margin-bottom:6px">Movidos nos últimos 30 dias ('+movidos.length+')</div><button class="btn" style="width:100%;font-size:12px" onclick="_mvDesfazer()">↩️ Desfazer todos os movidos</button></div>';
+  }
+  h += '<button class="btn" style="width:100%;margin-top:10px" onclick="document.getElementById(\'modal-mover-emp\').style.display=\'none\'">Fechar</button></div>';
+  m.innerHTML = h;
+};
+window._mvResumo = function() {
+  const c=[...document.querySelectorAll('.mv-chk:checked')];
+  const t=c.reduce((a,x)=>a+(Number(x.dataset.v)||0),0);
+  const r=document.getElementById('mv-resumo'), b=document.getElementById('mv-btn');
+  if (r) r.textContent = c.length ? (c.length+' lançamento'+(c.length>1?'s':'')+' · R$ '+t.toFixed(2).replace('.',',')) : 'Nada selecionado';
+  if (b) { b.disabled = !c.length; b.textContent = c.length ? 'Mover '+c.length+' lançamento'+(c.length>1?'s':'') : 'Mover'; }
+};
+window._mvExecutar = async function() {
+  const ids=[...document.querySelectorAll('.mv-chk:checked')].map(x=>x.value);
+  const emp=(document.getElementById('mv-emp')||{}).value;
+  if (!ids.length||!emp) return;
+  const b=document.getElementById('mv-btn'); if(b){b.disabled=true;b.textContent='Movendo…';}
+  try {
+    const agora=Date.now();
+    for (let i=0;i<ids.length;i+=200) {
+      const batch=fbDb.batch();
+      ids.slice(i,i+200).forEach(id=>{
+        const l=(appData.lancamentos||[]).find(x=>String(x.id)===String(id)); if(!l) return;
+        const dados={...l}; delete dados.id; delete dados.movidoParaEmpresa; delete dados.movidoEm;
+        dados.veioDe = 'pessoal'; dados.copiadoEm = agora;
+        batch.set(fbDb.collection('empresas').doc(emp).collection('lancamentos').doc('mv_'+usuarioAtivo.slice(0,6)+'_'+id), dados);
+        batch.set(userCol('lancamentos').doc(String(id)), {movidoParaEmpresa:emp, movidoEm:agora}, {merge:true});
+      });
+      await batch.commit();
+    }
+    document.getElementById('modal-mover-emp').style.display='none';
+    mostrarToast('✅ '+ids.length+' lançamento(s) movido(s) para a Empresa. Dá para desfazer por 30 dias.');
+  } catch(e) { mostrarToast('❌ Não consegui mover agora. Nada foi apagado.'); if(b){b.disabled=false;b.textContent='Tentar de novo';} }
+};
+window._mvDesfazer = async function() {
+  const mv=(window.__lancMovidos||[]).filter(l=>l.movidoEm && (Date.now()-l.movidoEm)<30*86400000);
+  try {
+    for (let i=0;i<mv.length;i+=200) {
+      const batch=fbDb.batch();
+      mv.slice(i,i+200).forEach(l=>{
+        batch.update(userCol('lancamentos').doc(String(l.id)), {movidoParaEmpresa:firebase.firestore.FieldValue.delete(), movidoEm:firebase.firestore.FieldValue.delete()});
+        batch.delete(fbDb.collection('empresas').doc(l.movidoParaEmpresa).collection('lancamentos').doc('mv_'+usuarioAtivo.slice(0,6)+'_'+l.id));
+      });
+      await batch.commit();
+    }
+    document.getElementById('modal-mover-emp').style.display='none';
+    mostrarToast('↩️ '+mv.length+' lançamento(s) de volta.');
+  } catch(e) { mostrarToast('❌ Não consegui desfazer agora. Nada foi perdido.'); }
+};
+
 function userCfgDoc() {
   const emp = getEmpresaAtiva();
   if (emp) return fbDb.collection('empresas').doc(emp).collection('config').doc('cfg_full');
@@ -9947,8 +10028,10 @@ function iniciarSync() {
     if (ov && ov.style.display !== 'none') ov.style.display = 'none';
 
     const remotos = [];
+    window.__lancMovidos = [];
     snap.forEach(d => {
       const item = { id: d.id, ...d.data() };
+      if (item.movidoParaEmpresa) { window.__lancMovidos.push(item); return; } // v5.78 já movido p/ Empresa (continua guardado)
       // Garantir que campos numéricos sejam números (Firestore pode retornar strings)
       if (item.val !== undefined) item.val = Number(item.val) || 0;
       if (item.diaVenc !== undefined) item.diaVenc = Number(item.diaVenc) || 0;
