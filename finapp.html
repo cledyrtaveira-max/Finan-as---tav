@@ -5007,7 +5007,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.71'; // v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.73'; // v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -9864,6 +9864,8 @@ function setFamiliaCodigo(cod) {
     if (cod) localStorage.setItem('finvo_familia_' + usuarioAtivo, cod);
     else localStorage.removeItem('finvo_familia_' + usuarioAtivo);
   } catch(e) {}
+  // v5.72: a faixa do topo acompanha o código ativo (antes ficava com o da família anterior)
+  try { if (typeof renderBadgeFamilia === 'function') renderBadgeFamilia(); } catch(e) {}
 }
 
 // Espaço Empresa ativo (só vale para a mesma pessoa que o escolheu neste aparelho)
@@ -12858,6 +12860,23 @@ window.obToggleGrupo = function obToggleGrupo(id) {
   }
 }
 
+
+// v5.73: quem baixou o app e não abriu pelo link (ícone da área de trabalho tem armazenamento próprio)
+// pode digitar o código do convite já na primeira tela, e segue o mesmo fluxo do link.
+window.obAbrirCodigo = function() {
+  const a = document.getElementById('ob-cod-area'); if (a) a.style.display = 'block';
+  const b = document.getElementById('ob-cod-abrir'); if (b) b.style.display = 'none';
+  setTimeout(() => { const i = document.getElementById('ob-cod'); if (i) i.focus(); }, 60);
+};
+window.obUsarCodigo = function() {
+  const i = document.getElementById('ob-cod'), e = document.getElementById('ob-cod-erro');
+  const c = ((i && i.value) || '').trim().toUpperCase();
+  if (!/^[A-Z0-9-]{4,16}$/.test(c)) { if (e) { e.textContent = 'Digite o código como recebeu, por exemplo FIN-XXXX.'; e.style.display = 'block'; } return; }
+  try { localStorage.setItem('finvo_convite_pendente', c); } catch(x) {}
+  document.getElementById('onboarding-screen').classList.add('hidden');
+  _conviteAberto = false;
+  if (typeof window._verificarConvitePendente === 'function') window._verificarConvitePendente();
+};
 function obRender() {
   // Atualiza dots (agora 4 passos)
   [0,1,2,3].forEach(i => {
@@ -12884,6 +12903,13 @@ function obRender() {
         <input id="ob-nome" type="text" placeholder="Seu nome" value="${nomeEsc}" autocomplete="given-name">
       </div>
       <button class="ob-btn" onclick="obNext()">Vamos lá! →</button>
+      <button class="ob-btn-ghost" id="ob-cod-abrir" onclick="obAbrirCodigo()">👨‍👩‍👧 Recebi um código de convite da família</button>
+      <div id="ob-cod-area" style="display:none;margin-top:10px">
+        <div class="ob-field"><label>Código da família</label>
+        <input id="ob-cod" type="text" placeholder="FIN-XXXX" autocapitalize="characters" autocomplete="off" maxlength="16"></div>
+        <button class="ob-btn" onclick="obUsarCodigo()">Entrar na família →</button>
+        <div id="ob-cod-erro" style="display:none;color:#f87171;font-size:12px;margin-top:8px"></div>
+      </div>
     `;
     setTimeout(() => document.getElementById('ob-nome')?.focus(), 100);
 
