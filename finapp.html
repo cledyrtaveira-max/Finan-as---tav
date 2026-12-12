@@ -4213,6 +4213,14 @@ Abraços!</div>
       <div class="view" id="view-config">
         <div style="max-width:700px">
 
+          <!-- DIAGNÓSTICO (só dono) -->
+          <div id="fnv-diag-card" style="display:none;margin-bottom:20px;padding:14px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:12px">
+            <div class="section-title" style="margin-bottom:6px">🩺 Diagnóstico para o Claude</div>
+            <div style="font-size:12px;color:var(--fg3);margin-bottom:10px;line-height:1.5">Copia só números do mês aberto (sem nomes, descrições nem e-mail). Cole na conversa para achar divergências entre as abas.</div>
+            <button class="btn btn-ghost" onclick="fnvDiagnostico()" style="width:100%">📋 Copiar diagnóstico</button>
+            <textarea id="fnv-diag-txt" readonly style="display:none;width:100%;height:140px;margin-top:8px;font-size:11px;background:var(--surface);color:var(--fg1);border:1px solid var(--border);border-radius:8px;padding:8px"></textarea>
+          </div>
+
           <!-- PERFIL FAMÍLIA -->
           <div style="margin-bottom:20px;padding:14px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:12px">
             <div class="section-title" style="margin-bottom:10px">🏠 Perfil da família</div>
@@ -4999,7 +5007,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.58'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.59'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -16726,6 +16734,10 @@ window.renderConfig = function() {
   if (_rcPlano) _rcPlano();
   renderCfgPlano();
   renderBadgePlano();
+  try {
+    const _dg = document.getElementById('fnv-diag-card');
+    if (_dg) _dg.style.display = (window.usuarioEmail && ADMINS_VITALICIOS.includes(window.usuarioEmail.toLowerCase())) ? 'block' : 'none';
+  } catch (e) {}
 };
 
 })();
@@ -17029,6 +17041,31 @@ function coletarDividasIA(mes, ano) {
   }
   return lista;
 }
+
+// Item 33: diagnóstico para o dono (só números; sem nomes, descrições ou e-mail)
+window.fnvDiagnostico = function () {
+  const mes = (typeof mesSelecionado !== 'undefined') ? mesSelecionado : '';
+  const ano = (typeof anoSelecionado !== 'undefined') ? anoSelecionado : new Date().getFullYear();
+  const r2 = v => Math.round((Number(v) || 0) * 100) / 100;
+  const out = { app: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''), mes, ano };
+  const tenta = (k, f) => { try { out[k] = f(); } catch (e) { out[k] = 'erro: ' + (e && e.message); } };
+  let m = null;
+  tenta('analises', () => { m = coletarDadosMesIA(mes, ano); return { entradas: r2(m.entradas), saidas: r2(m.saidas), saldo: r2(m.saldo), dividasMes: r2(m.dividasMes), lancamentosNoMes: m.numLanc }; });
+  tenta('saldoDashboard', () => r2(calcSaldoMes(mes, ano)));
+  tenta('divergenciaSaldo', () => m ? r2(calcSaldoMes(mes, ano) - m.saldo) : null);
+  tenta('categorias', () => (m ? m.categorias : []).map(c => [c.nome, r2(c.val)]));
+  tenta('dividasModulo', () => { const l = loadDividas().filter(d => d.valor > 0); return { qtd: l.length, total: r2(l.reduce((t, d) => t + d.valor, 0)) }; });
+  tenta('dividasUsadasNaAnalise', () => { const l = coletarDividasIA(mes, ano); return { qtd: l.length, total: r2(l.reduce((t, d) => t + d.saldo, 0)), doModulo: l.filter(d => d.origem === 'modulo').length, dosLancamentos: l.filter(d => d.origem === 'lancamento').length }; });
+  tenta('investimentos', () => { const l = loadInvestimentos(); return { qtd: l.length, total: r2(l.reduce((t, i) => t + (Number(i.atual || i.aplicado) || 0), 0)) }; });
+  tenta('objetivos', () => { const l = loadObjetivos(); return { qtd: l.length, guardado: r2(l.reduce((t, o) => t + (Number(o.atual) || 0), 0)), meta: r2(l.reduce((t, o) => t + (Number(o.meta) || 0), 0)) }; });
+  tenta('lancamentosTotal', () => (appData.lancamentos || []).length);
+  const txt = JSON.stringify(out);
+  const ta = document.getElementById('fnv-diag-txt');
+  if (ta) { ta.value = txt; ta.style.display = 'block'; }
+  const ok = () => mostrarToast('✅ Diagnóstico copiado. Cole na conversa.', 'success');
+  const falha = () => { if (ta) { ta.focus(); ta.select(); } mostrarToast('Toque no texto, copie e cole na conversa.', 'info'); };
+  try { navigator.clipboard.writeText(txt).then(ok, falha); } catch (e) { falha(); }
+};
 
 // ── Helpers de renderização ──────────────────────────────────────────
 function iaCard(emoji, titulo, cor, conteudo) {
