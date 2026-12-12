@@ -814,6 +814,18 @@ select.search-input{cursor:pointer;}
           <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:8px"><input type="checkbox" id="empbeta-todos"> Liberar para todos os usuários</label>
           <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button class="btn-ghost" onclick="fnvEmpBetaSalvar()">Salvar</button><span id="empbeta-msg" style="font-size:12px"></span></div>
         </div>
+        <div class="section-title">🧠 Pacote extra de IA</div>
+        <div class="card" style="padding:14px 16px;margin-bottom:12px">
+          <div style="font-size:12px;color:var(--fg3);line-height:1.5;margin-bottom:8px">Quando a pessoa usa todas as conversas do mês, o app oferece este pacote. Crie o produto na Hotmart (compra única) e preencha abaixo. A compra soma as conversas sozinha, e a Hotmart repetir o aviso não soma duas vezes.</div>
+          <label style="font-size:11px;color:var(--fg2)">Link de compra do pacote (começa com https://)<input id="pac-url" type="text" class="search-input" style="width:100%" placeholder="https://pay.hotmart.com/..."></label>
+          <label style="font-size:11px;color:var(--fg2);display:block;margin-top:8px">Código do produto na Hotmart (o mesmo que aparece nas vendas)<input id="pac-prod" type="text" class="search-input" style="width:100%" placeholder="ex.: A123456789B"></label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+            <label style="font-size:11px;color:var(--fg2)">Conversas por pacote<input id="pac-qtd" type="number" min="1" max="1000" class="search-input" style="width:120px" value="50"></label>
+            <label style="font-size:11px;color:var(--fg2)">Preço mostrado ao cliente<input id="pac-preco" type="text" class="search-input" style="width:120px" value="R$ 10"></label>
+          </div>
+          <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:8px"><input type="checkbox" id="pac-ativo"> Pacote ligado (aparece no app e soma ao comprar)</label>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button class="btn-ghost" onclick="fnvPacoteSalvar()">Salvar</button><span id="pac-msg" style="font-size:12px"></span></div>
+        </div>
         <div class="section-title">🔔 Push Notifications (FCM)</div>
         <div class="card" style="max-width:500px">
           <div style="font-size:14px;font-weight:700;margin-bottom:4px">Firebase Cloud Messaging — API v1</div>
@@ -2235,6 +2247,31 @@ window.fnvCapRender = function() {
     return `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>${n[0]} ${d.dia.split('-').reverse().join('/')}</span><span style="color:var(--fg3)">${(d.leituras || 0).toLocaleString('pt-BR')} leituras · ${g.toLocaleString('pt-BR')} gravações · ${a} ativos</span></div>`;
   }).join('') : '<div style="padding:10px 0;font-size:13px;color:var(--fg3)">Sem registros ainda.</div>';
 };
+window.fnvPacoteCarregar = async function() {
+  try {
+    const d = await db.collection('admin_config').doc('pacoteIA').get();
+    const x = d.exists ? d.data() : {};
+    document.getElementById('pac-url').value = x.url || '';
+    document.getElementById('pac-prod').value = x.produtoId || '';
+    document.getElementById('pac-qtd').value = x.qtd || 50;
+    document.getElementById('pac-preco').value = x.preco || 'R$ 10';
+    document.getElementById('pac-ativo').checked = x.ativo === true;
+  } catch (e) {}
+};
+window.fnvPacoteSalvar = async function() {
+  const msg = document.getElementById('pac-msg');
+  const url = document.getElementById('pac-url').value.trim();
+  const produtoId = document.getElementById('pac-prod').value.trim();
+  const qtd = Math.max(1, Math.min(1000, parseInt(document.getElementById('pac-qtd').value, 10) || 50));
+  const preco = document.getElementById('pac-preco').value.trim().slice(0, 20) || 'R$ 10';
+  const ativo = document.getElementById('pac-ativo').checked;
+  if (ativo && !/^https:\/\//.test(url)) { msg.style.color = 'var(--red)'; msg.textContent = 'O link precisa começar com https://'; return; }
+  if (ativo && !produtoId) { msg.style.color = 'var(--red)'; msg.textContent = 'Preencha o código do produto da Hotmart.'; return; }
+  try {
+    await db.collection('admin_config').doc('pacoteIA').set({ url, produtoId, qtd, preco, ativo });
+    msg.style.color = 'var(--green)'; msg.textContent = ativo ? '✓ Salvo e ligado.' : '✓ Salvo (desligado).';
+  } catch (e) { msg.style.color = 'var(--red)'; msg.textContent = 'Erro: ' + e.message; }
+};
 window.fnvEmpBetaCarregar = async function() {
   try {
     const d = await db.collection('admin_config').doc('empresaBeta').get();
@@ -2330,6 +2367,7 @@ window.fnvTab = function(id, el) {
   if (id === 'crescimento' && window.fnvCrescCarregar) fnvCrescCarregar();
   if (id === 'config' && window.fnvCarregarLimitesIA) fnvCarregarLimitesIA();
   if (id === 'config' && window.fnvEmpBetaCarregar) fnvEmpBetaCarregar();
+  if (id === 'config' && window.fnvPacoteCarregar) fnvPacoteCarregar();
 };
 
 // ── LOAD DASH ────────────────────────────────────────────────────────
