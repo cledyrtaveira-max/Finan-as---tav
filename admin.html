@@ -1945,6 +1945,7 @@ window.fnvFbRender = function() {
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--fg3)">
         <span><strong style="color:var(--fg1)">${esc(f.nome || f.email || 'Anônimo')}</strong> · ${esc(FB_TIPOS[f.tipo] || f.tipo || '')} · tela: ${esc(f.tela || '—')} · ${esc(f.versao || '')}</span><span>${esc(dt)}</span></div>
       <div style="font-size:13px;line-height:1.5;margin:6px 0;white-space:pre-wrap;word-break:break-word">${esc(f.texto || '')}</div>
+      ${(f.anexo && /^data:image\/jpeg;base64,/.test(f.anexo)) ? `<img src="${f.anexo}" alt="Print enviado" style="max-width:100%;max-height:260px;border-radius:8px;margin:4px 0 8px;border:1px solid var(--border2,#2a3350);cursor:zoom-in" onclick="this.style.maxHeight=this.style.maxHeight==='none'?'260px':'none'">` : ''}
       ${f.resposta ? `<div style="font-size:12px;margin:2px 0 8px;padding:8px 10px;border-radius:8px;background:var(--surface2,rgba(255,255,255,.04));border-left:3px solid var(--accent)"><strong>Sua resposta:</strong> ${esc(f.resposta)}</div>` : ''}
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         ${f.status !== 'visto' ? `<button class="btn-ghost" onclick="fnvFbStatus('${esc(f.id)}','visto')">👁 Marcar como vista</button>` : ''}
