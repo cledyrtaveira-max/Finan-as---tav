@@ -5014,7 +5014,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.74'; // v5.74 anexo de print na opinião;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.75'; // v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -13763,11 +13763,49 @@ async function migrarDadosParaFamilia(codigo) {
   }
   try {
     await batch.commit();
+    // v5.74: antes só lançamentos e configuração iam; dívidas, investimentos, metas etc. "sumiam" na família.
+    await copiarPessoalParaFamilia(codigo);
   } catch(e) {
     console.error('[Finanvô] migrarDadosParaFamilia:', e);
     throw e; // C1 FIX: propaga para criarFamilia não ativar familiaAtiva
   }
 }
+
+// v5.74: copia os dados PESSOAIS que ficaram de fora (dívidas, investimentos, metas, objetivos...) para a família.
+// Só cria o que ainda não existe na família (nunca sobrescreve) e não apaga nada do espaço pessoal.
+const COLECOES_PESSOAIS = ['lancamentos', 'dividas', 'investimentos', 'metas', 'objetivos', 'acoes', 'criptos', 'checklist', 'divpendentes'];
+async function copiarPessoalParaFamilia(codigo) {
+  const resumo = {};
+  for (const nome of COLECOES_PESSOAIS) {
+    const pess = await fbDb.collection('users').doc(usuarioAtivo).collection(nome).get();
+    if (pess.empty) continue;
+    const fam = await fbDb.collection('familias').doc(codigo).collection(nome).get();
+    const jaTem = new Set(); fam.forEach(d => jaTem.add(d.id));
+    const novos = []; pess.forEach(d => { if (!jaTem.has(d.id)) novos.push(d); });
+    for (let i = 0; i < novos.length; i += 400) {
+      const b = fbDb.batch();
+      novos.slice(i, i + 400).forEach(d => b.set(fbDb.collection('familias').doc(codigo).collection(nome).doc(d.id), d.data()));
+      await b.commit();
+    }
+    if (novos.length) resumo[nome] = novos.length;
+  }
+  return resumo;
+}
+window.trazerDadosParaFamilia = function() {
+  const cod = getFamiliaCodigo();
+  if (!cod) return;
+  confirmarAcao('Copiar seus dados pessoais (lançamentos, dívidas, investimentos, metas...) para a família? Nada é apagado e o que já existe na família não muda.', async () => {
+    try {
+      mostrarToast('Copiando…', 'info');
+      const r = await copiarPessoalParaFamilia(cod);
+      const total = Object.values(r).reduce((a, b) => a + b, 0);
+      mostrarToast(total ? '✅ ' + total + ' itens copiados para a família.' : 'Nada novo para copiar: a família já tem tudo.', 'success');
+    } catch (e) {
+      console.error('[Finanvô] trazerDadosParaFamilia:', e);
+      mostrarToast('❌ Não consegui copiar agora. Tente de novo.');
+    }
+  });
+};
 
 // ── Entrar em família existente ──────────────────────────────────
 window.entrarFamilia = async function() {
@@ -14903,6 +14941,9 @@ function renderCfgFamilia() {
         <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:12px;color:var(--fg2)">
           ⭐ Quer adicionar até 6 pessoas? <a href="https://appfinanvo.com.br/preview-planos.html" target="_blank" style="color:var(--accent);font-weight:700">Upgrade para Finanvô Família →</a>
         </div>` : ''}
+        <button class="btn btn-ghost" style="font-size:12px;margin:0 8px 8px 0" onclick="trazerDadosParaFamilia()">
+          📥 Trazer meus dados pessoais para a família
+        </button>
         <button class="btn btn-ghost" style="font-size:12px;margin-right:8px" onclick="abrirTutorialApp()">
           📖 Tutorial do app
         </button>
