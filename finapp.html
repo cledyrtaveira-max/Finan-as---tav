@@ -5007,7 +5007,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.64'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.65'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -17073,6 +17073,19 @@ window.fnvDiagnostico = function () {
   tenta('investimentos', () => { const l = loadInvestimentos(); return { qtd: l.length, total: r2(l.reduce((t, i) => t + (Number(i.atual || i.aplicado) || 0), 0)) }; });
   tenta('objetivos', () => { const l = loadObjetivos(); return { qtd: l.length, guardado: r2(l.reduce((t, o) => t + (Number(o.atual) || 0), 0)), meta: r2(l.reduce((t, o) => t + (Number(o.meta) || 0), 0)) }; });
   tenta('lancamentosTotal', () => (appData.lancamentos || []).length);
+  // Onde o app está lendo e o que existe guardado neste aparelho (só contagens; códigos cortados)
+  tenta('espacoAtivo', () => (typeof getEmpresaAtiva === 'function' && getEmpresaAtiva()) ? 'empresa' : (getFamiliaCodigo() ? 'familia' : 'pessoal'));
+  tenta('familiaCodigoInicio', () => { const c = getFamiliaCodigo(); return c ? String(c).slice(0, 7) + '…(' + String(c).length + ' caracteres)' : null; });
+  tenta('guardadoNesteAparelho', () => {
+    const r = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!/^finvo_data_/.test(k)) continue;
+      let n = null; try { n = (JSON.parse(localStorage.getItem(k)).lancamentos || []).length; } catch (e) {}
+      r.push({ conta: k.slice(11, 17) + '…', lancamentos: n, eDestaConta: k === 'finvo_data_' + usuarioAtivo });
+    }
+    return r;
+  });
   const txt = JSON.stringify(out);
   const ta = document.getElementById('fnv-diag-txt');
   if (ta) { ta.value = txt; ta.style.display = 'block'; }
