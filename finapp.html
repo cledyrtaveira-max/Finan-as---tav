@@ -5007,7 +5007,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.67'; // Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.70'; // v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -13906,7 +13906,7 @@ function _conviteModal() {
   m.className = 'modal-overlay hidden';
   m.style.zIndex = '1200';
   m.innerHTML =
-    '<div class="modal" style="max-width:400px;text-align:center">' +
+    '<div class="modal" style="max-width:400px;text-align:center;max-height:90vh;overflow-y:auto">' +
       '<div style="font-size:44px;margin-bottom:6px">👨‍👩‍👧</div>' +
       '<div class="modal-title" style="font-size:18px">Convite de família</div>' +
       '<p id="convite-familia-msg" style="font-size:14px;color:var(--fg1);line-height:1.5;margin:0 0 8px"></p>' +
@@ -13983,6 +13983,7 @@ window.aceitarConviteFamilia = async function() {
     if (btn) { btn.disabled = false; btn.textContent = textoBtn; }
   };
   let _t = null;
+  let _etapaConvite = 'leitura da família';
   // Antes saía sem avisar quando faltava o convite ou o login; agora explica.
   if (!cod) { falhar('⚠️ Este convite não está mais aberto. Feche e abra o link do convite de novo.'); return; }
   if (!usuarioAtivo) { falhar('⚠️ Você precisa estar com a conta aberta. Entre na sua conta e abra o link do convite de novo.'); return; }
@@ -14005,8 +14006,10 @@ window.aceitarConviteFamilia = async function() {
         return;
       }
       membros.push(usuarioAtivo);
+      _etapaConvite = 'lista de membros';
       await ref.update({ membros });
     }
+    _etapaConvite = 'perfil da pessoa';
 
     // Quem entra por convite já herda a configuração da família: pula o onboarding.
     await fbDb.collection('users').doc(usuarioAtivo).set({ familiaAtiva: cod, onboardingDone: true }, { merge: true });
@@ -14028,7 +14031,7 @@ window.aceitarConviteFamilia = async function() {
     console.error('[Finanvô] aceitarConviteFamilia:', e);
     // Mostra só o código técnico do erro (sem dados), para sabermos a causa de verdade.
     const _cod = String((e && (e.code || e.message)) || 'desconhecido').replace(/[<>&]/g, '').slice(0, 60);
-    falhar('Erro ao entrar na família (' + _cod + '). Verifique a conexão e tente de novo.');
+    falhar('Erro ao entrar na família (' + _cod + ', etapa: ' + _etapaConvite + '). Verifique a conexão e tente de novo.');
   }
 };
 
@@ -16182,6 +16185,7 @@ window.enviarResumoEmail = function() {
   // Dica automática
   let dica = '';
   if (dados.saldo < 0) dica = '⚠️ Você gastou mais do que ganhou este mês. Revise os maiores gastos.';
+  else if (!(dados.entradas > 0)) dica = '🔵 Ainda não há renda lançada neste mês. Lance suas entradas para ver a análise.';
   else if (pct(dados.saidas) > 90) dica = '🟡 Você comprometeu mais de 90% da renda. Fique de olho!';
   else if (pct(dados.saidas) < 60) dica = '🟢 Ótimo! Você tem sobra para investir ou guardar na reserva.';
   else dica = '🔵 Mês equilibrado. Continue acompanhando suas metas.';
@@ -17060,6 +17064,33 @@ function coletarDividasIA(mes, ano) {
   }
   return lista;
 }
+
+// Item 38: aviso fixo de qual espaço está aberto (Pessoal, Família ou Empresa)
+window.fnvAvisoEspaco = function () {
+  const dash = document.getElementById('view-dashboard');
+  if (!dash) return;
+  let espaco = 'pessoal';
+  try { espaco = (typeof getEmpresaAtiva === 'function' && getEmpresaAtiva()) ? 'empresa' : (getFamiliaCodigo() ? 'familia' : 'pessoal'); } catch (e) {}
+  let el = document.getElementById('fnv-espaco-aviso');
+  if (espaco === 'pessoal') { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'fnv-espaco-aviso';
+    el.style.cssText = 'margin:0 0 12px;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.5;background:rgba(79,127,255,.1);border:1px solid rgba(79,127,255,.25);color:var(--fg1)';
+    dash.insertBefore(el, dash.firstChild);
+  }
+  el.innerHTML = espaco === 'empresa'
+    ? '🏢 <b>Espaço Empresa.</b> Os lançamentos pessoais ficam separados e não aparecem aqui.'
+    : '👨‍👩‍👧 <b>Espaço Família</b> (compartilhado). Seus lançamentos pessoais ficam separados e só voltam se você sair da família em Configurações.';
+};
+(function () {
+  const _rd = window.renderDashboard;
+  if (typeof _rd === 'function' && !_rd._fnvEspaco) {
+    const novo = function () { const r = _rd.apply(this, arguments); try { window.fnvAvisoEspaco(); } catch (e) {} return r; };
+    novo._fnvEspaco = true;
+    window.renderDashboard = novo;
+  }
+})();
 
 window.coletarDividasIA = coletarDividasIA; // Item 32: a aba Dívidas usa a mesma leitura das Análises
 
