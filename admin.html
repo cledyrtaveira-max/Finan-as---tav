@@ -474,7 +474,7 @@ select.search-input{cursor:pointer;}
           </div>
           <div id="push-status" style="font-size:12px;margin-top:8px;min-height:16px"></div>
           <div style="margin-top:12px;padding:10px;background:rgba(79,127,255,.06);border-radius:8px;font-size:11px;color:var(--fg3)">
-            ⚙️ Requer <strong>FCM Server Key</strong> configurada na aba Config. <a href="https://console.firebase.google.com/project/finanvo-4e9e0/settings/cloudmessaging" target="_blank" style="color:var(--accent)">Obter no Firebase Console →</a>
+            ⚙️ O envio usa a chave guardada no servidor (Cloudflare). Só chega para quem permitiu notificações no celular.
           </div>
         </div>
       </div>
@@ -800,7 +800,7 @@ select.search-input{cursor:pointer;}
         <div class="section-title" style="margin-top:0">Segurança</div>
         <div class="card" style="max-width:420px">
           <div style="font-size:14px;font-weight:700;margin-bottom:6px">PIN de acesso</div>
-          <div style="font-size:13px;color:var(--fg2);margin-bottom:16px">Código de 4 dígitos pedido após o login do Google. Padrão: <strong>1234</strong> — troque agora!</div>
+          <div style="font-size:13px;color:var(--fg2);margin-bottom:16px">Código de 4 dígitos pedido após o login do Google. Se você nunca trocou, troque agora.</div>
           <div style="display:flex;gap:10px;align-items:center">
             <input type="password" id="pin-novo" maxlength="4" placeholder="Novo PIN (4 dígitos)" class="search-input" style="max-width:180px" oninput="this.value=this.value.replace(/\D/g,'')">
             <button class="icon-btn" onclick="fnvSalvarPin()">Salvar PIN</button>
@@ -918,7 +918,7 @@ select.search-input{cursor:pointer;}
           </div>
           <div style="display:flex;justify-content:space-between;font-size:13px">
             <span style="color:var(--fg3)">Worker IA</span>
-            <span style="color:var(--green)">● Online</span>
+            <span style="color:var(--fg3)">Veja a aba Chatbot para erros recentes</span>
           </div>
           <div style="display:flex;justify-content:space-between;font-size:13px">
             <span style="color:var(--fg3)">Domínio</span>
@@ -1157,7 +1157,7 @@ const HOTMART_FIXO = 2.49;  // R$ por transação
 const AFILIADO_PCT = 0.05;  // 5%
 
 const PLANOS_SIM = [
-  { id:'basico',  label:'PRO',     cor:'#4f7fff', mensal:12.99, anual:149 },
+  { id:'basico',  label:'BÁSICO',  cor:'#4f7fff', mensal:12.99, anual:149 },
   { id:'familia', label:'FAMÍLIA', cor:'#a855f7', mensal:22.99, anual:249 },
   { id:'premium', label:'PREMIUM', cor:'#f59e0b', mensal:32.99, anual:349 },
 ];
@@ -2629,7 +2629,7 @@ function renderUsuarioRow(u) {
     const planoReal = isVit ? planoRaw.split(':')[1] : planoRaw;
     const ts = u.criadoEm?.toDate?.() || u.createdAt?.toDate?.();
     const quando = ts ? formatTs(ts) : '—';
-    const nome = esc(u.nome || u.displayName || '—');
+    const nome = esc(u.nome || u.displayName || (u.email ? u.email.split('@')[0] : '') || '—');
     const email = esc(u.email || u.uid?.slice(0,12) || u.id.slice(0,12));
     const numCad = _cadastroNumMap[u.id] || '—';
 
@@ -2666,7 +2666,7 @@ function renderUsuarioRow(u) {
       onchange="fnvSalvarValorUsuario('${u.id}',this.value)" title="Valor mensal cobrado">`;
 
     // Ações — usa data-* para evitar XSS com emails contendo aspas/JS
-    const bloqBtn = u.bloqueado
+    const bloqBtn = isDono ? '' : u.bloqueado
       ? `<button class="act-btn green" data-uid="${esc(u.id)}" onclick="fnvDesbloquear(this.dataset.uid)">✓ Desbloquear</button>`
       : `<button class="act-btn red" data-uid="${esc(u.id)}" data-email="${esc(u.email||'')}" onclick="fnvBloquear(this.dataset.uid,this.dataset.email)">🚫 Bloquear</button>`;
 
