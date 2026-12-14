@@ -3198,7 +3198,7 @@ body.em-empresa .nav-item[onclick*="navTo('familia'"]{display:none!important}
       <div style="padding:0 12px 6px">
         <button onclick="resetarConta()" style="width:100%;background:rgba(255,80,80,0.07);border:1px solid rgba(255,80,80,0.18);color:#f87171;border-radius:8px;padding:7px 10px;font-size:11px;cursor:pointer;text-align:left">🔄 Reiniciar configuração do zero</button>
       </div>
-      <div class="user-card" style="cursor:pointer" onclick="logout()" title="Sair">
+      <div class="user-card" style="cursor:pointer" onclick="confirmarAcao('Sair da sua conta neste aparelho? Seus dados continuam salvos na nuvem.', logout, 'Sair da conta')" title="Sair">
         <div class="avatar" id="sidebar-avatar" style="background:#4f7fff">CT</div>
         <div class="user-info">
           <div class="user-name" id="sidebar-name">Meu Perfil</div>
@@ -3301,7 +3301,7 @@ body.em-empresa .nav-item[onclick*="navTo('familia'"]{display:none!important}
 
     <div class="drawer-footer">
       <button onclick="resetarConta();fecharGaveta()" style="width:100%;background:rgba(255,80,80,0.07);border:1px solid rgba(255,80,80,0.18);color:#f87171;border-radius:8px;padding:7px 10px;font-size:11px;cursor:pointer;text-align:left;margin-bottom:8px">🔄 Reiniciar configuração do zero</button>
-      <div class="user-card" style="cursor:pointer" onclick="logout()" title="Sair">
+      <div class="user-card" style="cursor:pointer" onclick="confirmarAcao('Sair da sua conta neste aparelho? Seus dados continuam salvos na nuvem.', logout, 'Sair da conta')" title="Sair">
         <div class="avatar" id="drawer-avatar" style="background:#4f7fff">CT</div>
         <div class="user-info">
           <div class="user-name" id="drawer-name">Meu Perfil</div>
@@ -5014,7 +5014,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.81'; // v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.82'; // v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -10324,8 +10324,8 @@ function getDefaultPendentes() {
     { id:'dp6', grupo:'📋 Impostos',            nome:'Impostos do mês (DAS / ISS)', total:0, urgencia:'atencao', obs:'Adicione o valor da guia' },
   ];
   return [
-    { id:'dp1', grupo:'💳 Cartões de Crédito', nome:'Cartão Esposo',       total:0, urgencia:'atencao', obs:'Adicione o valor da fatura' },
-    { id:'dp2', grupo:'💳 Cartões de Crédito', nome:'Cartão Esposa',       total:0, urgencia:'atencao', obs:'Adicione o valor da fatura' },
+    { id:'dp1', grupo:'💳 Cartões de Crédito', nome:'Cartão principal',    total:0, urgencia:'atencao', obs:'Adicione o valor da fatura' },
+    { id:'dp2', grupo:'💳 Cartões de Crédito', nome:'Segundo cartão',      total:0, urgencia:'atencao', obs:'Adicione o valor da fatura' },
     { id:'dp3', grupo:'🏦 Empréstimos',        nome:'Empréstimo Banco',    total:0, urgencia:'atencao', obs:'Adicione o saldo devedor' },
     { id:'dp4', grupo:'🏦 Empréstimos',        nome:'Crédito Pessoal',     total:0, urgencia:'ok',      obs:'Adicione o saldo devedor' },
     { id:'dp5', grupo:'🏠 Financiamentos',     nome:'Financiamento Casa',  total:0, urgencia:'ok',      obs:'Adicione o saldo devedor' },
@@ -10389,7 +10389,7 @@ function renderDivPendentes() {
         <div class="div-card-valor" style="${semVal ? 'color:var(--fg3);font-size:13px' : ''}">${semVal ? '⚠️ Valor a definir' : brl(d.total)}</div>
         ${d.obs ? `<div class="div-card-info"><span>${esc(d.obs)}</span></div>` : ''}
         <div style="display:flex;gap:6px;margin-top:10px">
-          <button onclick="abrirPagarPendente('${d.id}')" ${semVal?'disabled title="Defina o valor primeiro"':''}"
+          <button onclick="abrirPagarPendente('${d.id}')" ${semVal?'disabled title="Defina o valor primeiro"':''}
             style="flex:1;padding:6px;font-size:11px;font-weight:700;border-radius:7px;cursor:${semVal?'not-allowed':'pointer'};
             background:${semVal?'var(--surface)':'var(--accent-bg)'};color:${semVal?'var(--fg3)':'var(--accent)'};
             border:1px solid ${semVal?'var(--border)':'var(--accent)'}">
@@ -12870,9 +12870,9 @@ const OB_GRUPOS = [
     {desc:'Plano de Saúde', cat:'Saúde', tipo:'saida', val:0},
     {desc:'Farmácia / Consultas', cat:'Saúde', tipo:'saida', val:0},
   ]},
-  { id:'telefonia',  emoji:'📱', label:'Telefonia',       sub:'Celular do casal...',                  itens:[
-    {desc:'Celular Esposo', cat:'Telefonia', tipo:'saida', val:0},
-    {desc:'Celular Esposa', cat:'Telefonia', tipo:'saida', val:0},
+  { id:'telefonia',  emoji:'📱', label:'Telefonia',       sub:'Celulares da casa...',                 itens:[
+    {desc:'Celular principal', cat:'Telefonia', tipo:'saida', val:0},
+    {desc:'Segundo celular', cat:'Telefonia', tipo:'saida', val:0},
   ]},
   { id:'automovel',  emoji:'🚗', label:'Automóvel',       sub:'Financiamento, combustível, seguro...', itens:[
     {desc:'Financiamento Carro', cat:'Automóvel', tipo:'saida', val:0},
@@ -12882,8 +12882,8 @@ const OB_GRUPOS = [
   ]},
   { id:'emprestimos',emoji:'🏦', label:'Bancos / Dívidas', sub:'Empréstimos, cartões...',             itens:[
     {desc:'Empréstimo Banco', cat:'Empréstimo', tipo:'divida', val:0},
-    {desc:'Cartão de Crédito Esposo', cat:'Empréstimo', tipo:'divida', val:0},
-    {desc:'Cartão de Crédito Esposa', cat:'Empréstimo', tipo:'divida', val:0},
+    {desc:'Cartão de crédito principal', cat:'Empréstimo', tipo:'divida', val:0},
+    {desc:'Segundo cartão de crédito', cat:'Empréstimo', tipo:'divida', val:0},
   ]},
   { id:'investimentos',emoji:'📈', label:'Investimentos', sub:'Poupança, previdência...',             itens:[
     {desc:'Poupança / Reserva', cat:'Investimento', tipo:'saida', val:0},
@@ -20294,6 +20294,8 @@ window.initCrispSeElegivel = function() {
 @media (max-width: 768px) {
   #pwa-install-fab { bottom: calc(60px + env(safe-area-inset-bottom, 0px) + 20px); }
 }
+/* Filanzin some na tela de login (antes cobria o formulário) */
+body:has(#login-screen:not(.hidden)) #fnv-chat-bubble { display: none !important; }
 #fnv-chat-bubble:hover { transform: scale(1.08); box-shadow: 0 6px 28px rgba(108,99,255,.55); }
 #fnv-chat-bubble svg { width: 26px; height: 26px; fill: #fff; }
 #fnv-chat-bubble .fnv-notif {
@@ -20311,6 +20313,10 @@ window.initCrispSeElegivel = function() {
   #fnv-chat-bubble {
     bottom: calc(60px + env(safe-area-inset-bottom, 0px) + 12px);
   }
+}
+/* Espaço no fim da página para o botão do Filanzin não cobrir o último item */
+@media (max-width: 768px) {
+  .content { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)) !important; }
 }
 
 #fnv-chat-box {
