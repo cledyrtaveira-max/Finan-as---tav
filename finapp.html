@@ -3224,7 +3224,7 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
   <nav class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu de navegação">
     <div class="drawer-header">
       <div class="drawer-logo">
-        <div style="width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#4f7fff,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:16px">💰</div>
+        <img src="/icons/icon-192.png" alt="" width="32" height="32" style="display:block;width:32px;height:32px;border-radius:9px;flex-shrink:0">
         <span style="font-size:16px;font-weight:800;background:linear-gradient(135deg,#4f7fff,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Finanvô</span>
       </div>
       <button class="drawer-close" id="drawer-close-btn" onclick="fecharGaveta()" aria-label="Fechar menu">
@@ -5016,12 +5016,13 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.85'; // v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.86'; // v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
-  '🏢 Espaço Empresa: abre direto na Gestão, com barra própria embaixo',
-  '📅 Contas da empresa ganharam agenda do mês, com o que falta pagar e receber',
-  '🧭 Começo guiado para MEI, autônomo ou empresa, com as categorias certas',
-  '🧹 Dentro da Empresa, somem as telas que são só da família',
+  '⚡ Empresa: lance escrevendo uma frase, como "fornecedor sexta 500"',
+  '💬 Empresa: resumo do mês pronto para mandar ao sócio',
+  '📈 Empresa: relatório do ano por categoria e por centro, e arquivo do ano para o contador',
+  '📅 Empresa: o que vence nos próximos 7 dias, em Contas',
+  '💡 A caixa de sugestão ajuda a contar o que aconteceu',
 ];
 
 function verificarVersaoApp(uid) {
@@ -14401,7 +14402,7 @@ window.aceitarConviteFamilia = async function() {
         '<button type="button" class="mes-tab active" data-t="melhoria">✨ Melhoria</button>' +
         '<button type="button" class="mes-tab" data-t="problema">🐞 Problema</button>' +
         '<button type="button" class="mes-tab" data-t="ideia">💭 Ideia</button></div>' +
-      '<textarea id="fnv-fb-texto" maxlength="1000" rows="5" placeholder="Escreva aqui..." style="width:100%;resize:vertical;padding:10px 12px;font-family:inherit;font-size:14px;background:var(--surface2);color:var(--fg1);border:1px solid var(--border2)"></textarea>' +
+      '<textarea id="fnv-fb-texto" maxlength="1000" rows="5" placeholder="O que aconteceu? O que você esperava que acontecesse? Em qual tela?" style="width:100%;resize:vertical;padding:10px 12px;font-family:inherit;font-size:14px;background:var(--surface2);color:var(--fg1);border:1px solid var(--border2)"></textarea>' +
       '<div style="margin-top:8px"><label for="fnv-fb-img" class="btn btn-ghost" style="font-size:12px;cursor:pointer;display:inline-block">📎 Anexar print</label>' +
         '<input id="fnv-fb-img" type="file" accept="image/*" style="display:none"> <span id="fnv-fb-img-nome" style="font-size:12px;color:var(--fg3)"></span></div>' +
       '<div id="fnv-fb-msg" style="font-size:12px;min-height:16px;margin-top:6px;color:var(--fg3)"></div>' +
@@ -14915,7 +14916,14 @@ window.aceitarConviteFamilia = async function() {
     }
     if (!tr && !tc) h += '<div class="gm-sub" style="padding:10px 0">Nenhuma nota ou despesa lançada em ' + G.ano + '.</div>';
     h += '<div class="gm-kpis"><div class="gm-kpi"><span class="gm-sub">Receitas no ano</span><b style="color:#22c55e">' + brl(tr) + '</b></div><div class="gm-kpi"><span class="gm-sub">Custos no ano</span><b style="color:#ef4444">' + brl(tc) + '</b></div><div class="gm-kpi"><span class="gm-sub">Resultado no ano</span><b>' + brl(tr - tc) + '</b></div></div>';
-    h += '<div class="gm-sub">Valores pela data de emissão, como no Resumo.</div><div style="margin-top:12px">' + nav() + '<button class="btn btn-primary" id="gm-csv">📤 Relatório do mês para o contador (CSV)</button></div>';
+    // v5.86 gastos por categoria e resultado por centro no ano (só agrupa os mesmos lançamentos)
+    const doAno = G.notas.filter(n => String(n.emissao || '').startsWith(G.ano + '-'));
+    const pc = {}, pce = {};
+    doAno.forEach(n => { if (!ehReceita(n)) { const k = n.cat || 'Outros'; pc[k] = (pc[k] || 0) + n.valor; } const ce = n.centro || 'Sem centro'; (pce[ce] = pce[ce] || { r: 0, c: 0 }); if (ehReceita(n)) pce[ce].r += n.valor; else pce[ce].c += n.valor; });
+    const ks = Object.keys(pc).sort((a, b) => pc[b] - pc[a]);
+    if (ks.length) { h += '<div class="gm-h">Para onde foi o dinheiro em ' + G.ano + '</div>'; const mx = pc[ks[0]] || 1; h += ks.map(k => '<div class="gm-row" style="flex-wrap:nowrap"><span style="min-width:0;flex:1">' + esc(rotuloCat(k, G.perfil)) + '<div style="height:5px;border-radius:3px;background:#ef4444;opacity:.55;margin-top:4px;width:' + Math.max(3, Math.round(pc[k] / mx * 100)) + '%"></div></span><b>' + brl(pc[k]) + '</b></div>').join(''); }
+    const kc = Object.keys(pce); if (kc.length > 1) h += '<div class="gm-h">Resultado por centro em ' + G.ano + '</div>' + kc.map(k => '<div class="gm-row"><span>' + esc(k) + '</span><b>' + brl(pce[k].r - pce[k].c) + '</b></div>').join('');
+    h += '<div class="gm-sub" style="margin-top:8px">Valores pela data de emissão, como no Resumo.</div><div class="gm-h">Arquivos para o contador</div>' + nav() + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" id="gm-csv">📤 Mês (CSV)</button><button class="btn btn-ghost" id="gm-csv-ano">📤 Ano de ' + G.ano + ' (CSV)</button></div>';
     return h;
   }
   function nav() { return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><button class="btn btn-ghost" data-mes="-1">◀</button><b style="flex:1;text-align:center">' + MESES_G[G.mes] + ' de ' + G.ano + '</b><button class="btn btn-ghost" data-mes="1">▶</button></div>'; }
@@ -14932,8 +14940,30 @@ window.aceitarConviteFamilia = async function() {
     h += '<div class="gm-h">Por centro de custo (obra, local, veículo)</div>';
     const ks = Object.keys(r.porCentro);
     h += ks.length ? ks.map(k => '<div class="gm-row"><span>' + esc(k) + '</span><span><span style="color:#22c55e">' + brl(r.porCentro[k].r) + '</span> / <span style="color:#ef4444">' + brl(r.porCentro[k].c) + '</span> = <b>' + brl(r.porCentro[k].r - r.porCentro[k].c) + '</b></span></div>').join('') : '<div class="gm-sub">Sem lançamentos neste mês.</div>';
-    h += '<div style="margin-top:12px"><button class="btn btn-primary" id="gm-csv">📤 Relatório para o contador (CSV)</button></div>';
+    h += '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" id="gm-socio">💬 Resumo para o sócio</button><button class="btn btn-ghost" id="gm-csv">📤 Para o contador (CSV)</button></div>';
+    if (!G.notas.length) h = '<div class="gm-kpi" style="margin:4px 0 10px;padding:14px"><b style="font-size:15px">Comece pelo primeiro lançamento</b><div class="gm-sub" style="margin:4px 0 10px">Aqui aparecem as receitas, os custos e o resultado do mês. Lance uma nota emitida, uma nota de fornecedor ou uma despesa, ou escreva uma frase como "fornecedor sexta 500".</div>' + (G.pode ? '<button class="btn btn-primary" data-aba="notas">➕ Lançar agora</button>' : '') + '</div>' + h;
     return h;
+  }
+  // v5.86 resumo do mês em texto, para mandar ao sócio ou ao contador (só lê os números que já aparecem na tela)
+  function textoSocio() {
+    const r = gestaoCalcular(G.notas, G.mes, G.ano); const pre = G.ano + '-' + String(G.mes + 1).padStart(2, '0');
+    const ab = G.notas.filter(n => !n.pago && String(n.venc || n.emissao || '').startsWith(pre));
+    const fr = ab.filter(ehReceita).reduce((x, n) => x + n.valor, 0), fp = ab.filter(n => !ehReceita(n)).reduce((x, n) => x + n.valor, 0);
+    const porCat = {}; somaMes(G.notas, G.mes, G.ano).filter(n => !ehReceita(n)).forEach(n => { const c = n.cat || 'Outros'; porCat[c] = (porCat[c] || 0) + n.valor; });
+    const top = Object.keys(porCat).sort((a, b) => porCat[b] - porCat[a]).slice(0, 3);
+    const nome = (window.__ESPACO && window.__ESPACO.nome) || 'Empresa';
+    let t = '📊 ' + nome + ' · ' + MESES_G[G.mes] + ' de ' + G.ano + '\n\n';
+    t += 'Receitas: ' + brl(r.receitas) + '\nCustos e despesas: ' + brl(r.custos) + '\nResultado: ' + brl(r.resultado) + (r.receitas ? ' (margem ' + r.margem.toFixed(1).replace('.', ',') + '%)' : '') + '\n\n';
+    t += 'Falta receber no mês: ' + brl(fr) + '\nFalta pagar no mês: ' + brl(fp) + '\n';
+    if (r.faixa.atrasado[0] || r.faixa.atrasado[1]) t += 'Em atraso: entra ' + brl(r.faixa.atrasado[0]) + ', sai ' + brl(r.faixa.atrasado[1]) + '\n';
+    if (top.length) t += '\nMaiores gastos: ' + top.map(c => c + ' ' + brl(porCat[c])).join(', ') + '\n';
+    return t + '\nFeito no Finanvô';
+  }
+  async function compartilharSocio() {
+    const t = textoSocio();
+    try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(t); mostrarToast('Resumo copiado. É só colar na conversa.', 'success'); }
+    catch (e) { const c = document.getElementById('gm-c'); if (c) { const ta = document.createElement('textarea'); ta.className = 'gm-in'; ta.style.cssText = 'width:100%;height:160px;margin-top:8px'; ta.value = t; c.appendChild(ta); ta.select(); } }
   }
   function linhaConta(n) {
     const rec = ehReceita(n); const atras = !n.pago && (n.venc || n.emissao) < hojeISO();
@@ -14956,6 +14986,11 @@ window.aceitarConviteFamilia = async function() {
       h += '<button class="gm-d' + (k === hj ? ' hj' : '') + (G.dia === k ? ' sel' : '') + '" data-dia="' + k + '"' + (atr ? ' style="border-color:#f59e0b"' : '') + '>' + d + (p ? '<i style="color:#ef4444">−' + Math.round(p).toLocaleString('pt-BR') + '</i>' : '') + (r ? '<i style="color:#22c55e">+' + Math.round(r).toLocaleString('pt-BR') + '</i>' : '') + '</button>';
     }
     h += '</div><div class="gm-sub" style="margin-bottom:4px">Toque num dia para ver só o que vence nele. Borda laranja: dia que já passou com conta em aberto.</div>';
+    // v5.86 próximos 7 dias, para quem vive de caixa curto
+    const d7 = new Date(hj + 'T12:00:00'); d7.setDate(d7.getDate() + 7); const ate = iso(d7);
+    const sem = G.notas.filter(n => !n.pago && (n.venc || n.emissao) >= hj && (n.venc || n.emissao) <= ate);
+    const se = soma(sem.filter(ehReceita)), ss = soma(sem.filter(n => !ehReceita(n)));
+    h += '<div class="gm-row"><span><b>Próximos 7 dias</b><br><span class="gm-sub">' + (sem.length ? sem.length + ' conta(s) vencendo' : 'Nada vence nesta semana') + '</span></span><span><span style="color:#22c55e">+ ' + brl(se) + '</span> &nbsp; <span style="color:#ef4444">− ' + brl(ss) + '</span> &nbsp; <b>' + brl(se - ss) + '</b></span></div>';
     if (G.dia) {
       const l = doMes.filter(n => (n.venc || n.emissao) === G.dia);
       return h + '<div class="gm-h">Vence em ' + G.dia.split('-').reverse().join('/') + ' <button class="btn btn-ghost" data-dia="" style="padding:2px 8px;font-size:11px">ver todas</button></div>' + (l.map(linhaConta).join('') || '<div class="gm-sub">Nada vence neste dia.</div>');
@@ -14966,13 +15001,15 @@ window.aceitarConviteFamilia = async function() {
     const ab = G.notas.filter(n => !n.pago).sort((a, b) => String(a.venc || a.emissao).localeCompare(String(b.venc || b.emissao)));
     const rec = ab.filter(ehReceita), pag = ab.filter(n => !ehReceita(n));
     const tot = l => brl(l.reduce((s, n) => s + n.valor, 0));
-    return '<div class="gm-h">A receber · ' + tot(rec) + '</div>' + (rec.map(linhaConta).join('') || '<div class="gm-sub">Nada em aberto.</div>') +
-      '<div class="gm-h">A pagar · ' + tot(pag) + '</div>' + (pag.map(linhaConta).join('') || '<div class="gm-sub">Nada em aberto.</div>');
+    const vazio = '<div class="gm-sub">Nada em aberto.' + (G.pode ? ' <a href="#" data-aba="notas" style="color:var(--accent)">Lançar uma conta</a>' : '') + '</div>';
+    return '<div class="gm-h">A receber · ' + tot(rec) + '</div>' + (rec.map(linhaConta).join('') || vazio) +
+      '<div class="gm-h">A pagar · ' + tot(pag) + '</div>' + (pag.map(linhaConta).join('') || vazio);
   }
   function vNotas() {
     if (!G.pode) return '<div class="gm-sub">Só sócios e financeiro podem lançar.</div>';
     const cs = G.centros.map(x => '<option>' + esc(x) + '</option>').join('');
-    return '<div class="gm-g"><select class="gm-in" id="gm-tipo"><option value="emitida">Nota emitida (a receber)</option><option value="recebida">Nota recebida (a pagar)</option><option value="despesa">Despesa sem nota (combustível, luz...)</option></select>' +
+    return '<div class="gm-h" style="margin-top:4px">⚡ Lançar por frase</div><div style="display:flex;gap:8px"><input class="gm-in" id="gm-frase" placeholder="Ex.: fornecedor sexta 500" style="flex:1"><button class="btn btn-ghost" id="gm-frase-ok">Preencher</button></div><div class="gm-sub" id="gm-frase-msg" style="margin:4px 0 6px">Escreva quem, quando e quanto. O app preenche o formulário e você confere antes de salvar.</div>' +
+      '<div class="gm-g"><select class="gm-in" id="gm-tipo"><option value="emitida">Nota emitida (a receber)</option><option value="recebida">Nota recebida (a pagar)</option><option value="despesa">Despesa sem nota (combustível, luz...)</option></select>' +
       '<input class="gm-in" id="gm-parte" placeholder="Cliente ou fornecedor"><input class="gm-in" id="gm-num" placeholder="Número da nota"><input class="gm-in" id="gm-val" inputmode="decimal" placeholder="Valor (R$)">' +
       '<label class="gm-sub">Emissão<input class="gm-in" id="gm-em" type="date" value="' + hojeISO() + '" style="width:100%"></label><label class="gm-sub">Vencimento<input class="gm-in" id="gm-ve" type="date" value="' + hojeISO() + '" style="width:100%"></label>' +
       '<select class="gm-in" id="gm-cat">' + optsCat('emitida') + '</select><select class="gm-in" id="gm-cen">' + cs + '</select></div>' +
@@ -14991,6 +15028,37 @@ window.aceitarConviteFamilia = async function() {
     return '<div class="gm-sub" style="margin-bottom:6px">Centros de custo separam o resultado por obra, local físico, veículo ou setor.</div>' + G.centros.map(x => '<div class="gm-row"><span>' + esc(x) + '</span>' + (G.pode && G.centros.length > 1 ? '<button class="btn btn-ghost" data-rc="' + esc(x) + '" style="color:#ef4444">✕</button>' : '') + '</div>').join('') +
       (G.pode ? '<div style="display:flex;gap:8px;margin-top:10px"><input class="gm-in" id="gm-nc" placeholder="Ex.: Obra Centro, Frota, Escritório" style="flex:1"><button class="btn btn-primary" id="gm-ac">Adicionar</button></div>' : '');
   }
+  // v5.86 entende frases como "fornecedor sexta 500", "recebi 1.200 cliente Ana dia 20", "luz 230 amanhã"
+  window.gestaoLerFrase = function(txt, hojeStr) {
+    const sem = a => String(a || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const h = new Date((hojeStr || hojeISO()) + 'T12:00:00');
+    let resto = ' ' + String(txt || '').trim() + ' ', data = '', valor = 0, tipo = 'despesa';
+    const tira = re => { resto = resto.replace(re, ' '); };
+    let m = resto.match(/\s(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s/);
+    if (m) { let a = m[3] ? +m[3] : h.getFullYear(); if (a < 100) a += 2000; const d = new Date(a, +m[2] - 1, +m[1], 12); if (!isNaN(d)) data = iso(d); tira(m[0]); }
+    const ns = sem(resto);
+    if (!data) { const md = ns.match(/\sdia\s(\d{1,2})\s/); if (md) { const d = new Date(h.getFullYear(), h.getMonth(), +md[1], 12); if (d < h && +md[1] !== h.getDate()) d.setMonth(d.getMonth() + 1); data = iso(d); resto = resto.replace(new RegExp('\\s[dD][iI][aA]\\s' + md[1] + '\\s'), ' '); } }
+    if (!data) {
+      if (/\shoje\s/.test(ns)) { data = iso(h); tira(/\shoje\s/i); }
+      else if (/\samanha\s/.test(ns)) { const d = new Date(h); d.setDate(d.getDate() + 1); data = iso(d); tira(/\samanh[aã]\s/i); }
+      else {
+        const dias = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+        for (let i = 0; i < 7; i++) { const re = new RegExp('\\s' + dias[i] + '(-feira)?\\s'); if (re.test(ns)) { const d = new Date(h); let k = (i - h.getDay() + 7) % 7; d.setDate(d.getDate() + k); data = iso(d); const w = ns.match(re)[0].trim(); resto = resto.split(' ').filter(x => sem(x) !== w && sem(x) !== w.replace('-feira', '')).join(' '); resto = ' ' + resto + ' '; break; } }
+      }
+    }
+    const nums = resto.match(/(?:r\$\s*)?\d[\d.]*(?:,\d{1,2})?/gi);
+    if (nums) { const u = nums[nums.length - 1]; const u2 = u.replace(/r\$\s*/i, ''); valor = /^\d{1,3}(\.\d{3})+$/.test(u2) ? +u2.replace(/\./g, '') : numBR(u2); resto = resto.replace(u, ' '); }
+    const n2 = sem(resto);
+    if (/\b(recebi|receber|recebimento|vendi|venda|vendas|cliente|faturei)\b/.test(n2)) tipo = 'emitida';
+    else if (/\b(fornecedor|nota|nf|boleto)\b/.test(n2)) tipo = 'recebida';
+    const pistas = [[/\b(das|simples|iss|icms|imposto|impostos|inss)\b/, 'Impostos'], [/\b(maquininha|taxa|taxas)\b/, 'Taxas de maquininha'], [/\b(aluguel)\b/, 'Aluguel do ponto'], [/\b(luz|energia)\b/, 'Energia'], [/\b(agua)\b/, 'Água'], [/\b(internet|telefone|celular)\b/, 'Internet e telefone'], [/\b(gasolina|combustivel|diesel|etanol)\b/, 'Combustível'], [/\b(contador|contabilidade)\b/, 'Contador'], [/\b(pro-labore|prolabore|pro labore)\b/, 'Pró-labore'], [/\b(folha|salario|salarios)\b/, 'Folha'], [/\b(fornecedor|fornecedores|mercadoria|estoque)\b/, 'Fornecedores'], [/\b(material|materiais)\b/, 'Materiais'], [/\b(marketing|anuncio|propaganda)\b/, 'Marketing'], [/\b(manutencao|conserto)\b/, 'Manutenção']];
+    let cat = ''; for (const [re, c] of pistas) if (re.test(n2)) { cat = c; break; }
+    if (tipo === 'emitida') cat = /\b(servico|servicos)\b/.test(n2) ? 'Serviços prestados' : /\b(venda|vendas|vendi)\b/.test(n2) ? 'Vendas' : '';
+    const fora = /^(recebi|receber|recebimento|vendi|paguei|pagar|pagamento|de|do|da|para|pro|pra|em|no|na|r\$|reais|o|a)$/i;
+    let parte = resto.split(/\s+/).filter(x => x && !fora.test(sem(x))).join(' ').trim();
+    if (parte) parte = parte.charAt(0).toUpperCase() + parte.slice(1);
+    return { tipo, parte: parte.slice(0, 80), valor, venc: data, cat };
+  };
   function numBR(t) { const x = String(t || '').replace(/[^\d,.-]/g, ''); return parseFloat(x.includes(',') ? x.replace(/\./g, '').replace(',', '.') : x) || 0; }
   function ligar(c) {
     c.querySelectorAll('[data-mes]').forEach(b => b.addEventListener('click', () => { G.mes += +b.getAttribute('data-mes'); if (G.mes < 0) { G.mes = 11; G.ano--; } if (G.mes > 11) { G.mes = 0; G.ano++; } G.dia = ''; desenhar(); }));
@@ -15014,7 +15082,22 @@ window.aceitarConviteFamilia = async function() {
     mm('gm-m-voltar', () => { const e = document.getElementById('fnv-emp-voltar'); if (e) { fechar(); e.click(); } });
     const tp = c.querySelector('#gm-tipo'); if (tp) tp.addEventListener('change', () => { const cs = c.querySelector('#gm-cat'); if (cs) cs.innerHTML = optsCat(tp.value); });
     const al = c.querySelector('#gm-aliq'); if (al) al.addEventListener('change', async () => { G.aliq = Math.max(0, Math.min(100, Number(al.value) || 0)); await salvarCfg(); desenhar(); });
-    const csv = c.querySelector('#gm-csv'); if (csv) csv.addEventListener('click', exportar);
+    const csv = c.querySelector('#gm-csv'); if (csv) csv.addEventListener('click', () => exportar());
+    const csvA = c.querySelector('#gm-csv-ano'); if (csvA) csvA.addEventListener('click', () => exportar(true));
+    const so = c.querySelector('#gm-socio'); if (so) so.addEventListener('click', compartilharSocio);
+    const fr = c.querySelector('#gm-frase'), frOk = c.querySelector('#gm-frase-ok');
+    const preencher = () => {
+      const m = c.querySelector('#gm-frase-msg'); const r = gestaoLerFrase(fr.value);
+      if (!(r.valor > 0)) { m.textContent = 'Não achei o valor. Escreva, por exemplo: fornecedor sexta 500.'; return; }
+      const tp = c.querySelector('#gm-tipo'); tp.value = r.tipo; const cs = c.querySelector('#gm-cat'); cs.innerHTML = optsCat(r.tipo);
+      if (r.cat && Array.from(cs.options).some(o => o.value === r.cat)) cs.value = r.cat;
+      c.querySelector('#gm-parte').value = r.parte; c.querySelector('#gm-val').value = String(r.valor.toFixed(2)).replace('.', ',');
+      const ve = r.venc || hojeISO(); c.querySelector('#gm-ve').value = ve; c.querySelector('#gm-em').value = ve < hojeISO() ? ve : hojeISO();
+      const nomeT = { emitida: 'nota emitida (a receber)', recebida: 'nota recebida (a pagar)', despesa: 'despesa' }[r.tipo];
+      m.textContent = '✓ Entendi: ' + nomeT + ', ' + brl(r.valor) + ', vence ' + ve.split('-').reverse().join('/') + '. Confira e toque em Salvar.';
+    };
+    if (frOk) frOk.addEventListener('click', preencher);
+    if (fr) fr.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); preencher(); } });
     c.querySelectorAll('[data-pago]').forEach(b => b.addEventListener('click', async () => { const n = G.notas.find(x => x.id === b.getAttribute('data-pago')); if (!n) return; n.pago = !n.pago; n.pagoEm = n.pago ? hojeISO() : ''; try { await salvarNota(n); } catch (e) { n.pago = !n.pago; mostrarToast('Não consegui salvar.', 'error'); } desenhar(); }));
     c.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => { if (!b.dataset.sim) { b.dataset.sim = '1'; b.textContent = 'Apagar?'; return; } const id = b.getAttribute('data-del'); try { await col().doc(id).delete(); G.notas = G.notas.filter(x => x.id !== id); } catch (e) { mostrarToast('Não consegui apagar.', 'error'); } desenhar(); }));
     const add = c.querySelector('#gm-add'); if (add) add.addEventListener('click', async () => {
@@ -15050,12 +15133,12 @@ window.aceitarConviteFamilia = async function() {
     const ac = c.querySelector('#gm-ac'); if (ac) ac.addEventListener('click', async () => { const v = c.querySelector('#gm-nc').value.trim().slice(0, 40); if (v && !G.centros.includes(v)) { G.centros.push(v); await salvarCfg(); } desenhar(); });
     c.querySelectorAll('[data-rc]').forEach(b => b.addEventListener('click', async () => { G.centros = G.centros.filter(x => x !== b.getAttribute('data-rc')); await salvarCfg(); desenhar(); }));
   }
-  function exportar() {
-    const l = somaMes(G.notas, G.mes, G.ano).sort((a, b) => String(a.emissao).localeCompare(String(b.emissao)));
+  function exportar(anoTodo) {
+    const l = (anoTodo ? G.notas.filter(n => String(n.emissao || '').startsWith(G.ano + '-')) : somaMes(G.notas, G.mes, G.ano)).sort((a, b) => String(a.emissao).localeCompare(String(b.emissao)));
     const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
     let t = '﻿Tipo;Emissão;Vencimento;Número;Cliente/Fornecedor;Categoria;Centro;Valor;Situação\n';
     l.forEach(n => { t += [({ emitida: 'Receita (NF emitida)', recebida: 'Custo (NF recebida)', despesa: 'Despesa' })[n.tipo], n.emissao, n.venc, n.numero, n.parte, n.cat, n.centro, String(n.valor).replace('.', ','), n.pago ? 'Pago/Recebido' : 'Em aberto'].map(q).join(';') + '\n'; });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' })); a.download = 'empresa-' + G.ano + '-' + String(G.mes + 1).padStart(2, '0') + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' })); a.download = 'empresa-' + G.ano + (anoTodo ? '' : '-' + String(G.mes + 1).padStart(2, '0')) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   window.abrirGestaoEmpresa = abrir;
   // v5.85 dentro do espaço Empresa o app abre direto na Gestão (uma vez por abertura; "Planilha completa" fecha)
