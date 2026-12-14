@@ -1093,10 +1093,9 @@ const fbDb   = firebase.firestore();
     <div id="login-plan-area"></div>
 
     <div class="login-footer" style="display:flex;align-items:center;justify-content:space-between;">
-      <span>FINANVÔ · ACESSO PRIVADO</span>
+      <span>FINANVÔ</span>
       <div style="display:flex;align-items:center;gap:8px;">
-        <!-- M34 FIX: link de reset de cache — resolve tela preta por SW antigo -->
-        <a href="reset.html" title="Limpar cache e atualizar" style="background:none;border:none;cursor:pointer;font-size:10px;color:rgba(255,255,255,0.2);font-family:inherit;text-decoration:none;letter-spacing:.5px;" onmouseover="this.style.color='rgba(255,255,255,0.5)'" onmouseout="this.style.color='rgba(255,255,255,0.2)'">↻ reset</a>
+        <!-- O reset de cache saiu do rodapé do login; continua na tela de erro (Limpar cache e recarregar) -->
         <button onclick="alternarTema()" id="tema-btn-login" title="Alternar tema" style="background:none;border:none;cursor:pointer;font-size:16px;padding:2px 4px;opacity:.7;line-height:1;">☀️</button>
       </div>
     </div>
@@ -5015,7 +5014,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.80'; // v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.81'; // v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '♾️ Recorrência "Para sempre" — lançamentos que repetem indefinidamente (24 meses)',
   '📋 Recorrentes Ativos — gerencie e cancele recorrências em Lançamentos → ♾️ Recorrentes',
@@ -5953,7 +5952,8 @@ function navTo(view, el) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('view-' + view).classList.add('active');
-  el.classList.add('active');
+  if (el) el.classList.add('active');
+  bnSincronizarAtivo(view);
 
   const titles = {
     dashboard: ['Controle','Dashboard'],
@@ -5963,6 +5963,7 @@ function navTo(view, el) {
     dividas: ['Planejamento','Dívidas'],
     estrategia: ['Planejamento','Estratégia'],
     ia: ['Planejamento','Análise IA'],
+    checklist: ['Planejamento','Checklist Mensal'],
     metas: ['Planejamento','Metas'],
     projecoes: ['Planejamento','Projeções'],
     exportar: ['Relatórios','Exportar'],
@@ -6080,13 +6081,19 @@ function bnNav(view) {
   if (view === 'simulador') { /* calcSimulador é oninput */ }
 
   // Atualiza estado visual da bottom nav
+  bnSincronizarAtivo(view);
+}
+
+// Marca na barra de baixo a aba da tela aberta. Telas que não estão na
+// barra (abertas pelo menu lateral) acendem o "Mais", para nenhuma aba
+// errada ficar marcada.
+function bnSincronizarAtivo(view) {
   BN_MAIN.forEach(v => {
     const el = document.getElementById('bn-' + v);
     if (el) el.classList.toggle('active', v === view);
   });
   const maisEl = document.getElementById('bn-mais');
-  if (maisEl) maisEl.classList.toggle('active', BN_MORE.includes(view));
-  // Atualiza itens do menu "Mais"
+  if (maisEl) maisEl.classList.toggle('active', !BN_MAIN.includes(view));
   BN_MORE.forEach(v => {
     const el = document.getElementById('bnm-' + v);
     if (el) el.classList.toggle('active', v === view);
@@ -6968,7 +6975,7 @@ function renderDashboard() {
   const saldoAnt = saldoAcumuladoAnterior(mesSelecionado, anoSelecionado);
   const saldoAcum = saldo + saldoAnt;
   if (dhcSaldoD) dhcSaldoD.textContent = brl(saldoAcum);
-  if (dhcSaldoD) dhcSaldoD.style.color = saldoAcum < 0 ? '#ff8080' : '#fff';
+  if (dhcSaldoD) dhcSaldoD.style.color = saldoAcum < 0 ? 'var(--red)' : '';
   // M43: avisa quando há dinheiro sobrando e leva para o plano da IA
   const dashSobra = document.getElementById('dash-sobra');
   if (dashSobra) {
@@ -17345,6 +17352,31 @@ window.fnvAvisoEspaco = function () {
 
 window.coletarDividasIA = coletarDividasIA; // Item 32: a aba Dívidas usa a mesma leitura das Análises
 
+// Os lançamentos guardam o mês por extenso ("Dezembro"), mas o Checklist e o
+// Termômetro trabalham com a sigla ("Dez"). Compara pelas 3 primeiras letras,
+// sem acento, para os dois formatos baterem.
+function fnvMesmoMes(a, b) {
+  const n = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().slice(0, 3);
+  return !!a && !!b && n(a) === n(b);
+}
+function fnvMesCompleto(m) {
+  return MESES.find(x => fnvMesmoMes(x, m)) || m;
+}
+// Mesma leitura de dívidas da aba Dívidas e das Análises: as cadastradas
+// mais as lançadas no mês com categoria Dívida/Empréstimo.
+function fnvDividasDoMes(mes, ano) {
+  const lista = (typeof window.coletarDividasIA === 'function') ? window.coletarDividasIA(fnvMesCompleto(mes), ano) : [];
+  const cad = (typeof loadDividas === 'function') ? loadDividas().filter(d => d.valor > 0) : [];
+  return {
+    ativas: lista.map(d => ({ nome: d.nome, saldo: Number(d.saldo) || 0 })),
+    atrasadas: cad.filter(d => d.status === 'atrasado'),
+    parcelamentos: cad.filter(d => parseInt(d.parcelas) > 1).map(d => ({ nome: d.nome, saldo: Number(d.valor) || 0 })),
+  };
+}
+window.fnvMesmoMes = fnvMesmoMes;
+window.fnvMesCompleto = fnvMesCompleto;
+window.fnvDividasDoMes = fnvDividasDoMes;
+
 // Item 33: diagnóstico para o dono (só números; sem nomes, descrições ou e-mail)
 window.fnvDiagnostico = async function () {
   const mes = (typeof mesSelecionado !== 'undefined') ? mesSelecionado : '';
@@ -19611,16 +19643,17 @@ function ckRender() {
       const mesAtual = _ckMes;
       const anoAtual = _ckAno;
       const lancMes = (appData?.lancamentos || []).filter(l =>
-        l.mes === mesAtual && (l.ano === anoAtual || l.ano === String(anoAtual))
+        fnvMesmoMes(l.mes, mesAtual) && String(l.ano || anoAtual) === String(anoAtual)
       );
       const entradas = lancMes.filter(l => l.tipo === 'entrada').reduce((s,l) => s + parseFloat(l.val||0), 0);
       const saidas   = lancMes.filter(l => l.tipo === 'saida').reduce((s,l) => s + parseFloat(l.val||0), 0);
       const saldo    = entradas - saidas;
       const renda    = parseFloat((appCfg?.periodos||{})[`${anoAtual}/${mesAtual}`]?.rendaMes || entradas || 0);
-      const dividas  = (appCfg?.dividas || []).filter(d => d.status !== 'pago' && parseFloat(d.saldo||0) > 0);
+      const _div = fnvDividasDoMes(mesAtual, anoAtual);
+      const dividas  = _div.ativas;
       const totalDiv = dividas.reduce((s,d) => s + parseFloat(d.saldo||0), 0);
-      const atrasadas = dividas.filter(d => d.status === 'atrasado');
-      const parcelamentos = dividas.filter(d => d.tipo === 'parcelamento' || (d.parcelas && parseInt(d.parcelas) > 1));
+      const atrasadas = _div.atrasadas;
+      const parcelamentos = _div.parcelamentos;
 
       // Reserva de emergência
       let mediaDesp = saidas || renda * 0.8;
@@ -19770,7 +19803,7 @@ function renderPazFinanceira() {
 
   // Lançamentos do mês atual
   const lancMes = (appData?.lancamentos || []).filter(l => {
-    return l.mes === mesAtual && (l.ano === anoAtual || l.ano === String(anoAtual));
+    return fnvMesmoMes(l.mes, mesAtual) && String(l.ano || anoAtual) === String(anoAtual);
   });
 
   const entradas = lancMes.filter(l => l.tipo === 'entrada').reduce((s, l) => s + parseFloat(l.val || 0), 0);
@@ -19786,7 +19819,7 @@ function renderPazFinanceira() {
     const d = new Date(anoAtual, agora.getMonth() - i - 1, 1);
     const m = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][d.getMonth()];
     const a = d.getFullYear();
-    const s = (appData?.lancamentos || []).filter(l => l.mes === m && (l.ano === a || l.ano === String(a)) && l.tipo === 'saida').reduce((acc, l) => acc + parseFloat(l.val || 0), 0);
+    const s = (appData?.lancamentos || []).filter(l => fnvMesmoMes(l.mes, m) && String(l.ano || a) === String(a) && l.tipo === 'saida').reduce((acc, l) => acc + parseFloat(l.val || 0), 0);
     if (s > 0) { totalDespesas3m += s; mesesComDados++; }
   }
   const mediaDesp = mesesComDados > 0 ? totalDespesas3m / mesesComDados : (saidas || rendaMensal * 0.8);
@@ -19802,13 +19835,12 @@ function renderPazFinanceira() {
   if (saldoAcumulado <= 0 && saldoMes > 0) saldoAcumulado = saldoMes * 3;
 
   // Dívidas ativas
-  const dividasAtivas = (appCfg?.dividas || []).filter(d => d.status !== 'pago' && parseFloat(d.saldo || 0) > 0);
+  const _divPaz = fnvDividasDoMes(mesAtual, anoAtual);
+  const dividasAtivas = _divPaz.ativas;
   const totalDividas  = dividasAtivas.reduce((s, d) => s + parseFloat(d.saldo || 0), 0);
 
-  // Parcelamentos (dívidas com tipo parcela ou com parcelas > 1)
-  const parcelamentos = dividasAtivas.filter(d =>
-    d.tipo === 'parcelamento' || (d.parcelas && parseInt(d.parcelas) > 1)
-  );
+  // Parcelamentos (dívidas cadastradas com mais de 1 parcela)
+  const parcelamentos = _divPaz.parcelamentos;
   const totalParcelamentos = parcelamentos.reduce((s, d) => s + parseFloat(d.saldo || 0), 0);
 
   // ── Avalia cada critério ──────────────────────────────────────
@@ -20690,6 +20722,15 @@ body{ background:radial-gradient(1200px 600px at 85% -10%, rgba(34,211,238,.07),
   box-shadow:var(--fnv-glow);
 }
 :root[data-theme="light"] .kpi-card,:root[data-theme="light"] .sfam-card,:root[data-theme="light"] .divida-card,:root[data-theme="light"] .dash-header-card,:root[data-theme="light"] .cat-alerta-card,:root[data-theme="light"] .semaforo-box,:root[data-theme="light"] .div-card,:root[data-theme="light"] .user-card{ background:var(--surface) }
+/* Card do topo do Painel: o fundo agora segue o tema (var(--surface)), então
+   o texto também segue. Antes o texto era sempre branco e sumia no tema claro. */
+.dash-header-card .dhc-greeting-sub,.dash-header-card .dhc-greeting-hi,.dash-header-card .dhc-saldo-label{ color:var(--fg2) }
+.dash-header-card .dhc-greeting-name,.dash-header-card .dhc-saldo-val{ color:var(--fg1) }
+.dash-header-card .dhc-saldo-val.negativo{ color:var(--red) }
+.dash-header-card .dhc-avatar{ color:var(--fg1) }
+.dash-header-card .dhc-ctrl-btn{ background:var(--surface2); border-color:var(--border); color:var(--fg1) }
+.dash-header-card .dhc-ctrl-btn:hover{ background:var(--border) }
+.dash-header-card #dhc-saldo-acum{ color:var(--fg2)!important }
 .kpi-card:hover,.sfam-card:hover{ transform:translateY(-2px); border-color:var(--border2) }
 .lanc-item{ border-radius:var(--fnv-r-sm) }
 .lanc-icon{ border-radius:12px }
