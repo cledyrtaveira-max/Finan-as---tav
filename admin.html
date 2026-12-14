@@ -913,6 +913,10 @@ select.search-input{cursor:pointer;}
         <div class="section-title">Informações do Sistema</div>
         <div class="card" style="max-width:420px;display:flex;flex-direction:column;gap:10px">
           <div style="display:flex;justify-content:space-between;font-size:13px">
+            <span style="color:var(--fg3)">Versão do app no ar</span>
+            <span id="cfg-versao-app">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px">
             <span style="color:var(--fg3)">Projeto Firebase</span>
             <span>finanvo-4e9e0</span>
           </div>
@@ -2839,6 +2843,16 @@ function toast(msg, err=false) {
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 3000);
 }
+</script>
+<script>
+// Mostra na aba Config qual versão do app está no ar
+(function(){
+  fetch('/finapp.html?_=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
+    const m = t.match(/APP_VERSION\s*=\s*'([^']+)'/);
+    const el = document.getElementById('cfg-versao-app');
+    if (el && m) el.textContent = m[1];
+  }).catch(() => {});
+})();
 </script>
 </body>
 </html>

@@ -919,7 +919,7 @@ const fbDb   = firebase.firestore();
   box-shadow: 0 0 0 3px rgba(79,127,255,0.1);
   background: rgba(79,127,255,0.04);
 }
-.login-field input::placeholder { color: #252c3f }
+.login-field input::placeholder { color: #6b7a99 }
 .login-eye {
   /* I13 FIX: área de toque mínima 44×44px */
   position: absolute; right: 4px; bottom: 4px;
@@ -4232,7 +4232,7 @@ Abraços!</div>
           <div style="margin-bottom:20px;padding:14px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:12px">
             <div class="section-title" style="margin-bottom:10px">🏠 Perfil da família</div>
             <div style="display:flex;align-items:center;gap:10px">
-              <input id="cfg-nome-familia" type="text" placeholder="Ex: Taveira" maxlength="30"
+              <input id="cfg-nome-familia" type="text" placeholder="Ex: Silva" maxlength="30"
                 style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--fg1);font-size:14px;outline:none"
                 onkeydown="if(event.key==='Enter')salvarNomeFamilia()"
               />
@@ -5014,7 +5014,7 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.83'; // v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.84'; // v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '✅ Checklist Mensal e Termômetro agora usam seus lançamentos e dívidas de verdade',
   '☀️ Topo do Painel fica legível no tema claro',
@@ -10327,8 +10327,8 @@ function getDefaultPendentes() {
     { id:'dp2', grupo:'💳 Cartões de Crédito', nome:'Segundo cartão',      total:0, urgencia:'atencao', obs:'Adicione o valor da fatura' },
     { id:'dp3', grupo:'🏦 Empréstimos',        nome:'Empréstimo Banco',    total:0, urgencia:'atencao', obs:'Adicione o saldo devedor' },
     { id:'dp4', grupo:'🏦 Empréstimos',        nome:'Crédito Pessoal',     total:0, urgencia:'ok',      obs:'Adicione o saldo devedor' },
-    { id:'dp5', grupo:'🏠 Financiamentos',     nome:'Financiamento Casa',  total:0, urgencia:'ok',      obs:'Adicione o saldo devedor' },
-    { id:'dp6', grupo:'🚗 Financiamentos',     nome:'Financiamento Carro', total:0, urgencia:'ok',      obs:'Adicione o saldo devedor' },
+    { id:'dp5', grupo:'🏠 Financiamento da casa', nome:'Financiamento Casa',  total:0, urgencia:'ok',      obs:'Adicione o saldo devedor' },
+    { id:'dp6', grupo:'🚗 Financiamento do carro', nome:'Financiamento Carro', total:0, urgencia:'ok',      obs:'Adicione o saldo devedor' },
     { id:'dp7', grupo:'👥 Dívidas Pessoais',   nome:'Dívida Pessoal 1',    total:0, urgencia:'ok',      obs:'Adicione o valor e o credor' },
     { id:'dp8', grupo:'📋 Impostos',           nome:'IPVA',                total:0, urgencia:'atencao', obs:'Adicione o valor do ano' },
     { id:'dp9', grupo:'📋 Impostos',           nome:'IPTU',                total:0, urgencia:'atencao', obs:'Adicione o valor do ano' },
