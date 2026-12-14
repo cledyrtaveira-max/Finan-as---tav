@@ -3292,6 +3292,9 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
         <div class="nav-item" onclick="navTo('config',this);fecharGaveta()">
           <span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.22 4.22l1.42 1.42M14.36 14.36l1.42 1.42M4.22 15.78l1.42-1.42M14.36 5.64l1.42-1.42"/></svg></span> Configurações
         </div>
+        <div class="nav-item" id="drawer-sugestao" style="display:none" onclick="fecharGaveta();window.fnvAbrirSugestao&&window.fnvAbrirSugestao()">
+          <span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 14h6M8 17h4M10 2a5 5 0 00-3 9c.6.5 1 1.2 1 2h4c0-.8.4-1.5 1-2a5 5 0 00-3-9z"/></svg></span> Enviar sugestão
+        </div>
         <div class="nav-item" onclick="mostrarInstalacao();fecharGaveta()">
           <span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="1" width="8" height="14" rx="2"/><path d="M9 15v3M7 18h6M10 5v4M8 7l2 2 2-2"/></svg></span> Instalar App
         </div>
@@ -4469,6 +4472,9 @@ Abraços!</div>
     <span class="bn-icon"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2v3M13 2v3"/></svg></span>
     <span>Mês</span>
   </div>
+  <button type="button" class="bn-item bn-novo" id="bn-novo" onclick="fnvAbrirMais()" aria-label="Novo: lançar, Filanzin e mais">
+    <span class="bn-novo-btn"><svg width="24" height="24" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg><i class="bn-novo-dot"></i></span>
+  </button>
   <div class="bn-item" id="bn-lancamentos" onclick="bnNav('lancamentos')">
     <span class="bn-icon"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h10M5 10h10M5 14h6"/></svg></span>
     <span>Lançamentos</span>
@@ -5016,13 +5022,11 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.86'; // v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.87'; // v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
-  '⚡ Empresa: lance escrevendo uma frase, como "fornecedor sexta 500"',
-  '💬 Empresa: resumo do mês pronto para mandar ao sócio',
-  '📈 Empresa: relatório do ano por categoria e por centro, e arquivo do ano para o contador',
-  '📅 Empresa: o que vence nos próximos 7 dias, em Contas',
-  '💡 A caixa de sugestão ajuda a contar o que aconteceu',
+  '➕ No celular, um botão de mais no meio da barra de baixo: lançar gasto, entrada ou dívida, falar com o Filanzin e mais',
+  '🧹 Sem botões flutuantes por cima dos campos e do menu',
+  '💡 Enviar sugestão e Instalar app ficam no botão de mais e no menu',
 ];
 
 function verificarVersaoApp(uid) {
@@ -14503,6 +14507,8 @@ window.aceitarConviteFamilia = async function() {
     document.body.appendChild(b);
   }
   window._atualizarBotaoFeedback = botao;
+  window.fnvAbrirSugestao = abrir; // v5.87 aberto pelo botão de mais e pelo menu
+  window.fnvSugestaoAtiva = ativo;
   setInterval(() => { try { botao(); } catch(e) {} }, 3000);
   setInterval(() => { try { if (document.getElementById('fnv-fb-btn') && !document.hidden) minhas(false); } catch(e) {} }, 120000);
   setTimeout(() => { try { if (document.getElementById('fnv-fb-btn')) minhas(false); } catch(e) {} }, 8000);
@@ -14743,6 +14749,8 @@ window.aceitarConviteFamilia = async function() {
       botao(); barra();
     } catch (e) {}
   }, 1500);
+  window.fnvAbrirEspaco = abrir; // v5.87 aberto pelo botão de mais
+  window.fnvEspacoLigado = ligado;
 })();
 
 // ── Gestão da empresa (item 23): notas fiscais, contas a pagar/receber, fluxo de caixa, resultado, centros, impostos, contador ──
@@ -20987,5 +20995,95 @@ input:focus,select:focus,textarea:focus{ outline:none; border-color:var(--accent
 .login-eyebrow{ color:var(--accent2)!important }
 #tab-entrar{ background:var(--fnv-grad)!important }
 </style>
+
+<!-- v5.87 Botão de mais na barra de baixo (celular): junta o que antes eram botões flutuantes -->
+<style>
+.bn-novo{flex:0 0 58px;background:none;border:0;padding:0;font:inherit;-webkit-tap-highlight-color:transparent}
+.bn-novo-btn{position:relative;width:46px;height:46px;margin-top:-20px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(79,127,255,.45);border:4px solid var(--bg)}
+.bn-novo:focus-visible .bn-novo-btn{outline:2px solid var(--accent);outline-offset:2px}
+.bn-novo-dot{position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#ef4444;border:2px solid var(--bg);display:none}
+.bn-novo-dot.on{display:block}
+.bottom-nav .bn-item:not(.bn-novo)>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media (max-width:640px){
+  body.fnv-um-botao #fnv-fb-btn,body.fnv-um-botao #fnv-esp-btn,body.fnv-um-botao #pwa-install-fab,body.fnv-um-botao #fnv-chat-bubble{display:none!important}
+}
+#fnv-mais-ov{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+#fnv-mais-sh{width:min(560px,100vw);background:var(--surface);color:var(--fg1);border-radius:20px 20px 0 0;padding:10px 14px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.3);font-family:Inter,system-ui,sans-serif;animation:fnvMaisIn .2s ease}
+@keyframes fnvMaisIn{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#fnv-mais-sh{animation:none}}
+#fnv-mais-sh .fm-grab{width:38px;height:4px;border-radius:4px;background:var(--border2);margin:0 auto 12px}
+#fnv-mais-sh .fm-tit{font-size:15px;font-weight:700;margin:0 0 12px}
+#fnv-mais-sh .fm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#fnv-mais-sh button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#fnv-mais-sh .fm-op{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:84px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface2);font-size:14px;font-weight:600;text-align:left}
+#fnv-mais-sh .fm-op:active,#fnv-mais-sh .fm-row:active{transform:scale(.98)}
+#fnv-mais-sh .fm-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px}
+#fnv-mais-sh .fm-rows{margin-top:10px;border-top:1px solid var(--border)}
+#fnv-mais-sh .fm-row{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 2px;border:0;border-bottom:1px solid var(--border);background:none;font-size:14px;text-align:left}
+#fnv-mais-sh .fm-row:last-child{border-bottom:0}
+#fnv-mais-sh .fm-row .fm-ic{width:30px;height:30px;font-size:15px}
+#fnv-mais-sh .fm-row span:last-child{margin-left:auto;color:var(--fg3)}
+#fnv-mais-sh .fm-fechar{display:block;margin:12px auto 0;width:48px;height:48px;border-radius:50%;border:0;background:var(--fg1);color:var(--surface);font-size:24px;line-height:1}
+</style>
+<script>
+(function() {
+  function noEmpresa() { return !!window.__ESPACO; }
+  function fechar() { const o = document.getElementById('fnv-mais-ov'); if (o) o.remove(); document.removeEventListener('keydown', tecla); }
+  function tecla(e) { if (e.key === 'Escape') fechar(); }
+  function instalado() { try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) { return false; } }
+  const OPS = [
+    ['gasto', 'Lançar gasto', '#dc2626', '↓', function() { abrirModal('saida'); }],
+    ['entrada', 'Lançar entrada', '#16a34a', '↑', function() { abrirModal('entrada'); }],
+    ['divida', 'Pagar dívida', '#ea580c', '💳', function() { abrirModal('divida'); }],
+    ['ia', 'Perguntar ao Filanzin', '#7c3aed', '💬', function() { if (typeof window.fnvToggleChat === 'function') window.fnvToggleChat(); }],
+  ];
+  window.fnvAbrirMais = function() {
+    if (document.getElementById('fnv-mais-ov')) { fechar(); return; }
+    if (typeof fecharBnMenu === 'function') fecharBnMenu();
+    const rows = [];
+    try { if (window.fnvEspacoLigado && window.fnvEspacoLigado()) rows.push(['espaco', 'Trocar de espaço', '#0e7490', '🏢']); } catch (e) {}
+    try { if (window.fnvSugestaoAtiva && window.fnvSugestaoAtiva()) rows.push(['sugestao', 'Enviar sugestão', '#ca8a04', '💡']); } catch (e) {}
+    if (!instalado()) rows.push(['instalar', 'Instalar o app no celular', '#4f7fff', '📲']);
+    const o = document.createElement('div');
+    o.id = 'fnv-mais-ov';
+    o.innerHTML = '<div id="fnv-mais-sh" role="dialog" aria-modal="true" aria-label="O que você quer fazer?">' +
+      '<div class="fm-grab"></div><div class="fm-tit">O que você quer fazer?</div><div class="fm-grid">' +
+      OPS.map(function(op) { return '<button type="button" class="fm-op" data-op="' + op[0] + '"><span class="fm-ic" style="background:' + op[2] + '">' + op[3] + '</span>' + op[1] + '</button>'; }).join('') +
+      '</div>' + (rows.length ? '<div class="fm-rows">' + rows.map(function(r) { return '<button type="button" class="fm-row" data-op="' + r[0] + '"><span class="fm-ic" style="background:' + r[2] + '">' + r[3] + '</span>' + r[1] + '<span>›</span></button>'; }).join('') + '</div>' : '') +
+      '<button type="button" class="fm-fechar" aria-label="Fechar">×</button></div>';
+    o.addEventListener('click', function(e) {
+      if (e.target === o || e.target.closest('.fm-fechar')) { fechar(); return; }
+      const b = e.target.closest('[data-op]');
+      if (!b) return;
+      const id = b.getAttribute('data-op');
+      fechar();
+      try {
+        const op = OPS.find(function(x) { return x[0] === id; });
+        if (op) op[4]();
+        else if (id === 'espaco' && window.fnvAbrirEspaco) window.fnvAbrirEspaco();
+        else if (id === 'sugestao' && window.fnvAbrirSugestao) window.fnvAbrirSugestao();
+        else if (id === 'instalar' && typeof mostrarInstalacao === 'function') mostrarInstalacao();
+      } catch (err) { console.warn('botão de mais', err); }
+    });
+    document.body.appendChild(o);
+    document.addEventListener('keydown', tecla);
+    const primeiro = o.querySelector('.fm-op'); if (primeiro) primeiro.focus();
+  };
+  // Some com os botões flutuantes no celular fora do espaço Empresa (lá a barra é outra e o botão do Espaço continua),
+  // mostra Enviar sugestão no menu para quem tem a caixa ligada e acende o ponto do mais quando o Filanzin tem aviso.
+  function sincronizar() {
+    try {
+      const logado = typeof usuarioAtivo !== 'undefined' && !!usuarioAtivo;
+      document.body.classList.toggle('fnv-um-botao', logado && !noEmpresa());
+      const ds = document.getElementById('drawer-sugestao');
+      if (ds) ds.style.display = (window.fnvSugestaoAtiva && window.fnvSugestaoAtiva()) ? '' : 'none';
+      const n = document.getElementById('fnv-notif'), dot = document.querySelector('#bn-novo .bn-novo-dot');
+      if (dot) dot.classList.toggle('on', !!(n && n.classList.contains('show')));
+    } catch (e) {}
+  }
+  setInterval(sincronizar, 1500);
+  sincronizar();
+})();
+</script>
 </body>
 </html>
