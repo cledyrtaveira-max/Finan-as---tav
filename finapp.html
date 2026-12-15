@@ -4472,8 +4472,9 @@ Abraços!</div>
     <span class="bn-icon"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2v3M13 2v3"/></svg></span>
     <span>Mês</span>
   </div>
-  <button type="button" class="bn-item bn-novo" id="bn-novo" onclick="fnvAbrirMais()" aria-label="Novo: lançar, Filanzin e mais">
-    <span class="bn-novo-btn"><svg width="24" height="24" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg><i class="bn-novo-dot"></i></span>
+  <button type="button" class="bn-item bn-novo" id="bn-novo" onclick="fnvAbrirMais()" aria-label="Lançar, Filanzin e mais">
+    <span class="bn-novo-btn"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg><i class="bn-novo-dot"></i></span>
+    <span class="bn-novo-txt">Lançar</span>
   </button>
   <div class="bn-item" id="bn-lancamentos" onclick="bnNav('lancamentos')">
     <span class="bn-icon"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h10M5 10h10M5 14h6"/></svg></span>
@@ -5022,11 +5023,11 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.87'; // v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.88'; // v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
-  '➕ No celular, um botão de mais no meio da barra de baixo: lançar gasto, entrada ou dívida, falar com o Filanzin e mais',
-  '🧹 Sem botões flutuantes por cima dos campos e do menu',
-  '💡 Enviar sugestão e Instalar app ficam no botão de mais e no menu',
+  '➕ O botão do meio da barra de baixo agora mostra o nome Lançar',
+  '👨‍👩‍👧 O modo família virou uma etiqueta pequena no topo e não cobre mais a tela',
+  '🏆 As conquistas de dinheiro guardado contam só o que está em investimentos e objetivos',
 ];
 
 function verificarVersaoApp(uid) {
@@ -6217,8 +6218,10 @@ const GAME_BADGES = [
   { id:'streak30', nome:'Hábito formado',      desc:'30 dias seguidos cuidando das finanças', cor:'#DC2626', g:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3M16 6h3a3 3 0 0 1-3 3M12 13v4M9 20h6"/>', ok:c => c.best >= 30 },
   { id:'azul1',    nome:'Mês no azul',         desc:'Fechou um mês com sobra',                cor:'#16A34A', g:'<path d="M4 12l5 5L20 6"/>', ok:c => c.mesesAzuis >= 1 },
   { id:'azul3',    nome:'Trimestre no azul',   desc:'3 meses seguidos com sobra',             cor:'#059669', g:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>', ok:c => c.mesesAzuis >= 3 },
-  { id:'sobra1k',  nome:'Primeiro mil',        desc:'R$ 1.000 de saldo acumulado',            cor:'#CA8A04', g:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M14.5 9.5H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5"/>', ok:c => c.acum >= 1000 },
-  { id:'sobra5k',  nome:'Cinco mil guardados', desc:'R$ 5.000 de saldo acumulado',            cor:'#B45309', g:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M14.5 9.5H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5"/>', ok:c => c.acum >= 5000 },
+  // v5.88: contam só o que está guardado de verdade (investimentos + objetivos). Antes usavam o saldo acumulado,
+  // que conta a renda informada mesmo sem nada guardado. 'rever' tira a conquista se ela não vale mais.
+  { id:'sobra1k',  nome:'Primeiro mil',        desc:'R$ 1.000 guardados em investimentos ou objetivos', cor:'#CA8A04', g:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M14.5 9.5H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5"/>', ok:c => c.guardado >= 1000, rever:true },
+  { id:'sobra5k',  nome:'Cinco mil guardados', desc:'R$ 5.000 guardados em investimentos ou objetivos', cor:'#B45309', g:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M14.5 9.5H11a1.5 1.5 0 0 0 0 3h2a1.5 1.5 0 0 1 0 3H9.5"/>', ok:c => c.guardado >= 5000, rever:true },
   { id:'objetivo', nome:'Sonho no papel',      desc:'Criou um objetivo em Estratégia',        cor:'#DB2777', g:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', ok:c => c.nObjetivos >= 1 },
   { id:'investidor', nome:'Investidor',        desc:'Cadastrou o primeiro investimento',      cor:'#0D9488', g:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', ok:c => c.nInvest >= 1 }
 ];
@@ -6340,10 +6343,11 @@ function _gameContexto(st) {
   let acum = 0;
   try { acum = saldoAcumuladoAnterior(MESES[mi], ano) + getDadosPeriodo(MESES[mi], ano).saldo; } catch(e) {}
   let nObjetivos = 0, nInvest = 0;
-  try { nObjetivos = (loadObjetivos() || []).length; } catch(e) {}
-  try { nInvest = (loadInvestimentos() || []).length; } catch(e) {}
+  let guardado = 0;
+  try { const ob = loadObjetivos() || []; nObjetivos = ob.length; guardado += ob.reduce((s, o) => s + (Number(o && o.atual) || 0), 0); } catch(e) {}
+  try { const iv = loadInvestimentos() || []; nInvest = iv.length; guardado += iv.reduce((s, i) => s + (Number(i && (i.atual || i.aplicado)) || 0), 0); } catch(e) {}
   const temRenda = Object.values(appCfg.periodos || {}).some(p => p && parseFloat(p.rendaMes) > 0);
-  return { nLanc: (appData.lancamentos || []).length, temRenda, best: st.best || 0, mesesAzuis, acum, nObjetivos, nInvest };
+  return { nLanc: (appData.lancamentos || []).length, temRenda, best: st.best || 0, mesesAzuis, acum, guardado, nObjetivos, nInvest };
 }
 
 // ── Atualização (chamada a cada render do Dashboard) ──
@@ -6367,6 +6371,7 @@ function gameAtualizar() {
     mudou = true; streakSubiu = st.streak > 1;
   }
   const ctx = _gameContexto(st);
+  GAME_BADGES.forEach(b => { if (b.rever && st.badges[b.id] && !b.ok(ctx)) { delete st.badges[b.id]; mudou = true; } });
   const novas = GAME_BADGES.filter(b => !st.badges[b.id] && b.ok(ctx));
   novas.forEach(b => { st.badges[b.id] = Date.now(); });
   if (novas.length) mudou = true;
@@ -15348,16 +15353,25 @@ renderConfig = function() {
 
 // ── Mostrar badge no topo do app quando em família ───────────────
 function renderBadgeFamilia() {
+  // v5.88: era uma faixa fixa por cima do topo da tela; agora é uma etiqueta no lugar do título pequeno do topo
   let badge = document.getElementById('familia-badge-topo');
   const fam = getFamiliaCodigo();
-  if (!fam) { if (badge) badge.remove(); return; }
-  if (!badge) {
-    badge = document.createElement('div');
+  const bc = document.getElementById('breadcrumb');
+  if (!fam) { if (badge) badge.remove(); if (bc) bc.style.display = ''; return; }
+  if (!bc || !bc.parentNode) return;
+  if (!badge || badge.parentNode !== bc.parentNode) {
+    if (badge) badge.remove();
+    badge = document.createElement('button');
+    badge.type = 'button';
     badge.id = 'familia-badge-topo';
-    badge.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999;background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff;font-size:11px;font-weight:700;text-align:center;padding:4px 8px;letter-spacing:.5px';
-    document.body.prepend(badge);
+    badge.className = 'fam-pill';
+    badge.onclick = function() { try { bnNav('config'); } catch(e) {} };
+    bc.parentNode.insertBefore(badge, bc);
   }
-  badge.innerHTML = `👨‍👩‍👧 MODO FAMÍLIA ATIVO · ${fam} · <span onclick="bnNav('config')" style="cursor:pointer;text-decoration:underline">Gerenciar</span>`;
+  bc.style.display = 'none';
+  badge.textContent = '👨‍👩‍👧 Família · ' + fam;
+  badge.title = 'Modo família ativo. Toque para gerenciar.';
+  badge.setAttribute('aria-label', 'Modo família ativo, ' + fam + '. Toque para gerenciar.');
 }
 
 // ── Inicializar: verificar se usuário está em família ────────────
@@ -20999,7 +21013,11 @@ input:focus,select:focus,textarea:focus{ outline:none; border-color:var(--accent
 <!-- v5.87 Botão de mais na barra de baixo (celular): junta o que antes eram botões flutuantes -->
 <style>
 .bn-novo{flex:0 0 58px;background:none;border:0;padding:0;font:inherit;-webkit-tap-highlight-color:transparent}
-.bn-novo-btn{position:relative;width:46px;height:46px;margin-top:-20px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(79,127,255,.45);border:4px solid var(--bg)}
+.bn-novo-txt{font-size:11px;font-weight:700;color:var(--accent);white-space:nowrap}
+.fam-pill{align-self:flex-start;display:inline-block;max-width:100%;padding:1px 8px;border:0;border-radius:99px;background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff;font-family:inherit;font-size:10px;font-weight:700;line-height:1.6;letter-spacing:.3px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v5.88 topo abaixo da barra de status no app instalado (iPhone com a tela inteira) */
+.topbar{padding-top:env(safe-area-inset-top,0px);height:calc(var(--header-h) + env(safe-area-inset-top,0px))}
+.bn-novo-btn{position:relative;width:42px;height:42px;margin-top:-18px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(79,127,255,.45);border:4px solid var(--bg)}
 .bn-novo:focus-visible .bn-novo-btn{outline:2px solid var(--accent);outline-offset:2px}
 .bn-novo-dot{position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#ef4444;border:2px solid var(--bg);display:none}
 .bn-novo-dot.on{display:block}
