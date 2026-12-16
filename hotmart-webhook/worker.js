@@ -181,6 +181,8 @@ export default {
 // O app chama POST /ativar-pendente com { idToken } após login.
 // O worker verifica o token, lê planos_pendentes e aplica o plano.
 async function handleAtivarPendente(request, env) {
+  // Antes este nome não existia e a rota quebrava em toda chamada (o app via erro).
+  const CORS_HEADERS = corsHeaders(request);
   let body;
   try { body = await request.json(); } catch {
     return new Response('Invalid JSON', { status: 400, headers: CORS_HEADERS });
@@ -225,6 +227,7 @@ async function handleAtivarPendente(request, env) {
         status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }
       });
     }
+    if (!r2.ok) throw new Error('Falha ao ler o plano pendente (HTTP ' + r2.status + ')');
     const d2 = await r2.json();
     const plano = d2.fields?.plano?.stringValue;
     if (!plano || plano === 'gratuito') {
@@ -336,6 +339,9 @@ async function setPlano(env, email, plano, compra) {
     headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: [email] })
   });
+  // Se a busca da conta falhar, devolve erro para a Hotmart reenviar o aviso
+  // (antes seguia como se a pessoa não tivesse conta).
+  if (!r1.ok) throw new Error('Falha ao buscar a conta (HTTP ' + r1.status + ')');
   const d1 = await r1.json();
   const uid = d1.users?.[0]?.localId;
 
@@ -355,11 +361,13 @@ async function setPlano(env, email, plano, compra) {
 
   if (uid) {
     // Usuário já tem conta — atualiza direto
-    await fetch(`https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${uid}?${maskQuery}`, {
+    const rPerfil = await fetch(`https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${uid}?${maskQuery}`, {
       method: 'PATCH',
       headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
       body: JSON.stringify({ fields })
     });
+    // Só responde OK para a Hotmart se o plano foi gravado de verdade; senão ela reenvia.
+    if (!rPerfil.ok) throw new Error('Falha ao gravar o plano no perfil (HTTP ' + rPerfil.status + ')');
 
     // ── PEN-02: Atualizar planoDono em familias onde este usuário é dono ──
     // Busca todas as famílias onde donoUid == uid e atualiza planoDono
@@ -367,11 +375,12 @@ async function setPlano(env, email, plano, compra) {
   } else {
     // Usuário ainda não criou conta — salva como pendente
     const key = email.toLowerCase().replace(/[.@]/g, '_');
-    await fetch(`https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/planos_pendentes/${key}`, {
+    const rPend = await fetch(`https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/planos_pendentes/${key}`, {
       method: 'PATCH',
       headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
       body: JSON.stringify({ fields: { ...fields, email: { stringValue: email } } })
     });
+    if (!rPend.ok) throw new Error('Falha ao gravar o plano pendente (HTTP ' + rPend.status + ')');
   }
 }
 
