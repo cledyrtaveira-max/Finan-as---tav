@@ -120,6 +120,26 @@ export default {
     const ATIVAR   = ['PURCHASE_APPROVED','PURCHASE_COMPLETE','SUBSCRIPTION_REACTIVATED','PURCHASE_REACTIVATED'];
     const CANCELAR = ['PURCHASE_CANCELED','PURCHASE_REFUNDED','SUBSCRIPTION_CANCELLATION','PURCHASE_CHARGEBACK'];
 
+    // ── Pacote extra de IA (compra avulsa): soma conversas no saldo da pessoa ──
+    // O produto é configurado no painel admin (admin_config/pacoteIA: produtoId, qtd, ativo).
+    try {
+      const idsPac = [produto?.id, produto?.ucode].filter(x => x !== undefined && x !== null && x !== '').map(String);
+      if (idsPac.length) {
+        const cfgPac = await lerPacoteIA(env);
+        if (cfgPac && cfgPac.produtoId && idsPac.includes(cfgPac.produtoId)) {
+          if (evento === 'PURCHASE_APPROVED' || evento === 'PURCHASE_COMPLETE') {
+            await creditarPacoteIA(env, email, cfgPac.qtd, compra?.transaction || '');
+          } else if (evento === 'PURCHASE_REFUNDED' || evento === 'PURCHASE_CHARGEBACK') {
+            await creditarPacoteIA(env, email, -cfgPac.qtd, (compra?.transaction || '') + '-estorno');
+          }
+          return new Response('OK - pacote de IA', { status: 200 });
+        }
+      }
+    } catch (e) {
+      console.error('pacote IA:', e.message);
+      return new Response('Erro: ' + e.message, { status: 500 });
+    }
+
     // Detectar plano pelo ID do produto (mais confiável que pelo nome)
     const MAPA_PRODUTO = {
       'U108262502C': 'pro',      // Básico
@@ -215,12 +235,13 @@ async function handleAtivarPendente(request, env) {
 
     // Aplicar plano no perfil do usuário
     const planoExpira = d2.fields?.planoExpira?.stringValue || null;
-    const maskFields = ['plano', 'planoAtualizadoEm', 'planoExpira'];
+    const maskFields = ['plano', 'planoAtualizadoEm', 'planoExpira', 'origemPlano'];
     const maskQuery  = maskFields.map(f => `updateMask.fieldPaths=${f}`).join('&');
     const fields = {
       plano:             { stringValue: plano },
       planoAtualizadoEm: { stringValue: new Date().toISOString() },
-      planoExpira:       planoExpira ? { stringValue: planoExpira } : { nullValue: null }
+      planoExpira:       planoExpira ? { stringValue: planoExpira } : { nullValue: null },
+      origemPlano:       { stringValue: 'hotmart' } // plano pendente só nasce de compra real
     };
 
     const rPerfil = await fetch(
@@ -264,6 +285,48 @@ async function verifyFirebaseToken(idToken, projectId) {
   } catch { return null; }
 }
 
+const FS_BASE = env => `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents`;
+
+async function lerPacoteIA(env) {
+  const token = await getToken(env);
+  const r = await fetch(FS_BASE(env) + '/admin_config/pacoteIA', { headers: { 'Authorization': 'Bearer ' + token } });
+  if (!r.ok) return null; // sem configuração: tudo segue como antes
+  const f = (await r.json()).fields || {};
+  const ativo = f.ativo ? f.ativo.booleanValue !== false : true;
+  const produtoId = f.produtoId ? String(f.produtoId.stringValue || '') : '';
+  const qtd = f.qtd ? Number(f.qtd.integerValue || f.qtd.doubleValue || 0) : 50;
+  if (!ativo || !produtoId || !(qtd > 0)) return null;
+  return { produtoId, qtd };
+}
+
+// Soma (ou tira, no estorno) conversas no saldo. Cada transação só vale uma vez (a Hotmart repete avisos).
+async function creditarPacoteIA(env, email, qtd, transacao) {
+  const token = await getToken(env);
+  const H = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+  const base = FS_BASE(env);
+  const r1 = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/accounts:lookup`, {
+    method: 'POST', headers: H, body: JSON.stringify({ email: [email] })
+  });
+  const uid = (await r1.json()).users?.[0]?.localId;
+  const proj = `projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents`;
+  const marca = String(transacao || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
+  const writes = [];
+  if (marca) writes.push({ update: { name: `${proj}/pacotes_processados/${marca}`, fields: { email: { stringValue: email }, qtd: { integerValue: String(qtd) }, em: { stringValue: new Date().toISOString() }, semConta: { booleanValue: !uid } } }, currentDocument: { exists: false } });
+  if (uid) {
+    writes.push({
+      update: { name: `${proj}/iaExtra/${uid}`, fields: { uid: { stringValue: uid } } },
+      updateMask: { fieldPaths: ['uid'] },
+      updateTransforms: [{ fieldPath: 'saldo', increment: { integerValue: String(qtd) } }]
+    });
+  }
+  const r = await fetch(base + ':commit', { method: 'POST', headers: H, body: JSON.stringify({ writes }) });
+  if (!r.ok) {
+    const txt = await r.text().catch(() => '');
+    if (r.status === 409 || /ALREADY_EXISTS|FAILED_PRECONDITION/.test(txt)) return; // transação já processada: não soma duas vezes
+  }
+  if (!r.ok) throw new Error('Falha ao gravar o pacote (HTTP ' + r.status + ')');
+}
+
 async function setPlano(env, email, plano, compra) {
   const token = await getToken(env);
 
@@ -282,10 +345,12 @@ async function setPlano(env, email, plano, compra) {
   const fields = {
     plano:             { stringValue: plano },
     planoAtualizadoEm: { stringValue: new Date().toISOString() },
-    planoExpira:       planoExpira ? { stringValue: planoExpira } : { nullValue: null }
+    planoExpira:       planoExpira ? { stringValue: planoExpira } : { nullValue: null },
+    // Só o webhook grava 'hotmart': o painel admin conta como "pago" apenas quem tem esta marca
+    origemPlano:       { stringValue: 'hotmart' }
   };
 
-  const maskFields = ['plano', 'planoAtualizadoEm', 'planoExpira'];
+  const maskFields = ['plano', 'planoAtualizadoEm', 'planoExpira', 'origemPlano'];
   const maskQuery  = maskFields.map(f => `updateMask.fieldPaths=${f}`).join('&');
 
   if (uid) {
