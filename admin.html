@@ -659,6 +659,15 @@ select.search-input{cursor:pointer;}
         novos30d: document.getElementById('kpi-novos30')?.textContent || '?',
         churn: document.getElementById('kpi-churn')?.textContent || '?',
       };
+      // A rota /admin agora exige a mesma chave + PIN do push (antes respondia a qualquer pessoa)
+      const adminKeyIA = (typeof getAdminPushKey === 'function') ? getAdminPushKey() : null;
+      if (!adminKeyIA) {
+        iaAdmTyping(false);
+        historicoAdmin.pop();
+        iaAdmAddMsg('bot', '🔒 Para usar o assistente, salve a Chave de autorização do Worker (ADMIN_PUSH_KEY) na aba Config deste navegador.');
+        btn.disabled = false;
+        return;
+      }
       const r = await fetch(IA_ADMIN_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -666,11 +675,19 @@ select.search-input{cursor:pointer;}
           pergunta,
           historico: historicoAdmin.slice(-8),
           dados: kpis,
-          contexto: 'admin-finanvo'
+          contexto: 'admin-finanvo',
+          adminKey: adminKeyIA,
+          adminPin: (typeof getAdminPin === 'function') ? getAdminPin() : null
         })
       });
       const data = await r.json();
       iaAdmTyping(false);
+      if (r.status === 403) {
+        historicoAdmin.pop();
+        iaAdmAddMsg('bot', '🔒 ' + (data.semPin ? 'Confira o PIN do painel (entre de novo no admin).' : 'A chave salva na aba Config não confere com a do Worker.'));
+        btn.disabled = false;
+        return;
+      }
       const resposta = data.resposta || data.erro || 'Sem resposta do servidor.';
       historicoAdmin.push({ role: 'assistant', content: resposta });
       // Converte markdown básico
@@ -2076,9 +2093,10 @@ window.fnvVerifRodar = async function() {
 
   // 2) Rota da IA do admin (pergunta vazia: confirma a chave sem gastar crédito)
   try {
-    const r = await fetch(WORKER_URL + '/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+    const r = await fetch(WORKER_URL + '/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adminKey: getAdminPushKey(), adminPin: getAdminPin() }) });
     const d = await r.json().catch(() => ({}));
     if (r.status === 400) add('ok', 'Worker da IA no ar e chave da Anthropic configurada', 'A conferência de crédito só acontece quando a IA é usada de verdade.');
+    else if (r.status === 403) add('aviso', 'A rota da IA do admin está trancada e pediu a chave do admin', d.erro || '', 'Salve a Chave de autorização do Worker na aba Config deste navegador e entre com o PIN do painel.');
     else if (r.status === 500) add('erro', 'Chave da IA não configurada no Worker', d.erro || '', 'No Cloudflare: Worker finanvo-ia → Configurações → Variáveis e segredos → confira o segredo da chave da Anthropic.');
     else add('aviso', 'Resposta inesperada da rota da IA', 'Código ' + r.status);
   } catch (e) { add('erro', 'Não consegui falar com a rota da IA', e.message); }
