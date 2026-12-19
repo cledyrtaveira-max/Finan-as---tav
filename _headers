@@ -23,6 +23,15 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
 
+# ── Admin instalável: service worker próprio nunca em cache ─────────
+/sw-admin.js
+  Cache-Control: no-store, max-age=0
+  X-Content-Type-Options: nosniff
+
+/manifest-admin.json
+  Cache-Control: no-cache
+  Content-Type: application/manifest+json; charset=utf-8
+
 # ── Manifest PWA — cache moderado (muda raramente) ──────────────────
 /manifest.json
   Cache-Control: public, max-age=86400

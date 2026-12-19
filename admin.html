@@ -8,8 +8,9 @@
 <meta name="theme-color" content="#6c63ff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Admin">
-<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Finanvô ADM">
+<link rel="apple-touch-icon" href="/icons/admin-192.png">
+<link rel="icon" href="/icons/admin-192.png">
 <style>
 /* M25 FIX: dark mode por padrão + suporte a light mode via sistema ou toggle */
 :root {
@@ -282,6 +283,7 @@ select.search-input{cursor:pointer;}
     <div class="header-user">
       <img id="user-photo" src="" alt="" onerror="this.style.display='none'">
       <span id="user-name"></span>
+      <button class="icon-btn" id="fnv-admin-instalar" onclick="fnvInstalarAdmin()" title="Instalar o admin no celular" style="display:none">📲 Instalar</button>
       <button class="icon-btn" id="theme-toggle" onclick="fnvToggleTheme()" title="Alternar tema">🌙</button>
       <button class="icon-btn" onclick="fnvLoadDash()">↻ Atualizar</button>
       <button class="icon-btn danger" onclick="fnvSignOut()">Sair</button>
@@ -2861,6 +2863,33 @@ function toast(msg, err=false) {
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 3000);
 }
+</script>
+<script>
+// Admin instalável no celular: service worker próprio (só o admin, sem cache) e botão Instalar
+// que aparece quando o navegador oferece a instalação. No Android também dá pelo menu do Chrome.
+(function(){
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw-admin.js', { scope: '/admin.html' }).catch(e => console.warn('sw-admin:', e));
+    });
+  }
+  let pedido = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); pedido = e;
+    const b = document.getElementById('fnv-admin-instalar'); if (b) b.style.display = '';
+  });
+  window.addEventListener('appinstalled', () => {
+    pedido = null;
+    const b = document.getElementById('fnv-admin-instalar'); if (b) b.style.display = 'none';
+  });
+  window.fnvInstalarAdmin = async function() {
+    if (!pedido) { alert('No Chrome do Android: toque nos três pontinhos e depois em "Instalar app" ou "Adicionar à tela inicial".'); return; }
+    pedido.prompt();
+    try { await pedido.userChoice; } catch(e) {}
+    pedido = null;
+    const b = document.getElementById('fnv-admin-instalar'); if (b) b.style.display = 'none';
+  };
+})();
 </script>
 <script>
 // Mostra na aba Config qual versão do app está no ar
