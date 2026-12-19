@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Finanvô — Admin</title>
-<link rel="manifest" href="/manifest-admin.json">
+<!-- O manifesto de instalação só entra depois do login do administrador (fnvAdminLiberarInstalar) -->
 <meta name="theme-color" content="#6c63ff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Admin">
-<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Finanvô ADM">
+<link rel="apple-touch-icon" href="/icons/admin-192.png">
+<link rel="icon" href="/icons/admin-192.png">
 <style>
 /* M25 FIX: dark mode por padrão + suporte a light mode via sistema ou toggle */
 :root {
@@ -282,6 +283,7 @@ select.search-input{cursor:pointer;}
     <div class="header-user">
       <img id="user-photo" src="" alt="" onerror="this.style.display='none'">
       <span id="user-name"></span>
+      <button class="icon-btn" id="fnv-admin-instalar" onclick="fnvInstalarAdmin()" title="Instalar o admin no celular" style="display:none">📲 Instalar</button>
       <button class="icon-btn" id="theme-toggle" onclick="fnvToggleTheme()" title="Alternar tema">🌙</button>
       <button class="icon-btn" onclick="fnvLoadDash()">↻ Atualizar</button>
       <button class="icon-btn danger" onclick="fnvSignOut()">Sair</button>
@@ -462,8 +464,13 @@ select.search-input{cursor:pointer;}
         <!-- Notificação Push -->
         <div style="margin-top:24px;padding:16px 20px;background:var(--surface2);border:1px solid var(--border);border-radius:14px">
           <div style="font-size:14px;font-weight:700;margin-bottom:4px">🔔 Notificação Push (gratuito)</div>
-          <div style="font-size:12px;color:var(--fg2);margin-bottom:12px">Envia push para o celular de todos os usuários que ativaram notificações no app</div>
+          <div style="font-size:12px;color:var(--fg2);margin-bottom:12px">Envia push para o celular de quem ativou notificações no app: todos ou uma pessoa só</div>
           <div style="display:flex;flex-direction:column;gap:8px">
+            <label style="font-size:12px;color:var(--fg2)">Enviar para
+              <select id="push-destino" onchange="fnvPushDestinoMudou()" class="search-input" style="max-width:100%;margin-top:4px">
+                <option value="todos">Todos com notificações ativadas</option>
+              </select>
+            </label>
             <input type="text" id="push-titulo" placeholder="Título (ex: 🎉 Novidade no Finanvô!)" class="search-input" style="max-width:100%">
             <textarea id="push-corpo" rows="2" placeholder="Mensagem (ex: Confira o novo relatório mensal disponível agora)"
               style="width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--fg1);font-size:13px;resize:vertical;outline:none"></textarea>
@@ -1271,6 +1278,31 @@ window.fnvRenderSim = function() {
   const comPush = todosUsuarios.filter(u => u.fcmToken).length;
   const pushEl = document.getElementById('push-contagem');
   if (pushEl) pushEl.textContent = `${comPush} dispositivo${comPush!==1?'s':''} com push ativado`;
+  try { fnvPushPreencherDestinos(); } catch(e) {}
+};
+
+// ── Push para uma pessoa só (ex.: lembrar alguém da família de lançar) ──
+// Lista todos os usuários; quem não ativou as notificações aparece marcado e não pode ser escolhido.
+function fnvPushPreencherDestinos() {
+  const sel = document.getElementById('push-destino'); if (!sel) return;
+  const atual = sel.value;
+  const nomeDe = u => (u.nome || u.displayName || u.email || u.id || 'Sem nome');
+  const lista = todosUsuarios.slice().sort((a, b) => String(nomeDe(a)).localeCompare(String(nomeDe(b)), 'pt-BR'));
+  sel.innerHTML = '<option value="todos">Todos com notificações ativadas</option>' +
+    lista.map(u => `<option value="${esc(u.id)}"${u.fcmToken ? '' : ' disabled'}>${esc(nomeDe(u))}${u.email && u.email !== nomeDe(u) ? ' · ' + esc(u.email) : ''}${u.fcmToken ? '' : ' (sem notificações ativadas)'}</option>`).join('');
+  if ([...sel.options].some(o => o.value === atual && !o.disabled)) sel.value = atual;
+  fnvPushDestinoMudou();
+}
+window.fnvPushDestinoMudou = function() {
+  const sel = document.getElementById('push-destino'); const el = document.getElementById('push-contagem');
+  if (!sel || !el) return;
+  if (sel.value === 'todos') {
+    const n = todosUsuarios.filter(u => u.fcmToken).length;
+    el.textContent = `${n} dispositivo${n!==1?'s':''} com push ativado`;
+  } else {
+    const u = todosUsuarios.find(x => x.id === sel.value);
+    el.textContent = u ? `Só para ${u.nome || u.displayName || u.email || 'essa pessoa'}` : '';
+  }
 };
 
 // ── NOTIFICAÇÃO WHATSAPP MANUAL ──────────────────────────────────────
@@ -1505,8 +1537,18 @@ window.fnvEnviarPush = async function() {
   const statusEl = document.getElementById('push-status');
   if (!titulo) { toast('Digite um título', true); return; }
   if (!getAdminPushKey()) { statusEl.innerHTML = `<span style="color:var(--red)">⚠️ Configure a Chave de autorização do Worker (ADMIN_PUSH_KEY) na aba Config.</span>`; return; }
-  const tokens = todosUsuarios.filter(u => u.fcmToken).map(u => u.fcmToken);
+  const destino = document.getElementById('push-destino')?.value || 'todos';
+  let tokens;
+  if (destino === 'todos') {
+    tokens = todosUsuarios.filter(u => u.fcmToken).map(u => u.fcmToken);
+  } else {
+    const u = todosUsuarios.find(x => x.id === destino);
+    if (!u || !u.fcmToken) { statusEl.textContent = '⚠️ Essa pessoa ainda não ativou as notificações do Finanvô no celular.'; return; }
+    tokens = [u.fcmToken];
+    if (!confirm(`Enviar só para ${u.nome || u.displayName || u.email || 'essa pessoa'}?`)) return;
+  }
   if (!tokens.length) { statusEl.textContent = '⚠️ Nenhum usuário com push ativado ainda.'; return; }
+  if (destino === 'todos' && !confirm(`Enviar para todos os ${tokens.length} dispositivo(s) com push ativado?`)) return;
   statusEl.textContent = `Enviando para ${tokens.length} dispositivo(s)...`;
   try {
     const r = await fetch(`${WORKER_URL}/push-notify`, {
@@ -1667,6 +1709,7 @@ auth.onAuthStateChanged(async user => {
   showApp(user);
   // Oculta PIN overlay — autenticação agora é via Firebase Custom Claim
   document.getElementById('pin-overlay').classList.add('hidden');
+  try { window.fnvAdminLiberarInstalar && window.fnvAdminLiberarInstalar(); } catch (e) {}
   fnvLoadDash();
   try { fnvFbCarregar(); } catch (e) {}
 });
@@ -2861,6 +2904,42 @@ function toast(msg, err=false) {
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 3000);
 }
+</script>
+<script>
+// Admin instalável no celular: service worker próprio (só o admin, sem cache) e botão Instalar.
+// Só depois que o administrador entra (e-mail certo + marca de admin) é que o manifesto e o
+// service worker entram na página. Antes disso o Chrome não oferece instalar o admin para ninguém.
+(function(){
+  let liberado = false;
+  window.fnvAdminLiberarInstalar = function() {
+    if (liberado) return; liberado = true;
+    if (!document.querySelector('link[rel="manifest"]')) {
+      const l = document.createElement('link'); l.rel = 'manifest'; l.href = '/manifest-admin.json';
+      document.head.appendChild(l);
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw-admin.js', { scope: '/admin.html' }).catch(e => console.warn('sw-admin:', e));
+    }
+    if (pedido) { const b = document.getElementById('fnv-admin-instalar'); if (b) b.style.display = ''; }
+  };
+  let pedido = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); pedido = e;
+    const b = document.getElementById('fnv-admin-instalar'); if (b && liberado) b.style.display = '';
+  });
+  window.addEventListener('appinstalled', () => {
+    pedido = null;
+    const b = document.getElementById('fnv-admin-instalar'); if (b) b.style.display = 'none';
+  });
+  window.fnvInstalarAdmin = async function() {
+    if (!liberado) return;
+    if (!pedido) { alert('No Chrome do Android: toque nos três pontinhos e depois em "Instalar app" ou "Adicionar à tela inicial".'); return; }
+    pedido.prompt();
+    try { await pedido.userChoice; } catch(e) {}
+    pedido = null;
+    const b = document.getElementById('fnv-admin-instalar'); if (b) b.style.display = 'none';
+  };
+})();
 </script>
 <script>
 // Mostra na aba Config qual versão do app está no ar

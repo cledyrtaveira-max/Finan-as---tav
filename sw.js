@@ -64,6 +64,8 @@ self.addEventListener('fetch', e => {
 
   // M34 FIX: Nunca interceptar reset.html — deve sempre ir à rede para limpar SWs antigos
   if (url.pathname.endsWith('reset.html')) return;
+  // O admin tem service worker próprio e nunca deve ser guardado no cache do app
+  if (url.pathname.endsWith('admin.html') || url.pathname.endsWith('manifest-admin.json') || url.pathname.endsWith('sw-admin.js')) return;
 
   // M34 FIX: Shell (finapp.html): network-first PURO — sem fallback para cache do shell.
   // O app não funciona sem a rede para autenticar mesmo assim, e o cache do shell
