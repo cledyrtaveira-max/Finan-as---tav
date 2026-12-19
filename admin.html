@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Finanvô — Admin</title>
-<link rel="manifest" href="/manifest-admin.json">
+<!-- O manifesto de instalação só entra depois do login do administrador (fnvAdminLiberarInstalar) -->
 <meta name="theme-color" content="#6c63ff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1669,6 +1669,7 @@ auth.onAuthStateChanged(async user => {
   showApp(user);
   // Oculta PIN overlay — autenticação agora é via Firebase Custom Claim
   document.getElementById('pin-overlay').classList.add('hidden');
+  try { window.fnvAdminLiberarInstalar && window.fnvAdminLiberarInstalar(); } catch (e) {}
   fnvLoadDash();
   try { fnvFbCarregar(); } catch (e) {}
 });
@@ -2865,24 +2866,33 @@ function toast(msg, err=false) {
 }
 </script>
 <script>
-// Admin instalável no celular: service worker próprio (só o admin, sem cache) e botão Instalar
-// que aparece quando o navegador oferece a instalação. No Android também dá pelo menu do Chrome.
+// Admin instalável no celular: service worker próprio (só o admin, sem cache) e botão Instalar.
+// Só depois que o administrador entra (e-mail certo + marca de admin) é que o manifesto e o
+// service worker entram na página. Antes disso o Chrome não oferece instalar o admin para ninguém.
 (function(){
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
+  let liberado = false;
+  window.fnvAdminLiberarInstalar = function() {
+    if (liberado) return; liberado = true;
+    if (!document.querySelector('link[rel="manifest"]')) {
+      const l = document.createElement('link'); l.rel = 'manifest'; l.href = '/manifest-admin.json';
+      document.head.appendChild(l);
+    }
+    if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw-admin.js', { scope: '/admin.html' }).catch(e => console.warn('sw-admin:', e));
-    });
-  }
+    }
+    if (pedido) { const b = document.getElementById('fnv-admin-instalar'); if (b) b.style.display = ''; }
+  };
   let pedido = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault(); pedido = e;
-    const b = document.getElementById('fnv-admin-instalar'); if (b) b.style.display = '';
+    const b = document.getElementById('fnv-admin-instalar'); if (b && liberado) b.style.display = '';
   });
   window.addEventListener('appinstalled', () => {
     pedido = null;
     const b = document.getElementById('fnv-admin-instalar'); if (b) b.style.display = 'none';
   });
   window.fnvInstalarAdmin = async function() {
+    if (!liberado) return;
     if (!pedido) { alert('No Chrome do Android: toque nos três pontinhos e depois em "Instalar app" ou "Adicionar à tela inicial".'); return; }
     pedido.prompt();
     try { await pedido.userChoice; } catch(e) {}
