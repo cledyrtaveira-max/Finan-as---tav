@@ -1014,7 +1014,7 @@ async function hashPin(pin) {
 // Versão síncrona: retorna hash armazenado (ou hash do DEFAULT_PIN)
 async function getPin() { return localStorage.getItem(PIN_KEY) || await hashPin(DEFAULT_PIN); }
 
-const PRECOS = { basico: 12.99, familia: 22.99, premium: 32.99 };
+const PRECOS = { basico: 16.90, familia: 29.90, premium: 44.90 };
 const ADMINS_VITALICIOS = ['cledyrtaveira@gmail.com'];
 
 firebase.initializeApp({
@@ -1208,16 +1208,18 @@ window.fnvSalvarPin = async function() {
 // ── SIMULADOR FINANCEIRO ─────────────────────────────────────────────
 const CUSTOS_FIXOS = {
   dominio: 40.00,       // R$ domínio/ano rateado
+  marketing: 35.83,     // R$/mês: ElevenLabs Start US$6 x R$5,77 + IOF 3,5% (vídeos do TikTok)
   iaFirebase: 0.00,     // IA/Firebase/Hosting (Cloudflare/GitHub = grátis)
 };
+const IMPOSTO_PCT = 0.06;   // estimativa (Simples Nacional); ajuste ao seu regime
 const HOTMART_TAXA = 0.099; // 9,9%
 const HOTMART_FIXO = 2.49;  // R$ por transação
 const AFILIADO_PCT = 0.05;  // 5%
 
 const PLANOS_SIM = [
-  { id:'basico',  label:'BÁSICO',  cor:'#4f7fff', mensal:12.99, anual:149 },
-  { id:'familia', label:'FAMÍLIA', cor:'#a855f7', mensal:22.99, anual:249 },
-  { id:'premium', label:'PREMIUM', cor:'#f59e0b', mensal:32.99, anual:349 },
+  { id:'basico',  label:'BÁSICO',  cor:'#4f7fff', mensal:16.90, anual:149.90 },
+  { id:'familia', label:'FAMÍLIA', cor:'#a855f7', mensal:29.90, anual:249.90 },
+  { id:'premium', label:'PREMIUM', cor:'#f59e0b', mensal:44.90, anual:399.90 },
 ];
 
 let simModo = 'anual'; // mensal ou anual
@@ -1262,8 +1264,11 @@ window.fnvRenderSim = function() {
     const receita = preco * nPlano;
     const hotmart = (receita * HOTMART_TAXA) + (HOTMART_FIXO * nPlano);
     const afiliado = receita * AFILIADO_PCT;
-    const dominioR = nPlano > 0 ? CUSTOS_FIXOS.dominio * (nPlano/Math.max(n,1)) : 0;
-    const lucro = receita - hotmart - afiliado - dominioR - CUSTOS_FIXOS.iaFirebase;
+    const totalAss = Math.max(totalReal > 0 ? totalReal : n, 1);
+    const fixosPeriodo = simModo==='anual' ? (CUSTOS_FIXOS.dominio + CUSTOS_FIXOS.marketing*12) : (CUSTOS_FIXOS.dominio/12 + CUSTOS_FIXOS.marketing);
+    const dominioR = nPlano > 0 ? fixosPeriodo * (nPlano/totalAss) : 0;
+    const imposto = receita * IMPOSTO_PCT;
+    const lucro = receita - hotmart - afiliado - imposto - dominioR - CUSTOS_FIXOS.iaFirebase;
     const margem = receita > 0 ? Math.round((lucro/receita)*100) : 0;
 
     totalReceita += receita;
@@ -1279,7 +1284,8 @@ window.fnvRenderSim = function() {
         <div style="height:1px;background:var(--border)"></div>
         <div style="display:flex;justify-content:space-between"><span style="color:var(--fg3)">Hotmart (9,9%+R$${HOTMART_FIXO})</span><span style="color:#f87171">- ${brl(hotmart)}</span></div>
         <div style="display:flex;justify-content:space-between"><span style="color:var(--fg3)">Afiliado (5%)</span><span style="color:#f87171">- ${brl(afiliado)}</span></div>
-        <div style="display:flex;justify-content:space-between"><span style="color:var(--fg3)">Domínio (rateado)</span><span style="color:#f87171">- ${brl(dominioR)}</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--fg3)">Imposto (${Math.round(IMPOSTO_PCT*100)}%)</span><span style="color:#f87171">- ${brl(imposto)}</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--fg3)">Domínio + marketing (rateado)</span><span style="color:#f87171">- ${brl(dominioR)}</span></div>
         <div style="display:flex;justify-content:space-between"><span style="color:var(--fg3)">IA / Firebase / Hosting</span><span style="color:var(--green)">${brl(CUSTOS_FIXOS.iaFirebase)}</span></div>
         <div style="height:1px;background:var(--border)"></div>
         <div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px">

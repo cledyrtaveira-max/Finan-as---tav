@@ -123,10 +123,10 @@ input:checked+.toggle-slider:before{transform:translateX(22px)}
     <span class="toggle-label" id="lbl-mensal">Mensal</span>
     <label class="toggle" title="Alternar entre cobrança mensal e anual">
       <input type="checkbox" id="toggle-anual" onchange="togglePeriodo(this.checked)"
-             aria-label="Cobrança anual (economize até 12%)" role="switch" aria-checked="false">
+             aria-label="Cobrança anual (economize até 30%)" role="switch" aria-checked="false">
       <span class="toggle-slider"></span>
     </label>
-    <span class="toggle-label active" id="lbl-anual">Anual <span class="badge-anual">até 12% OFF</span></span>
+    <span class="toggle-label active" id="lbl-anual">Anual <span class="badge-anual">até 30% OFF</span></span>
   </div>
 </div>
 
@@ -159,9 +159,9 @@ input:checked+.toggle-slider:before{transform:translateX(22px)}
     <div class="plan-tag" style="color:#4f7fff">FINANVÔ</div>
     <div class="plan-name" style="color:#e8ecf4">Básico</div>
     <div class="plan-price-wrap">
-      <div class="plan-price" id="price-basico" style="color:#4f7fff">R$<span>12,40</span><sub>/mês</sub></div>
-      <div class="plan-price-note" id="note-basico">R$ 149,00/ano · <s style="opacity:.5">R$ 12,99/mês</s></div>
-      <div class="plan-price-annual" id="economy-basico">💰 Você economiza R$ 6,88</div>
+      <div class="plan-price" id="price-basico" style="color:#4f7fff">R$<span>12,49</span><sub>/mês</sub></div>
+      <div class="plan-price-note" id="note-basico">R$ 149,90/ano · <s style="opacity:.5">R$ 16,90/mês</s></div>
+      <div class="plan-price-annual" id="economy-basico">💰 Você economiza R$ 52,90 no ano</div>
     </div>
     <a id="btn-basico-mensal" href="https://pay.hotmart.com/U108262502C" target="_blank" class="plan-btn" style="background:linear-gradient(135deg,#2563eb,#4f7fff);color:#fff">
       Assinar Básico
@@ -169,7 +169,7 @@ input:checked+.toggle-slider:before{transform:translateX(22px)}
     <!-- M7 FIX: off=<offerKey> correto; offertag=anual é inválido.
          Substituir BASICO_ANUAL_KEY pela offer_hash do painel Hotmart → Ofertas -->
     <a id="btn-basico-anual" href="https://pay.hotmart.com/U108262502C" data-off-key="6r8tfqrt" target="_blank" class="plan-btn-outline" style="color:#4f7fff;border:1.5px solid #4f7fff">
-      📅 Plano anual (economize 12%)
+      📅 Plano anual (economize até 30%)
     </a>
     <hr class="plan-divider">
     <div class="plan-limits">Limites</div>
@@ -194,16 +194,16 @@ input:checked+.toggle-slider:before{transform:translateX(22px)}
     <div class="plan-tag" style="color:#8b5cf6">FINANVÔ</div>
     <div class="plan-name" style="color:#e8ecf4">Família</div>
     <div class="plan-price-wrap">
-      <div class="plan-price" id="price-familia" style="color:#8b5cf6">R$<span>20,75</span><sub>/mês</sub></div>
-      <div class="plan-price-note" id="note-familia">R$ 249,00/ano · <s style="opacity:.5">R$ 22,99/mês</s></div>
-      <div class="plan-price-annual" id="economy-familia">💰 R$ 3,48 por pessoa/mês (6 pessoas)</div>
+      <div class="plan-price" id="price-familia" style="color:#8b5cf6">R$<span>20,82</span><sub>/mês</sub></div>
+      <div class="plan-price-note" id="note-familia">R$ 249,90/ano · <s style="opacity:.5">R$ 29,90/mês</s></div>
+      <div class="plan-price-annual" id="economy-familia">💰 R$ 3,47 por pessoa/mês (6 pessoas)</div>
     </div>
     <a id="btn-familia-mensal" href="https://pay.hotmart.com/U108265754P" target="_blank" class="plan-btn" style="background:linear-gradient(135deg,#7c3aed,#8b5cf6);color:#fff">
       Assinar Família →
     </a>
     <!-- M7 FIX: Substituir FAMILIA_ANUAL_KEY pela offer_hash do painel Hotmart → Ofertas -->
     <a id="btn-familia-anual" href="https://pay.hotmart.com/U108265754P" data-off-key="3ywhnhdz" target="_blank" class="plan-btn-outline" style="color:#8b5cf6;border:1.5px solid #8b5cf6">
-      📅 Plano anual (economize 12%)
+      📅 Plano anual (economize até 30%)
     </a>
     <hr class="plan-divider">
     <div class="plan-limits">Limites</div>
@@ -255,16 +255,16 @@ input:checked+.toggle-slider:before{transform:translateX(22px)}
     <div class="plan-tag" style="color:#f59e0b">FINANVÔ</div>
     <div class="plan-name" style="color:#e8ecf4">Premium</div>
     <div class="plan-price-wrap">
-      <div class="plan-price" id="price-premium" style="color:#f59e0b">R$<span>29,00</span><sub>/mês</sub></div>
-      <div class="plan-price-note" id="note-premium">R$ 349,00/ano · <s style="opacity:.5">R$ 32,99/mês</s></div>
-      <div class="plan-price-annual" id="economy-premium">💰 R$ 2,42 por pessoa/mês (12 pessoas)</div>
+      <div class="plan-price" id="price-premium" style="color:#f59e0b">R$<span>33,32</span><sub>/mês</sub></div>
+      <div class="plan-price-note" id="note-premium">R$ 399,90/ano · <s style="opacity:.5">R$ 44,90/mês</s></div>
+      <div class="plan-price-annual" id="economy-premium">💰 R$ 2,78 por pessoa/mês (12 pessoas)</div>
     </div>
     <a id="btn-premium-mensal" href="https://pay.hotmart.com/A108265910E" target="_blank" class="plan-btn" style="background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff">
       Assinar Premium →
     </a>
     <!-- M7 FIX: Substituir PREMIUM_ANUAL_KEY pela offer_hash do painel Hotmart → Ofertas -->
     <a id="btn-premium-anual" href="https://pay.hotmart.com/A108265910E" data-off-key="p1tt51nh" target="_blank" class="plan-btn-outline" style="color:#f59e0b;border:1.5px solid #f59e0b">
-      📅 Plano anual (economize 12%)
+      📅 Plano anual (economize até 30%)
     </a>
     <hr class="plan-divider">
     <div class="plan-limits">Limites</div>
@@ -299,23 +299,23 @@ function togglePeriodo(anual) {
   if (inp) inp.setAttribute('aria-checked', anual ? 'true' : 'false');
 
   // Básico
-  document.getElementById('price-basico').querySelector('span').textContent = anual ? '12,40' : '12,99';
+  document.getElementById('price-basico').querySelector('span').textContent = anual ? '12,49' : '16,90';
   document.getElementById('note-basico').innerHTML = anual
-    ? 'R$ 149,00/ano · <s style="opacity:.5">R$ 12,99/mês</s>'
+    ? 'R$ 149,90/ano · <s style="opacity:.5">R$ 16,90/mês</s>'
     : 'Cobrado mensalmente';
   document.getElementById('economy-basico').style.display = anual ? 'block' : 'none';
 
   // Família
-  document.getElementById('price-familia').querySelector('span').textContent = anual ? '20,75' : '22,99';
+  document.getElementById('price-familia').querySelector('span').textContent = anual ? '20,82' : '29,90';
   document.getElementById('note-familia').innerHTML = anual
-    ? 'R$ 249,00/ano · <s style="opacity:.5">R$ 22,99/mês</s>'
+    ? 'R$ 249,90/ano · <s style="opacity:.5">R$ 29,90/mês</s>'
     : 'Cobrado mensalmente';
   document.getElementById('economy-familia').style.display = anual ? 'block' : 'none';
 
   // Premium
-  document.getElementById('price-premium').querySelector('span').textContent = anual ? '29,00' : '32,99';
+  document.getElementById('price-premium').querySelector('span').textContent = anual ? '33,32' : '44,90';
   document.getElementById('note-premium').innerHTML = anual
-    ? 'R$ 349,00/ano · <s style="opacity:.5">R$ 32,99/mês</s>'
+    ? 'R$ 399,90/ano · <s style="opacity:.5">R$ 44,90/mês</s>'
     : 'Cobrado mensalmente';
   document.getElementById('economy-premium').style.display = anual ? 'block' : 'none';
 }

@@ -16029,9 +16029,9 @@ const PLANOS = {
     nome: 'Finanvô Básico',
     cor: '#3b82f6',
     emoji: '⚡',
-    preco: 'R$ 12,99/mês',
-    precoAnual: 'R$ 149,00/ano',       // TODO: ajustar se houver promo fim de ano
-    precoAnualMes: 'R$ 12,40/mês',     // 149/12 ≈ 12,40
+    preco: 'R$ 16,90/mês',
+    precoAnual: 'R$ 149,90/ano',
+    precoAnualMes: 'R$ 12,49/mês',     // 149,90/12 ≈ 12,49
     hotmartUrl: 'https://pay.hotmart.com/U108262502C',
     hotmartOfferKeyAnual: '6r8tfqrt', // M7 FIX: offer_hash anual Básico (Hotmart Precificação)
     limites: {
@@ -16056,9 +16056,9 @@ const PLANOS = {
     nome: 'Finanvô Família',
     cor: '#8b5cf6',
     emoji: '👨‍👩‍👧',
-    preco: 'R$ 22,99/mês',
-    precoAnual: 'R$ 249,00/ano',       // TODO: ajustar se houver promo fim de ano
-    precoAnualMes: 'R$ 20,75/mês',     // 249/12 ≈ 20,75
+    preco: 'R$ 29,90/mês',
+    precoAnual: 'R$ 249,90/ano',
+    precoAnualMes: 'R$ 20,82/mês',     // 249,90/12 ≈ 20,82
     hotmartUrl: 'https://pay.hotmart.com/U108265754P',
     hotmartOfferKeyAnual: '3ywhnhdz', // M7 FIX: offer_hash anual Família (Hotmart Precificação)
     limites: {
@@ -16083,9 +16083,9 @@ const PLANOS = {
     nome: 'Finanvô Premium',
     cor: '#f59e0b',
     emoji: '👑',
-    preco: 'R$ 32,99/mês',
-    precoAnual: 'R$ 349,00/ano',       // TODO: ajustar se houver promo fim de ano
-    precoAnualMes: 'R$ 29,00/mês',     // 349/12 ≈ 29,08
+    preco: 'R$ 44,90/mês',
+    precoAnual: 'R$ 399,90/ano',
+    precoAnualMes: 'R$ 33,32/mês',     // 399,90/12 ≈ 33,32
     hotmartUrl: 'https://pay.hotmart.com/A108265910E',
     hotmartOfferKeyAnual: 'p1tt51nh', // M7 FIX: offer_hash anual Premium (Hotmart Precificação)
     limites: {
@@ -16353,7 +16353,7 @@ window.mostrarModalUpgrade = function(feature, planoNecessario) {
       </a>
       <a href="${hotmartUrl(plano.hotmartUrl, plano.hotmartOfferKeyAnual)}" target="_blank" rel="noopener"
          style="display:block;background:transparent;color:${plano.cor};border:1.5px solid ${plano.cor};border-radius:10px;padding:10px;font-weight:600;font-size:13px;text-decoration:none;margin-bottom:10px">
-        📅 Ver plano anual (economize até 20%)
+        📅 Ver plano anual (economize até 30%)
       </a>
       <button class="btn btn-ghost" onclick="document.getElementById('modal-upgrade').remove()" style="width:100%;font-size:13px">
         Agora não
@@ -17915,7 +17915,7 @@ window.renderCfgPlano = function() {
       <div style="margin-top:14px;padding:14px;background:${PLANOS.pro.cor}11;border:1px solid ${PLANOS.pro.cor}33;border-radius:10px">
         <div style="font-size:13px;font-weight:700;color:${PLANOS.pro.cor};margin-bottom:6px">⚡ Desbloqueie o controle total</div>
         <div style="font-size:12px;color:var(--fg2);margin-bottom:10px">
-          Finanvô Básico por apenas <strong>R$12,99/mês</strong> (ou R$149/ano — economize 2 meses).<br>
+          Finanvô Básico por apenas <strong>R$16,90/mês</strong> (ou R$149,90/ano, economize 3 meses).<br>
           Lançamentos ilimitados, gráfico anual, alertas de vencimento e muito mais.
         </div>
         <button class="btn btn-primary" style="margin-top:4px;width:100%;background:${PLANOS.pro.cor};font-size:14px;padding:12px"

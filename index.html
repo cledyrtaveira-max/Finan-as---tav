@@ -683,7 +683,7 @@ function fnvFiltroRec(cat, btn) {
           <span class="toggle-slider"></span>
         </label>
         <span id="lbl-anual">Anual</span>
-        <span class="desconto-badge">até 11% off</span>
+        <span class="desconto-badge">até 30% off</span>
       </div>
 
       <!-- Box integrado: cards + tabela -->
@@ -705,8 +705,8 @@ function fnvFiltroRec(cat, btn) {
           <div class="fnv-card">
             <div class="plano-nome" style="color:#818cf8">Básico</div>
             <div class="plano-preco-riscado" id="riscado-basico">&nbsp;</div>
-            <div class="plano-preco"><div class="val" id="val-basico">R$12,99</div><div class="period">/mês</div></div>
-            <div class="plano-preco-anual" id="anual-basico">ou R$149/ano</div>
+            <div class="plano-preco"><div class="val" id="val-basico">R$16,90</div><div class="period">/mês</div></div>
+            <div class="plano-preco-anual" id="anual-basico">ou R$149,90/ano</div>
             <a href="https://go.hotmart.com/U108262502C" target="_blank" class="plano-cta azul">Testar 7 dias grátis</a>
             <div class="plano-icons"><div class="plano-icon-pill">Gráficos</div><div class="plano-icon-pill">Metas</div><div class="plano-icon-pill">PDF</div></div>
           </div>
@@ -716,8 +716,8 @@ function fnvFiltroRec(cat, btn) {
             <div class="fnv-badge-pop">⭐ Mais popular</div>
             <div class="plano-nome" style="color:#f97316">Família</div>
             <div class="plano-preco-riscado" id="riscado-familia">&nbsp;</div>
-            <div class="plano-preco"><div class="val" id="val-familia">R$22,99</div><div class="period">/mês</div></div>
-            <div class="plano-preco-anual" id="anual-familia">ou R$249/ano</div>
+            <div class="plano-preco"><div class="val" id="val-familia">R$29,90</div><div class="period">/mês</div></div>
+            <div class="plano-preco-anual" id="anual-familia">ou R$249,90/ano</div>
             <a href="https://go.hotmart.com/U108265754P" target="_blank" class="plano-cta laranja">Testar 7 dias grátis</a>
             <div class="plano-icons"><div class="plano-icon-pill">6 usuários</div><div class="plano-icon-pill">Lembretes</div><div class="plano-icon-pill">WhatsApp</div></div>
           </div>
@@ -726,8 +726,8 @@ function fnvFiltroRec(cat, btn) {
           <div class="fnv-card fnv-premium">
             <div class="plano-nome" style="color:#a78bfa">Premium</div>
             <div class="plano-preco-riscado" id="riscado-premium">&nbsp;</div>
-            <div class="plano-preco"><div class="val" id="val-premium">R$32,99</div><div class="period">/mês</div></div>
-            <div class="plano-preco-anual" id="anual-premium">ou R$349/ano</div>
+            <div class="plano-preco"><div class="val" id="val-premium">R$44,90</div><div class="period">/mês</div></div>
+            <div class="plano-preco-anual" id="anual-premium">ou R$399,90/ano</div>
             <a href="https://go.hotmart.com/A108265910E" target="_blank" class="plano-cta roxo">Testar 7 dias grátis</a>
             <div class="plano-icons"><div class="plano-icon-pill">IA</div><div class="plano-icon-pill">Projeções</div><div class="plano-icon-pill">OFX/CSV</div></div>
           </div>
@@ -904,9 +904,9 @@ function fnvFiltroRec(cat, btn) {
 // Toggle planos mensal/anual
 (function(){
   const planos = {
-    basico:  { mensal: 12.99, anual: 149 },
-    familia: { mensal: 22.99, anual: 249 },
-    premium: { mensal: 32.99, anual: 349 },
+    basico:  { mensal: 16.90, anual: 149.90 },
+    familia: { mensal: 29.90, anual: 249.90 },
+    premium: { mensal: 44.90, anual: 399.90 },
   };
   window.fnvToggleAnual = function(anual) {
     document.getElementById('lbl-mensal').classList.toggle('ativo', !anual);
@@ -914,7 +914,8 @@ function fnvFiltroRec(cat, btn) {
     Object.entries(planos).forEach(([k, v]) => {
       const mensal = anual ? (v.anual / 12) : v.mensal;
       const riscado = anual ? `R$${v.mensal.toFixed(2).replace('.',',')}` : '';
-      const anualText = anual ? `R$${v.anual}/ano` : `ou R$${v.anual}/ano`;
+      const anualFmt = v.anual.toFixed(2).replace('.',',');
+      const anualText = anual ? `R$${anualFmt}/ano` : `ou R$${anualFmt}/ano`;
       const el = document.getElementById('val-' + k);
       if (el) el.textContent = `R$${mensal.toFixed(2).replace('.',',')}`;
       const ris = document.getElementById('riscado-' + k);
