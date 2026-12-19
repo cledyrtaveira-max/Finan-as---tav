@@ -3547,11 +3547,13 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
           <div style="font-size:12px;color:var(--fg3);margin-bottom:12px;display:flex;gap:16px;flex-wrap:wrap;align-items:center">
             <span style="font-weight:600;color:var(--fg1);font-size:13px">Comparativo do ano</span>
             <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:var(--green);border-radius:2px;display:inline-block"></span>Entradas</span>
-            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:var(--red);border-radius:2px;display:inline-block"></span>Saídas</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:var(--orange);border-radius:2px;display:inline-block"></span>Saídas</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:var(--red);border-radius:2px;display:inline-block"></span>Mês no negativo</span>
             <span style="display:flex;align-items:center;gap:4px"><span style="width:28px;height:2px;background:var(--accent);border-radius:2px;display:inline-block"></span>Saldo</span>
           </div>
           <canvas id="mensal-chart" style="width:100%;height:200px;display:block"></canvas>
         </div>
+        <div id="mensal-alertas"></div>
         <div class="ano-grid" id="ano-grid"></div>
       </div>
 
@@ -5023,11 +5025,14 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.88'; // v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.89'; // v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
-  '➕ O botão do meio da barra de baixo agora mostra o nome Lançar',
-  '👨‍👩‍👧 O modo família virou uma etiqueta pequena no topo e não cobre mais a tela',
-  '🏆 As conquistas de dinheiro guardado contam só o que está em investimentos e objetivos',
+  '✅ O Painel mostra como pago o mesmo que você marcou em Lançamentos',
+  '🔄 As telas atualizam sozinhas quando alguém da família lança algo, sem precisar sair e entrar',
+  '💰 O quadro de entradas do Painel soma sozinho tudo o que entrou no mês',
+  '🔴 No Mês a mês, o mês que fecha no negativo aparece abaixo do zero, com onde mais pesou',
+  '📋 O Painel mostra só os 5 últimos lançamentos do mês',
+  '💬 Sugestões resolvidas ganham um ✅ e saem da sua lista',
 ];
 
 function verificarVersaoApp(uid) {
@@ -6597,18 +6602,20 @@ function renderSemaforoEKpis() {
   if (!appCfg.periodos) appCfg.periodos = {};
   const rendaMesVal = rendaMesEfetiva(mesSelecionado, anoSelecionado); // M37: inclui benefícios
 
-  const baseVis = base.filter((l,i)=>!(appCfg.ocultas&&appCfg.ocultas[String(l._baseIdx!==undefined?l._baseIdx:i)]));
-  const lanMes = (appData.lancamentos||[]).filter(l=>l.mes===mesSelecionado && String(l.ano||anoSelecionado)===String(anoSelecionado));
-  const rendaBase = baseVis.filter(l=>(appCfg.tipos&&appCfg.tipos[String(l._baseIdx)]||l.tipo)==='entrada').reduce((s,l)=>s+l.val,0);
+  const _cfgP = cfgPeriodo();
+  const baseVis = baseVisivelDoMes(base, _cfgP); // v5.89: mesmas regras do Painel e de Lançamentos
+  const lanMes = (appData.lancamentos||[]).filter(l=>lancDoMes(l, mesSelecionado, anoSelecionado));
+  const rendaBase = baseVis.filter(l=>tipoDoItem(l,_cfgP)==='entrada').reduce((s,l)=>s+l.val,0);
   const rendaLan  = lanMes.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+l.val,0);
-  const desp  = baseVis.filter(l=>(appCfg.tipos&&appCfg.tipos[String(l._baseIdx)]||l.tipo)==='saida').reduce((s,l)=>s+l.val,0)
+  const desp  = baseVis.filter(l=>tipoDoItem(l,_cfgP)==='saida').reduce((s,l)=>s+l.val,0)
               + lanMes.filter(l=>l.tipo==='saida').reduce((s,l)=>s+l.val,0);
-  const divs  = baseVis.filter(l=>(appCfg.tipos&&appCfg.tipos[String(l._baseIdx)]||l.tipo)==='divida').reduce((s,l)=>s+l.val,0)
+  const divs  = baseVis.filter(l=>tipoDoItem(l,_cfgP)==='divida').reduce((s,l)=>s+l.val,0)
               + lanMes.filter(l=>l.tipo==='divida').reduce((s,l)=>s+l.val,0);
   // I25 FIX: rendaMes substitui apenas a renda base fixa — lançamentos extras de entrada
   // (freela, bônus, etc.) são sempre somados por cima, não ignorados
   const rendaEfetiva = (rendaMesVal > 0 ? rendaMesVal : rendaBase) + rendaLan;
   const renda = rendaEfetiva;
+  atualizarRendaAuto(renda, rendaMesVal, rendaLan, lanMes.filter(l=>l.tipo==='entrada').length);
   const saldo = renda - desp - divs;
   const saldoCor = saldo>=0?'var(--green)':'var(--red)';
   const totalGastos = desp + divs;
@@ -6618,7 +6625,7 @@ function renderSemaforoEKpis() {
   if (alertaEl) {
     let semaforoHTML = '';
     if (renda === 0) {
-      semaforoHTML = `<div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:10px"><span style="font-size:22px">⚪</span><div><div style="font-size:13px;font-weight:600;color:var(--fg2)">Informe a renda do mês acima para ver o semáforo</div><div style="font-size:11px;color:var(--fg3)">Assim o app calcula se você está no azul ou no vermelho</div></div></div>`;
+      semaforoHTML = semaforoSemRendaHtml(totalGastos);
     } else if (pct > 100) {
       const excesso = totalGastos - renda;
       semaforoHTML = `<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(239,68,68,0.08);border:1.5px solid rgba(239,68,68,0.35);border-radius:10px"><span style="font-size:28px;line-height:1">🔴</span><div style="flex:1"><div style="font-size:13px;font-weight:700;color:var(--red)">Atenção! Seus gastos excedem a renda em ${brl(excesso)}</div><div style="font-size:11px;color:var(--fg3);margin-top:2px">Gastos: ${brl(totalGastos)} · Renda: ${brl(renda)} · <strong>${pct}% comprometido</strong></div></div><div style="text-align:right;white-space:nowrap"><div style="font-size:18px;font-weight:700;color:var(--red)">-${brl(Math.abs(saldo))}</div><div style="font-size:10px;color:var(--fg3)">no vermelho</div></div></div>`;
@@ -6640,7 +6647,7 @@ function renderSemaforoEKpis() {
     // Agrupa gastos por categoria (base + lançamentos manuais)
     const catMap = {};
     baseVis.forEach(l => {
-      const tipo = (appCfg.tipos&&appCfg.tipos[String(l._baseIdx)])||l.tipo;
+      const tipo = tipoDoItem(l, _cfgP);
       if (tipo === 'saida' || tipo === 'divida') {
         const cat = l.cat || 'Outros';
         catMap[cat] = (catMap[cat]||0) + l.val;
@@ -6800,7 +6807,8 @@ function renderDashboard() {
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
         <div>
           <div style="font-size:13px;font-weight:600;color:var(--fg1);margin-bottom:2px">💰 Quanto entrou esse mês? (${mesSelecionado} ${anoSelecionado})</div>
-          <div style="font-size:11px;color:var(--fg3)">Renda real recebida — o app usa isso no semáforo abaixo</div>
+          <div style="font-size:11px;color:var(--fg3)">O app soma sozinho as entradas lançadas. O campo ao lado é opcional: use para trocar a renda fixa por um valor diferente.</div>
+          <div id="dash-renda-auto" style="font-size:12px;color:var(--fg2);margin-top:6px"></div>
         </div>
         <div style="display:flex;align-items:center;gap:8px">
           <span style="font-size:12px;color:var(--fg2)">R$</span>
@@ -6817,14 +6825,12 @@ function renderDashboard() {
 
   // ── KPIs ──────────────────────────────────────────────────────
   // helper: tipo efetivo de um item da base
-  function tipoEfetivo(l) {
-    if (l._baseIdx !== undefined && appCfg.tipos && appCfg.tipos[String(l._baseIdx)] !== undefined)
-      return appCfg.tipos[String(l._baseIdx)];
-    return l.tipo;
-  }
-  const baseVis = base.filter(l => !(appCfg.ocultas && appCfg.ocultas[String(l._baseIdx !== undefined ? l._baseIdx : '__')]));
+  // v5.89: tipo, itens ocultos e lançamentos do mês seguem as mesmas regras da tela de Lançamentos
+  const _cfgDash = cfgPeriodo();
+  function tipoEfetivo(l) { return tipoDoItem(l, _cfgDash); }
+  const baseVis = baseVisivelDoMes(base, _cfgDash);
   // Lançamentos manuais do período selecionado
-  const lanMes = (appData.lancamentos||[]).filter(l => l.mes===mesSelecionado && String(l.ano || anoSelecionado)===String(anoSelecionado));
+  const lanMes = (appData.lancamentos||[]).filter(l => lancDoMes(l, mesSelecionado, anoSelecionado));
 
   // Valores PREVISTOS (base fixa — o que está planejado independente de lançamentos)
   const rendaPrev = baseVis.filter(l => tipoEfetivo(l)==='entrada').reduce((s,l)=>s+l.val,0);
@@ -6853,9 +6859,9 @@ function renderDashboard() {
   const cfgPer = cfgPeriodo();
   const statusMap = cfgPer.status || {};
   // Base fixa confirmada
-  const rendaBaseConf = baseVis.filter((l,i) => tipoEfetivo(l)==='entrada' && statusMap[String(i)]==='pago').reduce((s,l)=>s+l.val,0);
-  const despBaseConf  = baseVis.filter((l,i) => tipoEfetivo(l)==='saida'   && statusMap[String(i)]==='pago').reduce((s,l)=>s+l.val,0);
-  const divsBaseConf  = baseVis.filter((l,i) => tipoEfetivo(l)==='divida'  && statusMap[String(i)]==='pago').reduce((s,l)=>s+l.val,0);
+  const rendaBaseConf = baseVis.filter((l,i) => tipoEfetivo(l)==='entrada' && statusMap[chaveStatusItem(l, l._pos)]==='pago').reduce((s,l)=>s+l.val,0);
+  const despBaseConf  = baseVis.filter((l,i) => tipoEfetivo(l)==='saida'   && statusMap[chaveStatusItem(l, l._pos)]==='pago').reduce((s,l)=>s+l.val,0);
+  const divsBaseConf  = baseVis.filter((l,i) => tipoEfetivo(l)==='divida'  && statusMap[chaveStatusItem(l, l._pos)]==='pago').reduce((s,l)=>s+l.val,0);
   // Lançamentos manuais confirmados
   const rendaManConf = lanMes.filter(l=>l.tipo==='entrada' && statusMap[`lanc_${l.id}`]==='pago').reduce((s,l)=>s+l.val,0);
   const despManConf  = lanMes.filter(l=>l.tipo==='saida'   && statusMap[`lanc_${l.id}`]==='pago').reduce((s,l)=>s+l.val,0);
@@ -6867,9 +6873,13 @@ function renderDashboard() {
   const algumPago = (rendaConf + despConf + divsConf) > 0 || Object.values(statusMap).some(v => v === 'pago');
   // Se nenhum item foi marcado como pago, usa valores previstos para não mostrar R$ 0,00
   // M40 FIX: a renda informada do mês ("renda real recebida") conta nos cards do topo
-  renda = rendaMesVal > 0
-    ? rendaMesEfetiva(mesSelecionado, anoSelecionado) + (algumPago ? rendaManConf : rendaReal)
-    : (algumPago ? rendaConf : (rendaPrev + rendaReal));
+  // v5.89: as entradas lançadas no mês sempre somam. A renda fixa conta a confirmada (Recebido) e,
+  // se nenhuma foi confirmada, a prevista. Antes, marcar uma conta como paga zerava a renda.
+  renda = (rendaMesVal > 0
+      ? rendaMesEfetiva(mesSelecionado, anoSelecionado)
+      : (rendaBaseConf > 0 ? rendaBaseConf : rendaPrev))
+    + rendaReal;
+  atualizarRendaAuto(renda, rendaMesVal, rendaReal, lanMes.filter(l=>l.tipo==='entrada').length);
   desp  = algumPago ? despConf  : (despPrev  + despReal);
   divs  = algumPago ? divsConf  : (divsPrev  + divsReal);
   saldo = renda - desp - divs;
@@ -6917,14 +6927,7 @@ function renderDashboard() {
     const pct = renda > 0 ? Math.round((totalGastos / renda) * 100) : null;
     let semaforoHTML = '';
     if (renda === 0) {
-      semaforoHTML = `
-        <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:10px">
-          <span style="font-size:22px">⚪</span>
-          <div>
-            <div style="font-size:13px;font-weight:600;color:var(--fg2)">Informe a renda do mês acima para ver o semáforo</div>
-            <div style="font-size:11px;color:var(--fg3)">Assim o app calcula se você está no azul ou no vermelho</div>
-          </div>
-        </div>`;
+      semaforoHTML = semaforoSemRendaHtml(totalGastos);
     } else if (pct > 100) {
       const excesso = totalGastos - renda;
       semaforoHTML = `
@@ -7271,43 +7274,37 @@ function renderDashboard() {
   }
 
   // ── Lançamentos recentes ──────────────────────────────────────
+  // v5.89: só os 5 últimos lançamentos do mês escolhido, do mais novo para o mais antigo, com o status.
+  // Antes a lista trazia todas as despesas fixas do modelo (até as de R$ 0) e 20 lançamentos de qualquer mês.
   const tbody = document.getElementById('tbody-recentes');
-  const baseVisR = base.filter((l,i) => {
-    const idx = l._baseIdx !== undefined ? l._baseIdx : i;
-    return !(appCfg.ocultas && appCfg.ocultas[String(idx)]);
-  });
-  const manuais = appData.lancamentos.slice(-20).reverse();
-  const todos = [...baseVisR, ...manuais];
-  if (todos.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--fg3);font-size:12px;padding:16px">Nenhum lançamento.</td></tr>`;
+  if (!tbody) return;
+  const _ordemLanc = l => Number(l.criadoEm || l.ts || 0) || Number(String(l.id || '').slice(0, 13)) || 0;
+  const recentes = lanMes.slice().sort((a, b) => _ordemLanc(b) - _ordemLanc(a)).slice(0, 5);
+  if (recentes.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--fg3);font-size:12px;padding:16px">Nenhum lançamento em ${mesSelecionado}.</td></tr>`;
     return;
   }
-  tbody.innerHTML = todos.map(l => {
+  const linhas = recentes.map(l => {
     const chipClass = l.tipo==='entrada'?'chip-green':l.tipo==='divida'?'chip-orange':'chip-red';
     const chipLabel = l.tipo==='entrada'?'Entrada':l.tipo==='divida'?'Dívida':'Saída';
     const valClass = l.tipo==='entrada'?'entrada':l.tipo==='divida'?'divida':'saida';
     const sinal = l.tipo==='entrada'?'+':'-';
-    const isManual = !!l.id && !l._baseIdx && !l._extra;
-    const isExtra  = !!l._extra;
-    const isBase   = l._baseIdx !== undefined;
-    let removerBtn = '';
-    if (isManual) {
-      removerBtn = `<button class="btn btn-ghost" style="padding:2px 7px;font-size:11px;color:var(--red)" onclick="removerManual('${l.id}');renderDashboard()" title="Remover">✕</button>`;
-    } else if (isExtra) {
-      const eIdx = (appCfg.extras||[]).findIndex(e=>e.desc===l.desc&&e.val===l.val&&e.tipo===l.tipo);
-      removerBtn = `<button class="btn btn-ghost" style="padding:2px 7px;font-size:11px;color:var(--red)" onclick="removerExtraFixa(${eIdx});renderDashboard()" title="Remover">✕</button>`;
-    } else if (isBase) {
-      removerBtn = `<button class="btn btn-ghost" style="padding:2px 7px;font-size:11px;color:var(--red);opacity:.7" onclick="ocultarBaseSilencioso(${l._baseIdx})" title="Quitar/remover">✕</button>`;
-    }
+    const st = getStatusLanc('lanc_' + l.id);
+    const stCor = st==='pago' ? 'var(--green)' : st==='vencido' ? 'var(--red)' : 'var(--fg3)';
+    const removerBtn = `<button class="btn btn-ghost" style="padding:2px 7px;font-size:11px;color:var(--red)" onclick="removerManual('${esc(String(l.id))}');renderDashboard()" title="Remover">✕</button>`;
     return `<tr>
-      <td>${esc(l.desc)}</td>
-      <td><span class="chip chip-blue">${l.cat||'Outros'}</span></td>
-      <td>${l.mes||'Todos'}</td>
+      <td>${esc(l.desc)}<div style="font-size:11px;font-weight:600;color:${stCor}">${statusLabel(st, l.tipo)}</div></td>
+      <td><span class="chip chip-blue">${esc(l.cat||'Outros')}</span></td>
+      <td>${esc(l.mes||'')}</td>
       <td class="td-valor ${valClass} text-right mono">${sinal} ${brl(l.val)}</td>
       <td><span class="chip ${chipClass}"><span class="chip-dot"></span>${chipLabel}</span></td>
       <td style="text-align:right">${removerBtn}</td>
     </tr>`;
   }).join('');
+  const verTodos = lanMes.length > recentes.length
+    ? `<tr><td colspan="6" style="text-align:center;padding:10px"><button class="btn btn-ghost" style="font-size:12px;color:var(--accent)" onclick="navTo('lancamentos')">Ver todos os ${lanMes.length} lançamentos de ${mesSelecionado}</button></td></tr>`
+    : '';
+  tbody.innerHTML = linhas + verTodos;
 }
 
 function _executarLimparLancamentos() {
@@ -8225,7 +8222,7 @@ function renderMensalChart() {
     }).filter((_, idx) => !(cfgM.ocultas&&cfgM.ocultas[String(idx)]) && !(appCfg.ocultas&&appCfg.ocultas[String(idx)]));
     const extrasM = (cfgM.extras||[]).concat(appCfg.extras||[]);
     const todosM = [...baseM, ...extrasM];
-    const manuaisM = appData.lancamentos.filter(l => l.mes === mes && (!l.ano || l.ano === anoSelecionado));
+    const manuaisM = appData.lancamentos.filter(l => lancDoMes(l, mes, anoSelecionado)); // v5.89
     // M37 FIX: renda informada do mês substitui a renda base (igual à aba Gráficos)
     const _rEf = rendaMesEfetiva(mes, anoSelecionado);
     const _entMan = manuaisM.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+l.val,0);
@@ -8235,7 +8232,11 @@ function renderMensalChart() {
               + manuaisM.filter(l=>l.tipo==='saida').reduce((s,l)=>s+l.val,0);
     const div = todosM.filter(l=>l.tipo==='divida').reduce((s,l)=>s+l.val,0)
               + manuaisM.filter(l=>l.tipo==='divida').reduce((s,l)=>s+l.val,0);
-    return { mes, ent, sai: sai + div, saldo: ent - sai - div };
+    // v5.89: categorias que mais pesaram, para o aviso de mês no negativo
+    const _cats = {};
+    [...todosM, ...manuaisM].forEach(l => { if ((l.tipo === 'saida' || l.tipo === 'divida') && l.val > 0) { const c = l.cat || 'Outros'; _cats[c] = (_cats[c] || 0) + l.val; } });
+    const cats = Object.entries(_cats).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    return { mes, ent, sai: sai + div, saldo: ent - sai - div, cats };
   });
 
   // Dimensões responsivas
@@ -8331,13 +8332,24 @@ function renderMensalChart() {
       ctx.fill();
     }
 
-    // Barra saída
+    // Barra saída (v5.89: laranja; o vermelho fica para o mês no negativo)
     if (d.sai > 0) {
       const yTop = yPos(d.sai);
-      ctx.fillStyle = colorRed + 'cc';
+      ctx.fillStyle = (style.getPropertyValue('--orange').trim() || '#f97316') + 'cc';
       ctx.beginPath();
       const bh = Math.max(y0 - yTop, 1);
       ctx.roundRect ? ctx.roundRect(xSai, yTop, barW, bh, [2,2,0,0]) : ctx.rect(xSai, yTop, barW, bh);
+      ctx.fill();
+    }
+
+    // v5.89: mês que fechou no vermelho ganha uma barra vermelha abaixo do zero, do tamanho do que faltou
+    if (d.saldo < 0) {
+      const yBot = yPos(d.saldo);
+      const xNeg = xCenter - barW - barGap / 2;
+      const wNeg = barW * 2 + barGap;
+      ctx.fillStyle = colorRed;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(xNeg, y0, wNeg, Math.max(yBot - y0, 1), [0,0,2,2]) : ctx.rect(xNeg, y0, wNeg, Math.max(yBot - y0, 1));
       ctx.fill();
     }
 
@@ -8416,6 +8428,7 @@ function renderMensal() {
 
   // ── Gráfico comparativo ──────────────────────────────────────────
   renderMensalChart();
+  renderAlertaMesesNegativos();
 
   // ── Grid de meses ────────────────────────────────────────────────
   const grid = document.getElementById('ano-grid');
@@ -8435,7 +8448,7 @@ function renderMensal() {
     const extrasM = (cfgM.extras||[]).concat(appCfg.extras||[]);
     const todosM = [...baseM, ...extrasM];
 
-    const manuaisM = appData.lancamentos.filter(l => l.mes === mes && (!l.ano || l.ano === anoSelecionado));
+    const manuaisM = appData.lancamentos.filter(l => lancDoMes(l, mes, anoSelecionado)); // v5.89
 
     // M37 FIX: renda informada do mês substitui a renda base (igual à aba Gráficos)
     const _rEf = rendaMesEfetiva(mes, anoSelecionado);
@@ -8466,6 +8479,29 @@ function renderMensal() {
       </div>
     </div>`;
   }).join('');
+}
+
+// v5.89: aviso dos meses que fecharam no negativo, com as categorias que mais pesaram no pior deles
+function renderAlertaMesesNegativos() {
+  const el = document.getElementById('mensal-alertas');
+  const canvas = document.getElementById('mensal-chart');
+  if (!el) return;
+  const dados = (canvas && canvas._dados) || [];
+  const hoje = new Date();
+  const ehFuturo = d => anoSelecionado > hoje.getFullYear() || (anoSelecionado === hoje.getFullYear() && MESES.indexOf(d.mes) > hoje.getMonth());
+  const negativos = dados.filter(d => d.saldo < 0);
+  if (!negativos.length) { el.innerHTML = ''; return; }
+  const pior = negativos.slice().sort((a, b) => a.saldo - b.saldo)[0];
+  const lista = negativos.map(d => `${esc(d.mes)} (${brl(d.saldo)}${ehFuturo(d) ? ', previsto' : ''})`).join(', ');
+  const cats = (pior.cats || []).map(([c, v]) => `${esc(c)} ${brl(v)}`).join(', ');
+  el.innerHTML = `<div style="display:flex;gap:12px;align-items:flex-start;padding:12px 16px;margin-bottom:16px;background:rgba(239,68,68,0.08);border:1.5px solid rgba(239,68,68,0.35);border-radius:12px">
+    <span style="font-size:24px;line-height:1">🔴</span>
+    <div style="flex:1;font-size:12px;color:var(--fg2);line-height:1.5">
+      <div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:2px">${negativos.length === 1 ? '1 mês fecha' : negativos.length + ' meses fecham'} no negativo em ${anoSelecionado}</div>
+      <div>${lista}</div>
+      ${cats ? `<div style="margin-top:4px">Onde mais pesou em ${esc(pior.mes)}: ${cats}. Cortar um pouco dessas categorias é o caminho mais rápido para voltar ao azul.</div>` : ''}
+    </div>
+  </div>`;
 }
 
 function selecionarAnoMensal(ano) {
@@ -8816,6 +8852,67 @@ function lancChip(tipo) {
   return '<span class="lanc-chip chip-saida">Saída</span>';
 }
 
+// ── v5.89: regras comuns do mês (Painel, Lançamentos e Mês a mês usam as mesmas) ──
+// Chave do status (pago / pendente / vencido) de um item fixo ou extra. Antes o Painel usava a
+// posição do item na lista já filtrada: um item oculto antes dele deslocava todos os outros e
+// itens marcados como pagos em Lançamentos não apareciam como pagos no Painel.
+function chaveStatusItem(l, posicao) {
+  if (l && l._extra) return 'extra_' + (appCfg.extras || []).findIndex(e => e.desc === l.desc && e.val === l.val);
+  if (l && l._baseIdx !== undefined) return String(l._baseIdx);
+  return String(posicao);
+}
+function itemOcultoNoMes(l, posicao, cfg) {
+  const idx = (l && l._baseIdx !== undefined) ? l._baseIdx : posicao;
+  return !!((cfg && cfg.ocultas && cfg.ocultas[String(idx)]) || (appCfg.ocultas && appCfg.ocultas[String(idx)]));
+}
+function tipoDoItem(l, cfg) {
+  if (l && l._baseIdx !== undefined) {
+    const k = String(l._baseIdx);
+    return (cfg && cfg.tipos && cfg.tipos[k]) || (appCfg.tipos && appCfg.tipos[k]) || l.tipo;
+  }
+  return l ? l.tipo : '';
+}
+// Itens fixos e extras visíveis no mês (ocultos do mês e ocultos sempre saem), com a posição original em _pos
+function baseVisivelDoMes(base, cfg) {
+  return (base || []).map((l, i) => Object.assign({}, l, { _pos: i })).filter(l => !itemOcultoNoMes(l, l._pos, cfg));
+}
+function lancDoMes(l, mes, ano) {
+  return !!l && (l.mes === mes || l.mes === 'Todos') && (!l.ano || String(l.ano) === String(ano));
+}
+// Semáforo quando não há nenhuma entrada no mês: com gastos, avisa em vermelho (antes ficava cinza)
+function semaforoSemRendaHtml(totalGastos) {
+  if (totalGastos > 0) return `
+        <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(239,68,68,0.08);border:1.5px solid rgba(239,68,68,0.35);border-radius:10px">
+          <span style="font-size:28px;line-height:1">🔴</span>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:700;color:var(--red)">Nenhuma entrada neste mês e ${brl(totalGastos)} em gastos</div>
+            <div style="font-size:11px;color:var(--fg3);margin-top:2px">Lance o que entrou para o app mostrar quanto sobra</div>
+          </div>
+          <div style="text-align:right;white-space:nowrap">
+            <div style="font-size:18px;font-weight:700;color:var(--red)">-${brl(totalGastos)}</div>
+            <div style="font-size:10px;color:var(--fg3)">no vermelho</div>
+          </div>
+        </div>`;
+  return `
+        <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:10px">
+          <span style="font-size:22px">⚪</span>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--fg2)">Lance o que entrou este mês para ver o semáforo</div>
+            <div style="font-size:11px;color:var(--fg3)">Assim o app calcula se você está no azul ou no vermelho</div>
+          </div>
+        </div>`;
+}
+// Linha "somado automaticamente" do quadro de entradas do Painel
+function atualizarRendaAuto(total, rendaDigitada, entradasLancadas, qtdLancadas) {
+  const el = document.getElementById('dash-renda-auto');
+  if (!el) return;
+  let h = `Somado automaticamente: <b style="color:var(--green)">${brl(total)}</b>`;
+  h += qtdLancadas ? ` · ${qtdLancadas} entrada${qtdLancadas > 1 ? 's' : ''} lançada${qtdLancadas > 1 ? 's' : ''}` : '';
+  if (rendaDigitada > 0 && entradasLancadas > 0)
+    h += `<div style="margin-top:4px;color:#d97706">Você também lançou ${brl(entradasLancadas)} em entradas, e elas somam por cima do valor digitado. Se o valor digitado já inclui essas entradas, apague o campo.</div>`;
+  el.innerHTML = h;
+}
+
 // ── Status de pagamento ───────────────────────────────────────────
 // Chave: appCfg.periodos[ano/mes].status[itemKey] = 'apagar'|'pago'|'vencido'
 function getStatusLanc(itemKey) {
@@ -8928,11 +9025,7 @@ function renderLancamentos() {
   }
 
   const base = despesasEfetivas ? despesasEfetivas() : DESPESAS_BASE;
-  const extras = appData.lancamentos.filter(l => {
-    const mesOk = l.mes === mesSelecionado || l.mes === 'Todos';
-    const anoOk = !l.ano || l.ano === anoSelecionado;
-    return mesOk && anoOk;
-  });
+  const extras = appData.lancamentos.filter(l => lancDoMes(l, mesSelecionado, anoSelecionado)); // v5.89
   const cfg = cfgPeriodo();
 
   // ── Calcular totais ──────────────────────────────────────────────
@@ -9308,6 +9401,8 @@ function saveCfg(cfg) {
     return;
   }
   cfg._ts = Date.now();
+  // v5.89: guarda os horários das próprias gravações para reconhecer o eco delas
+  window._cfgTsProprios = (window._cfgTsProprios || []).concat(cfg._ts).slice(-30);
   if (window._cfgSaveTs) window._cfgSaveTs();
   const json = salvarCfgLocal(cfg);
   // sync via db se disponível — salva cfg completo como JSON string para preservar zeros e períodos
@@ -10001,6 +10096,43 @@ function userCfgDoc() {
   return fbDb.collection('users').doc(usuarioAtivo).collection('config').doc('cfg_full');
 }
 
+// v5.89: redesenha a tela que estiver aberta quando chegam dados novos. Antes só Painel, Lançamentos
+// e Mês a mês mudavam sozinhos (e Gráficos nunca, por um nome errado); o resto só atualizava saindo e entrando.
+let _rvaTimer = null;
+function renderViewAtiva() {
+  clearTimeout(_rvaTimer);
+  _rvaTimer = setTimeout(() => {
+    const v = document.querySelector('.view.active');
+    if (!v) return;
+    const id = v.id.replace('view-', '');
+    const f = {
+      dashboard:   () => renderDashboard(),
+      lancamentos: () => window.renderLancamentos && window.renderLancamentos(),
+      mensal:      () => renderMensal(),
+      grafico:     () => renderGrafico(),
+      dividas:     () => renderDividas(),
+      estrategia:  () => renderEstrategia(),
+      metas:       () => renderMetasView(),
+      projecoes:   () => renderProjecoesView(),
+      checklist:   () => { if (typeof ckRender === 'function') ckRender(); },
+    }[id];
+    if (!f) return;
+    try { f(); } catch(e) { console.warn('[Finanvô] renderViewAtiva', id, e); }
+  }, 60);
+}
+window.renderViewAtiva = renderViewAtiva;
+// Ao voltar para o app (celular tira do fundo) ou a internet voltar, redesenha com o que já chegou
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && usuarioAtivo) renderViewAtiva(); });
+window.addEventListener('online', () => { if (usuarioAtivo) renderViewAtiva(); });
+// Se uma escuta do banco cair com erro, liga de novo (até 3 vezes seguidas)
+let _syncTentativas = 0;
+function _religarSync(motivo) {
+  console.warn('[Finanvô] escuta do banco caiu:', motivo);
+  if (_syncTentativas >= 3 || window._syncReligando) return;
+  _syncTentativas++;
+  window._syncReligando = setTimeout(() => { window._syncReligando = null; if (usuarioAtivo) iniciarSync(); }, 5000 * _syncTentativas);
+}
+
 function iniciarSync() {
   if (!usuarioAtivo) return;
 
@@ -10035,6 +10167,7 @@ function iniciarSync() {
   if (_unsubDiv)   _unsubDiv();
   if (_unsubInv)   _unsubInv();
   if (_unsubMetas) _unsubMetas();
+  clearTimeout(window._cfgReaplicar); window._cfgUltimoSnap = null; // v5.89: não reaplica config de outro espaço
 
   let _lastLocalSave = 0;
 
@@ -10055,31 +10188,41 @@ function iniciarSync() {
       remotos.push(item);
     });
     appData.lancamentos = remotos;
+    _syncTentativas = 0;
     try { localStorage.setItem('finvo_data_' + usuarioAtivo, JSON.stringify(appData)); } catch(e) {}
-    const v = document.querySelector('.view.active');
-    if (v && v.id === 'view-dashboard') renderDashboard();
-    if (v && v.id === 'view-lancamentos') renderLancamentos();
-    if (v && v.id === 'view-mensal') renderMensal();
-    if (v && v.id === 'view-graficos') renderGrafico && renderGrafico();
-  }, () => {
+    renderViewAtiva(); // v5.89: qualquer tela aberta, não só 4
+  }, (e) => {
     // Em caso de erro, esconder overlay de qualquer forma
     const ov = document.getElementById('loading-overlay');
     if (ov) ov.style.display = 'none';
+    _religarSync(e && e.code || e); // v5.89: antes a escuta parava e só voltava saindo e entrando
   });
 
   // Listener config
-  _unsubCfg = userCfgDoc().onSnapshot(docSnap => {
+  // v5.89: a config que chega de outro celular era descartada quando o relógio dele estava atrasado
+  // (comparava horários de aparelhos diferentes) ou quando você tinha mexido nos últimos 4 segundos.
+  // Agora o app ignora só o eco das próprias gravações e, nos 4 segundos depois de salvar, guarda
+  // a versão que chegou e aplica logo depois.
+  const _aplicarCfgRemoto = docSnap => {
+    window._cfgUltimoSnap = docSnap;
     const primeiraCarga = window._cfgRemotoCarregado !== true;
     let aplicouRemoto = false;
-    if (primeiraCarga || Date.now() - _lastLocalSave >= 4000) {
-    if (docSnap && docSnap.exists) {
+    const espera = 4000 - (Date.now() - _lastLocalSave);
+    if (!primeiraCarga && espera > 0) {
+      clearTimeout(window._cfgReaplicar);
+      window._cfgReaplicar = setTimeout(() => { if (window._cfgUltimoSnap) _aplicarCfgRemoto(window._cfgUltimoSnap); }, espera + 50);
+    }
+    if (primeiraCarga || espera <= 0) {
+    if (docSnap && docSnap.exists && !(docSnap.metadata && docSnap.metadata.hasPendingWrites)) {
       const data = docSnap.data();
       if (data && data.json) {
         try {
           const remote = JSON.parse(data.json);
           if (remote && typeof remote === 'object') {
             const remoteTs = data.ts || 0;
-            if (remoteTs > (appCfg._ts || 0)) {
+            const ehMeu = (window._cfgTsProprios || []).indexOf(remoteTs) >= 0;
+            const novo = primeiraCarga ? remoteTs > (appCfg._ts || 0) : (!ehMeu && remoteTs !== (appCfg._ts || 0));
+            if (novo) {
               Object.assign(appCfg, remote);
               aplicouRemoto = true;
               // Restaurar diaVenc nas DESPESAS_BASE após sync
@@ -10091,7 +10234,7 @@ function iniciarSync() {
               try { localStorage.setItem('finvo_cfg_' + usuarioAtivo, data.json); } catch(e) {}
               const v = document.querySelector('.view.active');
               if (v && v.id === 'view-config') renderConfig();
-              if (v && v.id === 'view-dashboard') renderDashboard();
+              else renderViewAtiva(); // v5.89: status de pago, renda do mês etc. aparecem em qualquer tela
             }
           }
         } catch(e) {}
@@ -10106,7 +10249,8 @@ function iniciarSync() {
       // Mudanças feitas antes de o remoto chegar só sobem se o remoto não era mais novo.
       if (pendente && !aplicouRemoto) saveCfg(appCfg);
     }
-  }, () => {});
+  };
+  _unsubCfg = userCfgDoc().onSnapshot(_aplicarCfgRemoto, (e) => _religarSync(e && e.code || e));
 
   window._cfgSaveTs = () => { _lastLocalSave = Date.now(); };
 
@@ -10115,8 +10259,7 @@ function iniciarSync() {
     try {
       const itens = snap.exists ? (snap.data().itens || []) : [];
       try { localStorage.setItem(DIV_KEY, JSON.stringify(itens)); } catch(e) {}
-      const v = document.querySelector('.view.active');
-      if (v && v.id === 'view-dividas') renderDividas && renderDividas();
+      renderViewAtiva();
     } catch(e) {}
   }, () => {});
 
@@ -10125,8 +10268,7 @@ function iniciarSync() {
     try {
       const itens = snap.exists ? (snap.data().itens || []) : [];
       try { localStorage.setItem(INV_KEY, JSON.stringify(itens)); } catch(e) {}
-      const v = document.querySelector('.view.active');
-      if (v && v.id === 'view-dividas') renderDividas && renderDividas();
+      renderViewAtiva();
     } catch(e) {}
   }, () => {});
 
@@ -10136,6 +10278,7 @@ function iniciarSync() {
       const itens = [];
       snap.forEach(d => itens.push({ id: d.id, ...d.data() }));
       try { localStorage.setItem('finMetas_' + usuarioAtivo, JSON.stringify(itens)); } catch(e) {}
+      renderViewAtiva();
     } catch(e) {}
   }, () => {});
 }
@@ -14452,11 +14595,25 @@ window.aceitarConviteFamilia = async function() {
       if (!mostrar || !box || !lista.length) return;
       const st = { novo: '⏳ Recebida', visto: '👁 Vista', feito: '✅ Feita' };
       const esc2 = t => String(t || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-      box.innerHTML = '<div style="font-size:12px;font-weight:700;margin:6px 0 4px;color:var(--fg2)">Suas sugestões</div>' +
-        lista.slice(0, 5).map(f => '<div style="font-size:12px;padding:8px 10px;margin-bottom:6px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2)">' +
-          '<div style="color:var(--fg3);margin-bottom:2px">' + (st[f.status] || st.novo) + '</div>' +
+      // v5.89: a sugestão resolvida aparece uma vez com o ✅ e depois vai para "Resolvidas" (fechado).
+      // A lista principal mostra só o que ainda está aberto.
+      let okVistos = []; try { okVistos = JSON.parse(localStorage.getItem('finvo_fb_ok') || '[]'); } catch(e) {}
+      const cartao = (f, destaque) => '<div style="font-size:12px;padding:8px 10px;margin-bottom:6px;border-radius:10px;background:var(--surface2);border:1px solid ' + (destaque ? '#22c55e' : 'var(--border2)') + '">' +
+          '<div style="color:' + (destaque ? '#22c55e' : 'var(--fg3)') + ';margin-bottom:2px;font-weight:' + (destaque ? '700' : '400') + '">' + (destaque ? '✅ Resolvida' : (st[f.status] || st.novo)) + '</div>' +
           '<div style="word-break:break-word">' + esc2(f.texto) + '</div>' +
-          (f.resposta ? '<div style="margin-top:6px;padding-left:8px;border-left:3px solid #22d3ee"><strong>Resposta:</strong> ' + esc2(f.resposta) + '</div>' : '') + '</div>').join('');
+          (f.resposta ? '<div style="margin-top:6px;padding-left:8px;border-left:3px solid #22d3ee"><strong>Resposta:</strong> ' + esc2(f.resposta) + '</div>' : '') + '</div>';
+      const abertas = lista.filter(f => f.status !== 'feito');
+      const feitas = lista.filter(f => f.status === 'feito');
+      const feitasNovas = feitas.filter(f => !okVistos.includes(f.id));
+      const feitasVistas = feitas.filter(f => okVistos.includes(f.id));
+      let h = '';
+      if (feitasNovas.length) h += feitasNovas.map(f => cartao(f, true)).join('');
+      h += '<div style="font-size:12px;font-weight:700;margin:6px 0 4px;color:var(--fg2)">Suas sugestões</div>';
+      h += abertas.length ? abertas.slice(0, 5).map(f => cartao(f, false)).join('') : '<div style="font-size:12px;color:var(--fg3);margin-bottom:6px">Nenhuma sugestão aberta.</div>';
+      if (feitasVistas.length) h += '<details style="font-size:12px;margin-top:4px"><summary style="cursor:pointer;color:var(--fg3)">Resolvidas (' + feitasVistas.length + ')</summary>' + feitasVistas.slice(0, 10).map(f => cartao(f, false)).join('') + '</details>';
+      box.innerHTML = h;
+      feitas.forEach(f => { if (!okVistos.includes(f.id)) okVistos.push(f.id); });
+      try { localStorage.setItem('finvo_fb_ok', JSON.stringify(okVistos.slice(-200))); } catch(e) {}
       lista.filter(f => f.resposta).forEach(f => { const k = f.id + ':' + (f.respondidoEm || ''); if (!vistos.includes(k)) vistos.push(k); });
       try { localStorage.setItem('finvo_fb_vistos', JSON.stringify(vistos.slice(-100))); } catch(e) {}
       const dot = document.querySelector('#fnv-fb-btn .fnv-dot'); if (dot) dot.remove();
