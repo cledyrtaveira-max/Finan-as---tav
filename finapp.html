@@ -2595,6 +2595,11 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
 
   .dash-col-side { width: 360px; }
 }
+/* v5.90: no celular a barra de baixo (z-index 100, vem depois no HTML) ficava por cima do
+   rodapé das janelas que abrem por baixo, e o botão Salvar sumia atrás dela. */
+@media (max-width: 640px) {
+  .modal-overlay { z-index: 150; }
+}
 </style>
 
 <!-- MODAL editar lançamento manual -->
@@ -3622,6 +3627,7 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
         <div id="lanc-contador-plano" style="display:none;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:10px"></div>
         <!-- Botão importar extrato -->
         <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn btn-primary" onclick="abrirModal(['entrada','saida','divida'].includes(filtroTipoAtivo) ? filtroTipoAtivo : undefined, mesSelecionado)" style="font-size:12px;padding:7px 16px;border-radius:20px;margin-right:auto">+ Lançar</button>
           <button class="btn" onclick="abrirMoverEmpresa()" style="font-size:12px;padding:7px 14px;background:var(--surface);border:1px solid var(--border);color:var(--fg2);border-radius:20px">🏢 Mover para a Empresa</button>
           <button class="btn" onclick="abrirImportarExtrato()" style="font-size:12px;padding:7px 14px;background:var(--surface);border:1px solid var(--border);color:var(--fg2);border-radius:20px;display:flex;align-items:center;gap:6px">
             📥 Importar extrato
@@ -5025,14 +5031,12 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.89'; // v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.90'; // v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
-  '✅ O Painel mostra como pago o mesmo que você marcou em Lançamentos',
-  '🔄 As telas atualizam sozinhas quando alguém da família lança algo, sem precisar sair e entrar',
-  '💰 O quadro de entradas do Painel soma sozinho tudo o que entrou no mês',
-  '🔴 No Mês a mês, o mês que fecha no negativo aparece abaixo do zero, com onde mais pesou',
-  '📋 O Painel mostra só os 5 últimos lançamentos do mês',
-  '💬 Sugestões resolvidas ganham um ✅ e saem da sua lista',
+  '✅ No celular, o botão Salvar da janela de lançar não fica mais escondido atrás da barra de baixo',
+  '➕ A tela de Lançamentos ganhou o próprio botão Lançar',
+  '💡 As frases do Painel passam sozinhas, e agora são muitas mais',
+  '📎 Na sugestão dá para anexar até 3 prints e marcar neles onde está o problema',
 ];
 
 function verificarVersaoApp(uid) {
@@ -6547,10 +6551,46 @@ const FRASES = [
   { txt: '"Poupar é a diferença entre onde você está e onde quer estar."', autor: '— Desconhecido' },
   { txt: '"Dívida é a escravidão do homem livre."', autor: '— Publilius Syrus' },
   { txt: '"Controle seu dinheiro ou ele vai controlar você."', autor: '— Desconhecido' },
+  // v5.90: dicas novas, para as frases não se repetirem tanto
+  { txt: 'Anote o gasto na hora. Depois a memória arredonda para baixo.', autor: '— Dica do Finanvô' },
+  { txt: 'Guarde primeiro, gaste depois: separe a reserva no dia em que o salário cai.', autor: '— Dica do Finanvô' },
+  { txt: 'Uma assinatura esquecida custa o ano inteiro. Revise as suas uma vez por mês.', autor: '— Dica do Finanvô' },
+  { txt: 'Compra grande pede 24 horas de espera. Se a vontade passar, o dinheiro fica.', autor: '— Dica do Finanvô' },
+  { txt: 'Parcelar não deixa mais barato, só deixa mais longe.', autor: '— Dica do Finanvô' },
+  { txt: 'Reserva de emergência primeiro, investimento depois.', autor: '— Dica do Finanvô' },
+  { txt: 'Conversar sobre dinheiro em família evita surpresa no fim do mês.', autor: '— Dica do Finanvô' },
+  { txt: 'Pequenos gastos diários viram um gasto grande no mês. Some o cafezinho.', autor: '— Dica do Finanvô' },
+  { txt: 'Pague a dívida com os juros mais altos primeiro.', autor: '— Dica do Finanvô' },
+  { txt: 'Cartão de crédito é meio de pagamento, não aumento de salário.', autor: '— Dica do Finanvô' },
+  { txt: 'Lista de compras no mercado economiza mais que cupom de desconto.', autor: '— Dica do Finanvô' },
+  { txt: 'Dinheiro extra, como o 13º, rende mais quando já tem destino antes de cair.', autor: '— Dica do Finanvô' },
+  { txt: 'Metas pequenas e frequentes vencem metas enormes e distantes.', autor: '— Dica do Finanvô' },
+  { txt: 'Saber para onde o dinheiro foi é o primeiro passo para mandar nele.', autor: '— Dica do Finanvô' },
+  { txt: 'Conta paga em dia não tem juros nem multa. Ative os lembretes de vencimento.', autor: '— Dica do Finanvô' },
+  { txt: 'Comparar preço leva minutos e a economia dura o mês todo.', autor: '— Dica do Finanvô' },
+  { txt: 'Um mês no vermelho é um aviso, não uma sentença. Veja onde mais pesou.', autor: '— Dica do Finanvô' },
+  { txt: 'Separar o dinheiro da casa do dinheiro do negócio evita confusão nos dois.', autor: '— Dica do Finanvô' },
+  { txt: 'Guardar 10% do que entra já é um ótimo começo.', autor: '— Dica do Finanvô' },
+  { txt: 'Revise as tarifas do banco. Muitas vezes existe um pacote mais barato.', autor: '— Dica do Finanvô' },
+  { txt: 'Antes de comprar, pergunte: eu preciso ou só quero agora?', autor: '— Dica do Finanvô' },
+  { txt: 'Quem lança tudo descobre gastos que nem lembrava que tinha.', autor: '— Dica do Finanvô' },
+  { txt: 'Dívida renegociada só ajuda se a parcela couber no mês.', autor: '— Dica do Finanvô' },
+  { txt: 'Comemore cada meta alcançada. Motivação também é patrimônio.', autor: '— Dica do Finanvô' },
 ];
-let fraseIdx = 0;
-function proximaFrase() { fraseIdx = (fraseIdx+1)%FRASES.length; atualizarFrase(); }
-function fraseAnterior() { fraseIdx = (fraseIdx-1+FRASES.length)%FRASES.length; atualizarFrase(); }
+let fraseIdx = Math.floor(Math.random() * FRASES.length); // v5.90: cada visita começa numa frase diferente
+let _fraseManualAte = 0;
+function proximaFrase(auto) { if (!auto) _fraseManualAte = Date.now() + 20000; fraseIdx = (fraseIdx+1)%FRASES.length; atualizarFrase(); }
+function fraseAnterior() { _fraseManualAte = Date.now() + 20000; fraseIdx = (fraseIdx-1+FRASES.length)%FRASES.length; atualizarFrase(); }
+// v5.90: as frases passam sozinhas a cada 9 segundos enquanto o Painel está aberto.
+// Quem toca nas setas ganha 20 segundos antes da próxima troca automática.
+setInterval(() => {
+  try {
+    if (document.visibilityState !== 'visible' || Date.now() < _fraseManualAte) return;
+    const v = document.querySelector('.view.active');
+    if (!v || v.id !== 'view-dashboard' || !document.getElementById('dash-frase')) return;
+    proximaFrase(true);
+  } catch(e) {}
+}, 9000);
 function atualizarFrase() {
   const f = FRASES[fraseIdx];
   const el = document.getElementById('dash-frase');
@@ -14511,7 +14551,8 @@ window.aceitarConviteFamilia = async function() {
 // Aparece para quem entrou por link de teste (ou quando ligada com ?feedback=1 no endereço).
 // A mensagem vai para a coleção "feedbacks", que só o painel admin lê.
 (function() {
-  let enviando = false, ultimo = 0, anexoImg = '';
+  let enviando = false, ultimo = 0, anexos = []; // v5.90: até 3 prints, cada um pode ser marcado antes de enviar
+  const MAX_ANEXOS = 3;
   // v5.74: reduz o print no aparelho (até 900px, JPEG) para caber junto da sugestão.
   function reduzirImagem(file) {
     return new Promise((ok, no) => {
@@ -14529,6 +14570,41 @@ window.aceitarConviteFamilia = async function() {
       };
       img.onerror = () => { URL.revokeObjectURL(url); no(new Error('img')); };
       img.src = url;
+    });
+  }
+  // v5.90: marcar no print onde está o problema (desenho em vermelho com o dedo ou o mouse)
+  function marcarImagem(dataUrl) {
+    return new Promise(ok => {
+      const ov = document.createElement('div');
+      ov.className = 'modal-overlay'; ov.style.zIndex = '1300';
+      ov.innerHTML = '<div class="modal" style="max-width:560px;text-align:center">' +
+        '<div class="modal-title">Marque onde está o problema</div>' +
+        '<div style="font-size:12px;color:var(--fg3);margin-bottom:8px">Desenhe com o dedo ou o mouse.</div>' +
+        '<canvas id="fnv-mk-c" style="max-width:100%;max-height:60vh;touch-action:none;border-radius:8px;border:1px solid var(--border2)"></canvas>' +
+        '<div class="modal-actions"><button class="btn btn-ghost" id="fnv-mk-limpar">Limpar</button><button class="btn btn-ghost" id="fnv-mk-cancel">Cancelar</button><button class="btn btn-primary" id="fnv-mk-ok">Pronto</button></div></div>';
+      document.body.appendChild(ov);
+      const c = ov.querySelector('#fnv-mk-c'), ctx = c.getContext('2d'), img = new Image();
+      img.onload = () => { c.width = img.width; c.height = img.height; ctx.drawImage(img, 0, 0); };
+      img.src = dataUrl;
+      let desenhando = false;
+      const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+      c.addEventListener('pointerdown', e => { desenhando = true; try { c.setPointerCapture(e.pointerId); } catch(_) {} const [x, y] = pos(e); ctx.beginPath(); ctx.moveTo(x, y); });
+      c.addEventListener('pointermove', e => {
+        if (!desenhando) return;
+        const [x, y] = pos(e);
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = Math.max(4, c.width / 150); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.lineTo(x, y); ctx.stroke();
+      });
+      const parar = () => { desenhando = false; };
+      c.addEventListener('pointerup', parar); c.addEventListener('pointercancel', parar);
+      const fechar = v => { ov.remove(); ok(v); };
+      ov.querySelector('#fnv-mk-limpar').addEventListener('click', () => ctx.drawImage(img, 0, 0));
+      ov.querySelector('#fnv-mk-cancel').addEventListener('click', () => fechar(null));
+      ov.querySelector('#fnv-mk-ok').addEventListener('click', () => {
+        let q = 0.65, d = c.toDataURL('image/jpeg', q);
+        while (d.length > 180000 && q > 0.3) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+        fechar(d.length > 190000 ? null : d);
+      });
     });
   }
   function ativo() {
@@ -14555,8 +14631,9 @@ window.aceitarConviteFamilia = async function() {
         '<button type="button" class="mes-tab" data-t="problema">🐞 Problema</button>' +
         '<button type="button" class="mes-tab" data-t="ideia">💭 Ideia</button></div>' +
       '<textarea id="fnv-fb-texto" maxlength="1000" rows="5" placeholder="O que aconteceu? O que você esperava que acontecesse? Em qual tela?" style="width:100%;resize:vertical;padding:10px 12px;font-family:inherit;font-size:14px;background:var(--surface2);color:var(--fg1);border:1px solid var(--border2)"></textarea>' +
-      '<div style="margin-top:8px"><label for="fnv-fb-img" class="btn btn-ghost" style="font-size:12px;cursor:pointer;display:inline-block">📎 Anexar print</label>' +
-        '<input id="fnv-fb-img" type="file" accept="image/*" style="display:none"> <span id="fnv-fb-img-nome" style="font-size:12px;color:var(--fg3)"></span></div>' +
+      '<div style="margin-top:8px"><label for="fnv-fb-img" class="btn btn-ghost" style="font-size:12px;cursor:pointer;display:inline-block">📎 Anexar prints (até ' + MAX_ANEXOS + ')</label>' +
+        '<input id="fnv-fb-img" type="file" accept="image/*" multiple style="display:none"> <span id="fnv-fb-img-nome" style="font-size:12px;color:var(--fg3)"></span>' +
+        '<div id="fnv-fb-anexos" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"></div></div>' +
       '<div id="fnv-fb-msg" style="font-size:12px;min-height:16px;margin-top:6px;color:var(--fg3)"></div>' +
       '<div id="fnv-fb-minhas" style="margin-top:8px"></div>' +
       '<div class="modal-actions"><button class="btn btn-ghost" id="fnv-fb-cancel">Fechar</button><button class="btn btn-primary" id="fnv-fb-send">Enviar</button></div></div>';
@@ -14566,13 +14643,37 @@ window.aceitarConviteFamilia = async function() {
       tipo = b.dataset.t; m.querySelectorAll('#fnv-fb-tipos .mes-tab').forEach(x => x.classList.toggle('active', x === b));
     }));
     m.addEventListener('click', e => { if (e.target === m) fechar(); });
-    anexoImg = '';
+    anexos = [];
+    // v5.90: miniaturas dos prints, com ✏️ para marcar e ✕ para tirar
+    const desenharAnexos = () => {
+      const box = document.getElementById('fnv-fb-anexos'); const nome = document.getElementById('fnv-fb-img-nome');
+      if (nome) nome.textContent = anexos.length ? anexos.length + ' de ' + MAX_ANEXOS : '';
+      if (!box) return;
+      box.innerHTML = anexos.map((a, i) => '<div style="position:relative">' +
+        '<img src="' + a + '" alt="Print ' + (i + 1) + '" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--border2)">' +
+        '<button type="button" data-mk="' + i + '" title="Marcar no print" style="position:absolute;left:2px;bottom:2px;border:none;border-radius:6px;font-size:12px;padding:2px 4px;cursor:pointer">✏️</button>' +
+        '<button type="button" data-rm="' + i + '" title="Tirar" style="position:absolute;right:2px;top:2px;border:none;border-radius:6px;font-size:11px;padding:1px 5px;cursor:pointer">✕</button></div>').join('');
+      box.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { anexos.splice(Number(b.dataset.rm), 1); desenharAnexos(); }));
+      box.querySelectorAll('[data-mk]').forEach(b => b.addEventListener('click', async () => {
+        const i = Number(b.dataset.mk); const novo = await marcarImagem(anexos[i]);
+        if (novo) { anexos[i] = novo; desenharAnexos(); }
+      }));
+    };
     document.getElementById('fnv-fb-img').addEventListener('change', async ev => {
-      const f = ev.target.files && ev.target.files[0]; const nome = document.getElementById('fnv-fb-img-nome'); const msg = document.getElementById('fnv-fb-msg');
-      anexoImg = ''; if (nome) nome.textContent = '';
-      if (!f) return;
-      try { anexoImg = await reduzirImagem(f); if (nome) nome.textContent = '✓ ' + f.name.slice(0, 24); if (msg) msg.textContent = ''; }
-      catch(e) { if (msg) { msg.style.color = 'var(--red)'; msg.textContent = 'Não consegui ler essa imagem. Tente outra.'; } }
+      const arquivos = Array.from((ev.target.files) || []); const msg = document.getElementById('fnv-fb-msg');
+      ev.target.value = '';
+      if (!arquivos.length) return;
+      let falhou = 0, sobrou = 0;
+      for (const f of arquivos) {
+        if (anexos.length >= MAX_ANEXOS) { sobrou++; continue; }
+        try { anexos.push(await reduzirImagem(f)); } catch(e) { falhou++; }
+      }
+      desenharAnexos();
+      if (msg) {
+        msg.style.color = (falhou || sobrou) ? 'var(--red)' : 'var(--fg3)';
+        msg.textContent = falhou ? 'Não consegui ler ' + (falhou > 1 ? falhou + ' imagens' : 'uma imagem') + '. Tente outra.'
+          : sobrou ? 'Dá para anexar até ' + MAX_ANEXOS + ' prints por sugestão.' : 'Toque em ✏️ para marcar onde está o problema.';
+      }
     });
     document.getElementById('fnv-fb-cancel').addEventListener('click', fechar);
     document.getElementById('fnv-fb-send').addEventListener('click', () => enviar(tipo));
@@ -14639,17 +14740,27 @@ window.aceitarConviteFamilia = async function() {
         plano: (typeof getPlanoAtual === 'function' ? getPlanoAtual() : ''),
         status: 'novo', criadoEm: new Date().toISOString()
       };
-      let semAnexo = false;
-      if (anexoImg) {
-        try { await fbDb.collection('feedbacks').add(Object.assign({ anexo: anexoImg }, docFb)); }
+      // v5.90: vários prints. Tenta com todos; se as regras do banco ainda não aceitarem a lista,
+      // manda só o primeiro (campo antigo); se nem isso, manda só o texto. A pessoa é avisada.
+      let aviso = '';
+      const negado = e => e && e.code === 'permission-denied';
+      if (anexos.length > 1) {
+        try { await fbDb.collection('feedbacks').add(Object.assign({ anexo: anexos[0], anexos: anexos.slice(0, MAX_ANEXOS) }, docFb)); }
         catch (e1) {
-          if (e1 && e1.code === 'permission-denied') { await fbDb.collection('feedbacks').add(docFb); semAnexo = true; } // regras ainda sem o campo do print
-          else throw e1;
+          if (!negado(e1)) throw e1;
+          try { await fbDb.collection('feedbacks').add(Object.assign({ anexo: anexos[0] }, docFb)); aviso = 'só o primeiro print foi junto'; }
+          catch (e2) { if (!negado(e2)) throw e2; await fbDb.collection('feedbacks').add(docFb); aviso = 'os prints não puderam ir agora'; }
+        }
+      } else if (anexos.length === 1) {
+        try { await fbDb.collection('feedbacks').add(Object.assign({ anexo: anexos[0] }, docFb)); }
+        catch (e1) {
+          if (!negado(e1)) throw e1;
+          await fbDb.collection('feedbacks').add(docFb); aviso = 'o print não pôde ir agora'; // regras ainda sem o campo do print
         }
       } else { await fbDb.collection('feedbacks').add(docFb); }
-      ultimo = Date.now(); enviando = false; anexoImg = '';
+      ultimo = Date.now(); enviando = false; anexos = [];
       fechar();
-      mostrarToast(semAnexo ? '✅ Sugestão enviada (o print não pôde ir agora).' : '✅ Obrigado! Sua sugestão foi enviada.', 'success');
+      mostrarToast(aviso ? '✅ Sugestão enviada (' + aviso + ').' : '✅ Obrigado! Sua sugestão foi enviada.', 'success');
     } catch (e) {
       enviando = false;
       msg.style.color = 'var(--red)'; msg.textContent = e && e.message ? e.message : 'Não foi possível enviar. Tente de novo.';
