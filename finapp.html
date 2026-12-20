@@ -1470,7 +1470,7 @@ body {
 }
 .nav-periodo-label:hover { background: var(--surface2); }
 .lanc-kpis {
-  display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 14px;
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 14px;
 }
 .lanc-kpi {
   background: var(--card); border: 1px solid var(--border); border-radius: 10px;
@@ -3633,7 +3633,7 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
         <!-- Botão importar extrato -->
         <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:10px">
           <button class="btn btn-primary" onclick="abrirModal(['entrada','saida','divida'].includes(filtroTipoAtivo) ? filtroTipoAtivo : undefined, mesSelecionado)" style="font-size:12px;padding:7px 16px;border-radius:20px;margin-right:auto">+ Lançar</button>
-          <button class="btn" onclick="abrirMoverEmpresa()" style="font-size:12px;padding:7px 14px;background:var(--surface);border:1px solid var(--border);color:var(--fg2);border-radius:20px">🏢 Mover para a Empresa</button>
+          <button class="btn" id="btn-mover-empresa" onclick="abrirMoverEmpresa()" style="display:none;font-size:12px;padding:7px 14px;background:var(--surface);border:1px solid var(--border);color:var(--fg2);border-radius:20px">🏢 Mover para a Empresa</button>
           <button class="btn" onclick="abrirImportarExtrato()" style="font-size:12px;padding:7px 14px;background:var(--surface);border:1px solid var(--border);color:var(--fg2);border-radius:20px;display:flex;align-items:center;gap:6px">
             📥 Importar extrato
           </button>
@@ -3646,6 +3646,7 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
           <button class="lanc-filtro-btn" id="filtro-saida" onclick="setFiltroTipo('saida')">💸 Saídas</button>
           <button class="lanc-filtro-btn" id="filtro-divida" onclick="setFiltroTipo('divida')">💳 Dívidas</button>
           <button class="lanc-filtro-btn" id="filtro-recorrentes" onclick="setFiltroTipo('recorrentes')" style="margin-left:4px">♾️ Recorrentes</button>
+          <button class="lanc-filtro-btn" id="filtro-vencidos" onclick="setFiltroTipo('vencidos')">⏰ Vencidas</button>
         </div>
         <!-- Painel de recorrentes ativos (visível só no filtro recorrentes) -->
         <div id="lanc-recorrentes-panel" style="display:none"></div>
@@ -5037,12 +5038,16 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.94'; // v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.95'; // v5.95 todos os cartões benefício com valor entram como renda; Recebido do cartão vale no Painel; saldo só desconta o que está marcado Pago; filtro Vencidos e total a pagar; v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
-  '💅 Salão, cabeleireiro, manicure, estética e perfumaria vão sozinhos para Beleza',
-  '📋 Todas as categorias (Pet, Beleza, Automóvel, Filhos...) aparecem já ao lançar e ao editar',
-  '✏️ Editar um lançamento não troca mais a categoria dele sem querer',
-  '🗂️ Lançamentos antigos em Outros vão sozinhos para Assinaturas, Pet, Beleza ou Saúde (só a categoria muda; dá para desfazer em Configurações)',
+  '🎴 Todos os cartões benefício com valor entram como renda, também depois de sincronizar com o outro celular',
+  '✅ Recebido/Pago dos cartões benefício vale no Painel também (antes marcava outro item)',
+  '💸 O saldo do mês só desconta o que está marcado como Pago; o que falta pagar aparece em A pagar',
+  '⏰ Quadro Vencidas em Lançamentos (de cada mês) e filtro para ver só as vencidas',
+  '🔎 Toque numa categoria em Gastos por categoria e veja os gastos que formam o valor',
+  '📊 Previsto x pago mostra o que tem no mês, o que já foi pago e o que falta (sem a projeção errada)',
+  '📅 Últimos 7 dias e Esta semana usam o dia em que você marcou Pago, não o dia em que lançou',
+  '🏢 O dono do app vê o espaço Empresa (Trocar de espaço, no botão de mais)',
 ];
 
 function verificarVersaoApp(uid) {
@@ -6905,9 +6910,9 @@ function renderDashboard() {
   const cfgPer = cfgPeriodo();
   const statusMap = cfgPer.status || {};
   // Base fixa confirmada
-  const rendaBaseConf = baseVis.filter((l,i) => tipoEfetivo(l)==='entrada' && statusMap[chaveStatusItem(l, l._pos)]==='pago').reduce((s,l)=>s+l.val,0);
-  const despBaseConf  = baseVis.filter((l,i) => tipoEfetivo(l)==='saida'   && statusMap[chaveStatusItem(l, l._pos)]==='pago').reduce((s,l)=>s+l.val,0);
-  const divsBaseConf  = baseVis.filter((l,i) => tipoEfetivo(l)==='divida'  && statusMap[chaveStatusItem(l, l._pos)]==='pago').reduce((s,l)=>s+l.val,0);
+  const rendaBaseConf = baseVis.filter((l,i) => tipoEfetivo(l)==='entrada' && statusPago(statusMap, chaveStatusItem(l, l._pos))).reduce((s,l)=>s+l.val,0);
+  const despBaseConf  = baseVis.filter((l,i) => tipoEfetivo(l)==='saida'   && statusPago(statusMap, chaveStatusItem(l, l._pos))).reduce((s,l)=>s+l.val,0);
+  const divsBaseConf  = baseVis.filter((l,i) => tipoEfetivo(l)==='divida'  && statusPago(statusMap, chaveStatusItem(l, l._pos))).reduce((s,l)=>s+l.val,0);
   // Lançamentos manuais confirmados
   const rendaManConf = lanMes.filter(l=>l.tipo==='entrada' && statusMap[`lanc_${l.id}`]==='pago').reduce((s,l)=>s+l.val,0);
   const despManConf  = lanMes.filter(l=>l.tipo==='saida'   && statusMap[`lanc_${l.id}`]==='pago').reduce((s,l)=>s+l.val,0);
@@ -6926,8 +6931,10 @@ function renderDashboard() {
       : (rendaBaseConf > 0 ? rendaBaseConf : rendaPrev))
     + rendaReal;
   atualizarRendaAuto(renda, rendaMesVal, rendaReal, lanMes.filter(l=>l.tipo==='entrada').length);
-  desp  = algumPago ? despConf  : (despPrev  + despReal);
-  divs  = algumPago ? divsConf  : (divsPrev  + divsReal);
+  // v5.95: só desconta o que está marcado como Pago (antes, sem nada pago, descontava o previsto)
+  desp  = despConf;
+  divs  = divsConf;
+  const _rm = resumoMes();
   saldo = renda - desp - divs;
   const saldoReal = saldo; // alias para compatibilidade
   // Flag para label do período (previsto × confirmado)
@@ -6961,15 +6968,13 @@ function renderDashboard() {
   // ── Label do header: saldo real + previsto ────────────────────
   const dhcPeriodoLabel = document.getElementById('dhc-periodo-label');
   if (dhcPeriodoLabel) {
-    dhcPeriodoLabel.innerHTML = usandoPrevisto
-      ? `Saldo acumulado previsto · <span style="color:rgba(255,255,255,0.5);font-size:9px">Marque itens como ✅ pago para ver o confirmado</span>`
-      : `Saldo acumulado confirmado · <span style="color:rgba(255,255,255,0.5);font-size:9px">Previsto: ${brl(saldoPrev)}</span>`;
+    dhcPeriodoLabel.innerHTML = `Saldo do mês (só o que já foi pago) · <span style="color:rgba(255,255,255,0.5);font-size:9px">A pagar: ${brl(_rm.aPagar)}${_rm.qtdVencidos ? ' (' + _rm.qtdVencidos + ' vencida' + (_rm.qtdVencidos > 1 ? 's' : '') + ')' : ''} · Previsto no fim do mês: ${brl(saldoPrev)}</span>`;
   }
 
   // ── Alerta inteligente (semáforo) ─────────────────────────────
   const alertaEl = document.getElementById('dash-alerta');
   if (alertaEl) {
-    const totalGastos = desp + divs;
+    const totalGastos = despPrevTotal + divsPrevTotal; // v5.95: semáforo olha o mês inteiro (previsto)
     const pct = renda > 0 ? Math.round((totalGastos / renda) * 100) : null;
     let semaforoHTML = '';
     if (renda === 0) {
@@ -7115,14 +7120,14 @@ function renderDashboard() {
       <span class="kpi-icon">💰</span>
       <div class="kpi-label">Renda do mês</div>
       <div class="kpi-value">${brl(renda)}</div>
-      <div class="kpi-sub">${rendaMesVal>0?'Renda real informada':'Estimado (base fixa)'}</div>
+      <div class="kpi-sub">${rendaMesVal>0?'Renda real informada':(algumPago?'Recebido + entradas lançadas':'Estimado (base fixa)')}</div>
       <span class="kpi-trend neu">● Base</span>
     </div>
     <div class="kpi-card kpi-red">
       <span class="kpi-icon">💸</span>
-      <div class="kpi-label">Despesas fixas</div>
+      <div class="kpi-label">Despesas pagas</div>
       <div class="kpi-value">${brl(desp)}</div>
-      <div class="kpi-sub">Mês atual (previsto)</div>
+      <div class="kpi-sub">Já pago · falta ${brl(_rm.aPagar)}${_rm.qtdVencidos ? ' (' + _rm.qtdVencidos + ' vencida' + (_rm.qtdVencidos > 1 ? 's' : '') + ')' : ''}</div>
       <span class="kpi-trend ${renda>0&&(desp/renda)<0.6?'up':'down'}">${renda>0?Math.round(desp/renda*100)+'% da renda':'—'}</span>
     </div>
     <div class="kpi-card kpi-orange">
@@ -7135,7 +7140,7 @@ function renderDashboard() {
     <div class="kpi-card kpi-blue">
       <span class="kpi-icon">🏦</span>
       <div class="kpi-label">Saldo livre</div>
-      <div class="kpi-value" style="color:${saldoCor}">${brl(saldo)}</div>
+      <div class="kpi-value" style="color:${saldo>=0?'var(--green)':'var(--red)'}">${brl(saldo)}</div>
       <div class="kpi-sub">Para quitar / investir</div>
       ${saldoTrend2}
     </div>
@@ -7196,19 +7201,26 @@ function renderDashboard() {
   const catWrapD = document.getElementById('dash-categorias-wrap');
   if (catWrapD) {
     const catMapD = {};
+    const catItensD = {}; // v5.95: o que forma cada categoria (toque na categoria para ver)
+    const _addCatItem = (cat, desc, val, chave, fixo) => {
+      (catItensD[cat] = catItensD[cat] || []).push({ desc: desc || '(sem descrição)', val, st: statusPago(statusMap, chave) ? 'pago' : (statusMap[chave] || 'apagar'), fixo });
+    };
     baseVis.forEach(l => {
       const tipoL = tipoEfetivo(l);
       if (tipoL === 'saida' || tipoL === 'divida') {
         const cat = l.cat || 'Outros';
         catMapD[cat] = (catMapD[cat]||0) + l.val;
+        if (l.val > 0) _addCatItem(cat, l.desc, l.val, chaveStatusItem(l, l._pos), true);
       }
     });
     lanMes.forEach(l => {
       if (l.tipo === 'saida' || l.tipo === 'divida') {
         const cat = l.cat || 'Outros';
         catMapD[cat] = (catMapD[cat]||0) + l.val;
+        _addCatItem(cat, l.desc, l.val, 'lanc_' + l.id, false);
       }
     });
+    window._catItensDash = catItensD;
     const totalGastosCatD = Object.values(catMapD).reduce((s,v)=>s+v,0);
     // v5.93: mostra todas as categorias com gasto (antes só as 6 maiores, e o resto sumia do gráfico)
     const catsD = Object.entries(catMapD).filter(([,v]) => v > 0).sort((a,b)=>b[1]-a[1]);
@@ -7226,7 +7238,7 @@ function renderDashboard() {
       const donut2=`<svg width="144" height="144" viewBox="0 0 144 144"><circle cx="${cx2}" cy="${cy2}" r="${R2}" fill="none" stroke="var(--border)" stroke-width="${stroke2}"/>${slices2}<text x="${cx2}" y="${cy2-6}" text-anchor="middle" font-size="10" fill="var(--fg3)" font-family="inherit">Total</text><text x="${cx2}" y="${cy2+10}" text-anchor="middle" font-size="11" fill="var(--fg1)" font-weight="700" font-family="inherit">${brl(totalGastosCatD).split(',')[0]}</text></svg>`;
       const barrasHtml2=catsD.map(([cat,val],i)=>{
         const pct2=(totalGastosCatD>0?(val/totalGastosCatD*100):0).toFixed(1);
-        return `<div class="cat-bar-item"><div class="cat-bar-icon">${catIconHtml(cat, 30)}</div><div class="cat-bar-body"><div class="cat-bar-top cat-bar-top2"><span class="cat-bar-name">${esc(cat)}</span><span class="cat-bar-vals" style="color:var(--fg1);font-weight:600;white-space:nowrap">${brl(val)} <span style="color:var(--fg3);font-weight:400">(${pct2}%)</span></span></div><div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct2}%;background:${CAT_COLORS2[i%CAT_COLORS2.length]}"></div></div></div></div>`;
+        return `<div class="cat-bar-item" role="button" tabindex="0" style="cursor:pointer" title="Ver o que forma ${esc(cat)}" onclick="dashToggleCat(${i}, this)" data-cat="${esc(cat)}"><div class="cat-bar-icon">${catIconHtml(cat, 30)}</div><div class="cat-bar-body"><div class="cat-bar-top cat-bar-top2"><span class="cat-bar-name">${esc(cat)}</span><span class="cat-bar-vals" style="color:var(--fg1);font-weight:600;white-space:nowrap">${brl(val)} <span style="color:var(--fg3);font-weight:400">(${pct2}%)</span></span></div><div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct2}%;background:${CAT_COLORS2[i%CAT_COLORS2.length]}"></div></div></div></div><div id="dash-cat-det-${i}" style="display:none"></div>`;
       }).join('');
       catWrapD.innerHTML=`<div class="section-title">Gastos por categoria</div><div class="table-wrap" style="padding:16px"><div class="cat-pizza-wrap"><div class="cat-pizza-svg">${donut2}</div><div style="flex:1;min-width:160px">${barrasHtml2}</div></div></div>`;
     } else {
@@ -7241,81 +7253,53 @@ function renderDashboard() {
   const pLivre = renda>0 ? Math.max((saldo/renda*100),0).toFixed(1) : 0;
   const barrasEl = document.getElementById('dash-barras');
   if (barrasEl) barrasEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px">
-    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--fg2)">Despesas fixas</span><span style="font-size:12px;font-weight:600">${pDesp}% · ${brl(desp)}</span></div><div class="progress-bar"><div class="progress-fill warn" style="width:${pDesp}%"></div></div></div>
-    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--fg2)">Parcelas mínimas</span><span style="font-size:12px;font-weight:600">${pDivs}% · ${brl(divs)}</span></div><div class="progress-bar"><div class="progress-fill danger" style="width:${pDivs}%"></div></div></div>
-    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--fg2)">Total comprometido</span><span style="font-size:12px;font-weight:700">${pTotal}% · ${brl(desp+divs)}</span></div><div class="progress-bar"><div class="progress-fill danger" style="width:${pTotal}%"></div></div></div>
-    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--fg2)">Disponível para quitar / investir</span><span style="font-size:12px;font-weight:700;color:var(--green)">${pLivre}% · ${brl(saldo)}</span></div><div class="progress-bar"><div class="progress-fill ok" style="width:${pLivre}%"></div></div></div>
+    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--fg2)">Saídas pagas</span><span style="font-size:12px;font-weight:600">${pDesp}% · ${brl(desp)}</span></div><div class="progress-bar"><div class="progress-fill warn" style="width:${pDesp}%"></div></div></div>
+    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--fg2)">Dívidas pagas (lançadas como Dívida)</span><span style="font-size:12px;font-weight:600">${pDivs}% · ${brl(divs)}</span></div><div class="progress-bar"><div class="progress-fill danger" style="width:${pDivs}%"></div></div></div>
+    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--fg2)">Total já pago</span><span style="font-size:12px;font-weight:700">${pTotal}% · ${brl(desp+divs)}</span></div><div class="progress-bar"><div class="progress-fill danger" style="width:${pTotal}%"></div></div></div>
+    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--fg2)">Sobra agora (antes do que falta pagar)</span><span style="font-size:12px;font-weight:700;color:var(--green)">${pLivre}% · ${brl(saldo)}</span></div><div class="progress-bar"><div class="progress-fill ok" style="width:${pLivre}%"></div></div></div>
   </div>`;
 
-  // ── Tendência: Previsto vs Real ───────────────────────────────
+  // ── Previsto x pago (v5.95) ─────────────────────────────────────
+  // Antes: "Previsto" só olhava as despesas fixas da configuração (zero para quem lança as contas
+  // à mão), "Real" eram todas as contas lançadas, e a projeção esticava isso pelos dias que faltam,
+  // como se as contas do mês se repetissem. Agora: o que tem no mês, o que já foi pago e o que falta.
   const tendEl = document.getElementById('dash-tendencia');
   if (tendEl) {
-    const totalPrev = despPrev + divsPrev;
-    const totalReal = despReal + divsReal;
-    // Diferença real vs previsto (apenas gastos lançados manualmente)
-    const difDesp = despReal - despPrev;
-    const difDivs = divsReal - divsPrev;
-    const difTotal = totalReal - totalPrev;
-
-    // Dias passados no mês (para projetar tendência)
-    const hoje = new Date();
-    const diasNoMes = new Date(hoje.getFullYear(), hoje.getMonth()+1, 0).getDate();
-    const diasPassados = mesAtual === mesSelecionado && anoSelecionado === hoje.getFullYear() ? hoje.getDate() : diasNoMes;
-    const proporcaoMes = diasPassados / diasNoMes;
-    const gastoEsperadoAteHoje = totalPrev * proporcaoMes;
-    const tendenciaFim = proporcaoMes > 0 && totalReal > 0 ? (totalReal / proporcaoMes) : null;
-    const tendenciaDif = tendenciaFim !== null ? tendenciaFim - totalPrev : null;
-
-    // Cor e texto da tendência
-    let tendCor = 'var(--green)', tendIcon = '📉', tendTxt = '';
-    if (tendenciaDif === null) {
-      tendIcon = '📊'; tendCor = 'var(--fg2)';
-      tendTxt = 'Lance gastos reais para ver a projeção do mês';
-    } else if (tendenciaDif > totalPrev * 0.1) {
-      tendIcon = '📈'; tendCor = 'var(--red)';
-      tendTxt = `Projeção: você vai gastar ${brl(tendenciaFim)} — ${brl(tendenciaDif)} acima do previsto`;
-    } else if (tendenciaDif > 0) {
-      tendIcon = '⚠️'; tendCor = 'var(--yellow)';
-      tendTxt = `Levemente acima — projetando ${brl(tendenciaFim)} vs previsto de ${brl(totalPrev)}`;
-    } else {
-      tendIcon = '✅'; tendCor = 'var(--green)';
-      tendTxt = `No caminho certo — projetando ${brl(tendenciaFim)} vs previsto de ${brl(totalPrev)}`;
-    }
-
-    function linhaComp(label, prev, real) {
-      const dif = real - prev;
-      const cor = dif > 0 ? 'var(--red)' : dif < 0 ? 'var(--green)' : 'var(--fg3)';
-      const sinalDif = dif > 0 ? '+' : '';
-      const temReal = real > 0;
+    const rm = _rm;
+    function linhaComp(label, prev, pago) {
+      const falta = Math.max(prev - pago, 0);
       return `
         <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)">
           <span style="flex:2;font-size:12px;color:var(--fg2)">${label}</span>
-          <span style="flex:1;text-align:right;font-size:12px;color:var(--fg3)">${brl(prev)}</span>
-          <span style="flex:1;text-align:right;font-size:12px;font-weight:600;color:${temReal?'var(--fg1)':'var(--fg3)'}">${temReal?brl(real):'—'}</span>
-          <span style="flex:1;text-align:right;font-size:11px;font-weight:700;color:${cor}">${temReal?(sinalDif+brl(Math.abs(dif))):'—'}</span>
+          <span style="flex:1;text-align:right;font-size:12px;color:var(--fg1)">${brl(prev)}</span>
+          <span style="flex:1;text-align:right;font-size:12px;font-weight:600;color:var(--green)">${brl(pago)}</span>
+          <span style="flex:1;text-align:right;font-size:12px;font-weight:700;color:${falta > 0 ? 'var(--orange)' : 'var(--fg3)'}">${brl(falta)}</span>
         </div>`;
     }
-
+    const prevTot = rm.prevSai + rm.prevDiv, pagoTot = rm.pagoSai + rm.pagoDiv;
+    const fimTxt = rm.saldoPrev >= 0
+      ? `Se pagar tudo o que falta, sobram ${brl(rm.saldoPrev)} em ${mesSelecionado}.`
+      : `Se pagar tudo o que falta, faltam ${brl(Math.abs(rm.saldoPrev))} em ${mesSelecionado}.`;
+    const vencTxt = rm.qtdVencidos ? ' ' + rm.qtdVencidos + ' conta' + (rm.qtdVencidos > 1 ? 's' : '') + ' vencida' + (rm.qtdVencidos > 1 ? 's' : '') + ': ' + brl(rm.totVencidos) + '.' : '';
+    const th = t => `<span style="flex:1;text-align:right;font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--fg3);text-transform:uppercase">${t}</span>`;
     tendEl.innerHTML = `
-      <div class="section-title" style="margin-bottom:8px">Previsto vs Real — ${mesSelecionado}</div>
+      <div class="section-title" style="margin-bottom:8px">Previsto x pago — ${mesSelecionado}</div>
       <div class="table-wrap" style="padding:12px 16px">
         <div style="display:flex;gap:8px;padding-bottom:6px;border-bottom:2px solid var(--border2);margin-bottom:2px">
-          <span style="flex:2;font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--fg3);text-transform:uppercase">Categoria</span>
-          <span style="flex:1;text-align:right;font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--fg3);text-transform:uppercase">Previsto</span>
-          <span style="flex:1;text-align:right;font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--fg3);text-transform:uppercase">Real lançado</span>
-          <span style="flex:1;text-align:right;font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--fg3);text-transform:uppercase">Diferença</span>
+          <span style="flex:2;font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--fg3);text-transform:uppercase">Tipo</span>
+          ${th('No mês')}${th('Pago')}${th('Falta')}
         </div>
-        ${linhaComp('Despesas fixas', despPrev, despReal)}
-        ${linhaComp('Parcelas dívidas', divsPrev, divsReal)}
+        ${linhaComp('Saídas', rm.prevSai, rm.pagoSai)}
+        ${linhaComp('Dívidas', rm.prevDiv, rm.pagoDiv)}
         <div style="display:flex;align-items:center;gap:8px;padding:8px 0">
-          <span style="flex:2;font-size:12px;font-weight:700;color:var(--fg1)">Total gastos</span>
-          <span style="flex:1;text-align:right;font-size:12px;font-weight:700">${brl(totalPrev)}</span>
-          <span style="flex:1;text-align:right;font-size:12px;font-weight:700">${totalReal>0?brl(totalReal):'—'}</span>
-          <span style="flex:1;text-align:right;font-size:12px;font-weight:700;color:${totalReal>totalPrev?'var(--red)':totalReal>0?'var(--green)':'var(--fg3)'}">${totalReal>0?(totalReal>totalPrev?'+':'')+brl(Math.abs(difTotal)):'—'}</span>
+          <span style="flex:2;font-size:12px;font-weight:700;color:var(--fg1)">Total</span>
+          <span style="flex:1;text-align:right;font-size:12px;font-weight:700">${brl(prevTot)}</span>
+          <span style="flex:1;text-align:right;font-size:12px;font-weight:700;color:var(--green)">${brl(pagoTot)}</span>
+          <span style="flex:1;text-align:right;font-size:12px;font-weight:700;color:var(--orange)">${brl(Math.max(prevTot - pagoTot, 0))}</span>
         </div>
         <div style="margin-top:10px;padding:10px 12px;background:var(--surface2);border-radius:8px;display:flex;align-items:center;gap:8px">
-          <span style="font-size:18px">${tendIcon}</span>
-          <span style="font-size:12px;color:${tendCor};font-weight:600">${tendTxt}</span>
+          <span style="font-size:18px">${rm.saldoPrev >= 0 ? '✅' : '⚠️'}</span>
+          <span style="font-size:12px;color:${rm.saldoPrev >= 0 ? 'var(--green)' : 'var(--red)'};font-weight:600">${fimTxt}${vencTxt}</span>
         </div>
       </div>`;
   }
@@ -8520,8 +8504,8 @@ function renderMensal() {
       </div>
       <div class="mes-rows">
         <div class="mes-row"><span>Entradas</span><span style="color:var(--green)">${brl(ent)}</span></div>
-        <div class="mes-row"><span>Despesas fixas</span><span style="color:var(--red)">${brl(sai)}</span></div>
-        <div class="mes-row"><span>Dívidas pagas</span><span style="color:var(--orange)">${brl(div)}</span></div>
+        <div class="mes-row"><span>Saídas do mês</span><span style="color:var(--red)">${brl(sai)}</span></div>
+        <div class="mes-row"><span>Dívidas do mês</span><span style="color:var(--orange)">${brl(div)}</span></div>
         ${_acumRow}
       </div>
     </div>`;
@@ -8711,15 +8695,31 @@ function rendaMesEfetiva(mes, ano) {
   const r = parseFloat(((appCfg.periodos || {})[ano + '/' + mes] || {}).rendaMes || 0) || 0;
   return r > 0 ? r + beneficiosMensal() : 0;
 }
+// v5.94: devolve true quando a lista de entradas mudou (para saber se precisa salvar).
 function syncBeneficiosExtras() {
   const ativos = appCfg._beneficiosAtivos || [];
   const vals = appCfg._beneficiosValores || {};
+  const antes = JSON.stringify((appCfg.extras || []).filter(e => e && e._ben));
   appCfg.extras = (appCfg.extras || []).filter(e => !(e && e._ben));
   ativos.forEach(id => {
     const v = Number(vals[id]) || 0;
     const card = getBeneficioCard(id);
     if (v > 0 && card) appCfg.extras.push({ desc: card.nome, val: v, tipo: 'entrada', cat: 'Benefícios', _ben: id });
   });
+  return JSON.stringify(appCfg.extras.filter(e => e && e._ben)) !== antes;
+}
+// v5.94: os valores dos cartões e as entradas que contam como renda ficam em dois lugares.
+// A lista de entradas só era refeita quando alguém digitava num cartão; se a configuração
+// chegasse do outro celular (ou de uma cópia antiga) com as duas partes desencontradas,
+// cartões com valor ficavam de fora da renda até alguém mexer de novo. Agora, toda vez que a
+// configuração carrega ou chega, a lista é refeita a partir dos cartões e salva se mudou.
+function repararBeneficios() {
+  if (!Array.isArray(appCfg._beneficiosAtivos) || !appCfg._beneficiosValores) return false;
+  // Cartão que esta versão não conhece (ex.: celular desatualizado) não é mexido.
+  if (appCfg._beneficiosAtivos.some(id => !getBeneficioCard(id))) return false;
+  const mudou = syncBeneficiosExtras();
+  if (mudou) saveCfg(appCfg);
+  return mudou;
 }
 function setBeneficioValor(id, valor) {
   if (!appCfg._beneficiosValores) appCfg._beneficiosValores = {};
@@ -8908,6 +8908,8 @@ function lancChip(tipo) {
 // posição do item na lista já filtrada: um item oculto antes dele deslocava todos os outros e
 // itens marcados como pagos em Lançamentos não apareciam como pagos no Painel.
 function chaveStatusItem(l, posicao) {
+  // v5.94: cartão benefício tem chave própria (antes usava a posição na lista, que muda)
+  if (l && l._ben) return 'ben_' + l._ben;
   if (l && l._extra) return 'extra_' + (appCfg.extras || []).findIndex(e => e.desc === l.desc && e.val === l.val);
   if (l && l._baseIdx !== undefined) return String(l._baseIdx);
   return String(posicao);
@@ -8953,12 +8955,47 @@ function semaforoSemRendaHtml(totalGastos) {
           </div>
         </div>`;
 }
+// v5.95: "Mover para a Empresa" só aparece para quem tem o espaço Empresa (antes aparecia para
+// todos, e quem não tinha empresa via o botão sem achar o modo Empresa)
+document.addEventListener('DOMContentLoaded', () => {
+  try { if (window.fnvEspacoLigado && window.fnvEspacoLigado()) { const mv = document.getElementById('btn-mover-empresa'); if (mv) mv.style.display = ''; } } catch (e) {}
+});
+
+// v5.95: dia em que o dinheiro mexeu de verdade: data do extrato (dataTs) ou o dia em que foi
+// marcado Pago/Recebido. Antes os gráficos usavam o dia em que o lançamento foi criado, então
+// contas do mês inteiro lançadas hoje apareciam todas como gasto de hoje.
+function dataMovimento(l) {
+  if (!l) return null;
+  if (l.dataTs) { const d = new Date(Number(l.dataTs)); return isNaN(d) ? null : d; }
+  const p = (((appCfg.periodos || {})[l.ano + '/' + l.mes] || {}).pagoEm || {})['lanc_' + l.id];
+  return p ? new Date(Number(p)) : null;
+}
+
+// v5.95: toque numa categoria do Painel mostra os gastos que formam o valor dela no mês
+function dashToggleCat(i, el) {
+  const box = document.getElementById('dash-cat-det-' + i);
+  if (!box) return;
+  if (box.style.display !== 'none') { box.style.display = 'none'; return; }
+  const cat = el && el.getAttribute('data-cat');
+  const itens = ((window._catItensDash || {})[cat] || []).slice().sort((a, b) => b.val - a.val);
+  const rot = { pago: ['Pago', 'var(--green)'], vencido: ['Vencido', 'var(--red)'], apagar: ['Pendente', 'var(--fg3)'] };
+  box.innerHTML = `<div style="margin:2px 0 10px 40px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2)">
+    ${itens.length ? itens.map(it => { const r = rot[it.st] || rot.apagar; return `<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px">
+      <span style="flex:1;min-width:0;color:var(--fg1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.desc)}${it.fixo ? ' <span style="color:var(--fg3);font-size:10px">fixa</span>' : ''}</span>
+      <span style="color:${r[1]};font-size:10px;white-space:nowrap">● ${r[0]}</span>
+      <span style="color:var(--fg1);font-weight:600;white-space:nowrap">${brl(it.val)}</span></div>`; }).join('') : '<div style="font-size:12px;color:var(--fg3)">Nada neste mês.</div>'}
+    <div style="font-size:11px;color:var(--fg3);margin-top:6px">${itens.length} ${itens.length === 1 ? 'item' : 'itens'} · toque na categoria de novo para fechar</div>
+  </div>`;
+  box.style.display = 'block';
+}
+window.dashToggleCat = dashToggleCat;
+
 // Linha "somado automaticamente" do quadro de entradas do Painel
 function atualizarRendaAuto(total, rendaDigitada, entradasLancadas, qtdLancadas) {
   const el = document.getElementById('dash-renda-auto');
   if (!el) return;
   let h = `Somado automaticamente: <b style="color:var(--green)">${brl(total)}</b>`;
-  h += qtdLancadas ? ` · ${qtdLancadas} entrada${qtdLancadas > 1 ? 's' : ''} lançada${qtdLancadas > 1 ? 's' : ''}` : '';
+  h += qtdLancadas ? ` · inclui ${qtdLancadas} entrada${qtdLancadas > 1 ? 's' : ''} lançada${qtdLancadas > 1 ? 's' : ''} à mão` : '';
   if (rendaDigitada > 0 && entradasLancadas > 0)
     h += `<div style="margin-top:4px;color:#d97706">Você também lançou ${brl(entradasLancadas)} em entradas, e elas somam por cima do valor digitado. Se o valor digitado já inclui essas entradas, apague o campo.</div>`;
   el.innerHTML = h;
@@ -8968,7 +9005,50 @@ function atualizarRendaAuto(total, rendaDigitada, entradasLancadas, qtdLancadas)
 // Chave: appCfg.periodos[ano/mes].status[itemKey] = 'apagar'|'pago'|'vencido'
 function getStatusLanc(itemKey) {
   const cfg = cfgPeriodo();
-  return (cfg.status && cfg.status[String(itemKey)]) || 'apagar';
+  const s = cfg.status && cfg.status[String(itemKey)];
+  // v5.94: o cartão benefício é creditado sozinho todo mês, então começa como Recebido
+  if (!s && String(itemKey).indexOf('ben_') === 0) return 'pago';
+  return s || 'apagar';
+}
+// v5.94: mesma regra de "pago" para o Painel (usa o mapa de status do mês)
+function statusPago(statusMap, chave) {
+  const s = statusMap[chave];
+  return s === 'pago' || (!s && String(chave).indexOf('ben_') === 0);
+}
+// v5.95: uma conta só para Painel e Lançamentos. O saldo do mês só desconta o que está
+// marcado como Pago; o que falta pagar (Pendente ou Vencido) fica à parte em "A pagar".
+function resumoMes() {
+  const cfg = cfgPeriodo();
+  const st = cfg.status || {};
+  const base = despesasEfetivas ? despesasEfetivas() : DESPESAS_BASE;
+  const baseVis = baseVisivelDoMes(base, cfg);
+  const lanMes = (appData.lancamentos || []).filter(l => lancDoMes(l, mesSelecionado, anoSelecionado));
+  const itens = baseVis.map(l => ({ tipo: tipoDoItem(l, cfg), val: Number(l.val) || 0, chave: chaveStatusItem(l, l._pos) }))
+    .concat(lanMes.map(l => ({ tipo: l.tipo, val: Number(l.val) || 0, chave: 'lanc_' + l.id, manual: true })));
+  const r2 = v => Math.round(v * 100) / 100;
+  const soma = f => r2(itens.filter(f).reduce((s, i) => s + i.val, 0));
+  const ehGasto = i => i.tipo === 'saida' || i.tipo === 'divida';
+  // Entradas: mesma regra do Painel (renda fixa confirmada, ou a prevista se nenhuma foi confirmada;
+  // entradas lançadas à mão sempre somam; renda informada no mês substitui a fixa)
+  const rendaMesVal = parseFloat(cfg.rendaMes || 0) || 0;
+  const rendaPrev = soma(i => !i.manual && i.tipo === 'entrada');
+  const rendaConf = soma(i => !i.manual && i.tipo === 'entrada' && statusPago(st, i.chave));
+  const rendaMan  = soma(i => i.manual && i.tipo === 'entrada');
+  const entradas = r2((rendaMesVal > 0 ? rendaMesEfetiva(mesSelecionado, anoSelecionado) : (rendaConf > 0 ? rendaConf : rendaPrev)) + rendaMan);
+  const entradasPrev = r2((rendaMesVal > 0 ? rendaMesEfetiva(mesSelecionado, anoSelecionado) : rendaPrev) + rendaMan);
+  const pagoSai = soma(i => i.tipo === 'saida' && statusPago(st, i.chave));
+  const pagoDiv = soma(i => i.tipo === 'divida' && statusPago(st, i.chave));
+  const prevSai = soma(i => i.tipo === 'saida');
+  const prevDiv = soma(i => i.tipo === 'divida');
+  const aPagar  = soma(i => ehGasto(i) && i.val > 0 && !statusPago(st, i.chave));
+  const venc = itens.filter(i => ehGasto(i) && i.val > 0 && st[i.chave] === 'vencido');
+  return {
+    entradas, entradasPrev, rendaMesVal, rendaMan, qtdEntradasMan: lanMes.filter(l => l.tipo === 'entrada').length,
+    pagoSai, pagoDiv, prevSai, prevDiv, aPagar,
+    qtdVencidos: venc.length, totVencidos: r2(venc.reduce((s, i) => s + i.val, 0)),
+    saldoAtual: r2(entradas - pagoSai - pagoDiv),
+    saldoPrev: r2(entradasPrev - prevSai - prevDiv),
+  };
 }
 
 function setStatusLanc(itemKey, novoStatus) {
@@ -8976,6 +9056,10 @@ function setStatusLanc(itemKey, novoStatus) {
   const cfg = cfgPeriodo();
   if (!cfg.status) cfg.status = {};
   cfg.status[String(itemKey)] = novoStatus;
+  // v5.95: guarda o dia em que foi marcado Pago/Recebido (usado em "Últimos 7 dias" e "Esta semana")
+  if (!cfg.pagoEm) cfg.pagoEm = {};
+  if (novoStatus === 'pago') cfg.pagoEm[String(itemKey)] = Date.now();
+  else delete cfg.pagoEm[String(itemKey)];
   saveCfg(appCfg);
   renderLancamentos();
   renderDashboard && renderDashboard();
@@ -9043,9 +9127,10 @@ function lancItemHtml(l, opts={}) {
   const actions = opts.actions || '';
   const statusKey = opts.statusKey || null;
   const statusHtml = statusKey !== null ? statusBtnHtml(statusKey, tipo) : '';
+  const stMark = statusKey !== null ? ` data-status="${getStatusLanc(statusKey)}"` : ''; // v5.95 filtro Vencidos
   const contaLabel = conta ? `<span style="color:var(--fg3);font-size:10px">${conta}</span>` : '';
   const recMark = l._recId ? ` data-recid="${l._recId}"` : '';
-  return `<div class="lanc-item${isManual?' is-manual':' is-base'}" data-tipo="${tipo}"${recMark}>
+  return `<div class="lanc-item${isManual?' is-manual':' is-base'}" data-tipo="${tipo}"${recMark}${stMark}>
     ${iconHtml}
     <div class="lanc-info">
       <div class="lanc-desc">${esc(desc)}</div>
@@ -9103,26 +9188,45 @@ function renderLancamentos() {
     + extras.filter(l=>l.tipo==='saida').reduce((s,l)=>s+l.val,0));
   const totalDiv = r2(baseVis.filter(l=>tipoEf(l)==='divida').reduce((s,l)=>s+l.val,0)
     + extras.filter(l=>l.tipo==='divida').reduce((s,l)=>s+l.val,0));
-  const saldo = r2(totalEnt - totalSai - totalDiv);
+  // v5.95: saldo só desconta o que está marcado como Pago (mesma conta do Painel)
+  const _rm = resumoMes();
+  const saldo = _rm.saldoAtual;
 
   // ── Mini KPIs ────────────────────────────────────────────────────
   const saldoCor = saldo >= 0 ? 'var(--green)' : 'var(--red)';
+  // v5.95: Saídas e Dívidas mostram o que já foi pago; Vencidas e A pagar ficam à parte; o Saldo
+  // só desconta o pago. Tudo do mês que está nas setas.
+  const _sub = t => `<div style="font-size:10px;color:var(--fg3);margin-top:2px">${t}</div>`;
   document.getElementById('lanc-kpis').innerHTML = `
     <div class="lanc-kpi">
       <div class="lanc-kpi-label">Entradas</div>
-      <div class="lanc-kpi-val" style="color:var(--green)">${brl(totalEnt)}</div>
+      <div class="lanc-kpi-val" style="color:var(--green)">${brl(_rm.entradas)}</div>
+      ${_rm.entradas !== _rm.entradasPrev ? _sub('previsto ' + brl(_rm.entradasPrev)) : ''}
     </div>
     <div class="lanc-kpi">
-      <div class="lanc-kpi-label">Saídas</div>
-      <div class="lanc-kpi-val" style="color:var(--red)">${brl(totalSai)}</div>
+      <div class="lanc-kpi-label">Saídas pagas</div>
+      <div class="lanc-kpi-val" style="color:var(--red)">${brl(_rm.pagoSai)}</div>
+      ${_sub('de ' + brl(_rm.prevSai) + ' no mês')}
     </div>
     <div class="lanc-kpi">
-      <div class="lanc-kpi-label">Dívidas</div>
-      <div class="lanc-kpi-val" style="color:var(--orange)">${brl(totalDiv)}</div>
+      <div class="lanc-kpi-label">Dívidas pagas</div>
+      <div class="lanc-kpi-val" style="color:var(--orange)">${brl(_rm.pagoDiv)}</div>
+      ${_sub('de ' + brl(_rm.prevDiv) + ' no mês')}
+    </div>
+    <div class="lanc-kpi" onclick="setFiltroTipo('vencidos')" style="cursor:pointer" title="Ver as vencidas">
+      <div class="lanc-kpi-label">Vencidas</div>
+      <div class="lanc-kpi-val" style="color:${_rm.qtdVencidos ? 'var(--red)' : 'var(--fg2)'}">${brl(_rm.totVencidos)}</div>
+      ${_sub(_rm.qtdVencidos ? _rm.qtdVencidos + ' conta' + (_rm.qtdVencidos > 1 ? 's' : '') + ' · toque para ver' : 'nenhuma')}
+    </div>
+    <div class="lanc-kpi">
+      <div class="lanc-kpi-label">A pagar</div>
+      <div class="lanc-kpi-val" style="color:var(--fg1)">${brl(_rm.aPagar)}</div>
+      ${_sub('pendentes + vencidas')}
     </div>
     <div class="lanc-kpi">
       <div class="lanc-kpi-label">Saldo</div>
       <div class="lanc-kpi-val" style="color:${saldoCor}">${saldo>=0?'+':''}${brl(saldo)}</div>
+      ${_sub('previsto no fim do mês ' + (_rm.saldoPrev>=0?'+':'') + brl(_rm.saldoPrev))}
     </div>`;
 
   // ── Contador de lançamentos do plano (plano free/gratuito) ───────
@@ -9163,8 +9267,10 @@ function renderLancamentos() {
   }
 
   // Fixas
-  const baseFiltrada = base.filter((l, renderIdx) => {
-    const idx = l._baseIdx !== undefined ? l._baseIdx : renderIdx;
+  // v5.94: guarda a posição original (_pos). Antes a chave de status e os botões de itens que não
+  // são da base usavam a posição na lista já filtrada, que apontava para outro item.
+  const baseFiltrada = base.map((l, i) => Object.assign({}, l, { _pos: i })).filter(l => {
+    const idx = l._baseIdx !== undefined ? l._baseIdx : l._pos;
     const isOculta = (cfg.ocultas && cfg.ocultas[String(idx)]) || (appCfg.ocultas && appCfg.ocultas[String(idx)]);
     if (isOculta) return false;
     // M6 FIX: ocultar itens base com val=0 que nunca foram configurados pelo usuário
@@ -9179,16 +9285,19 @@ function renderLancamentos() {
 
   if (baseFiltrada.length > 0) {
     html += `<div class="lanc-group"><div class="lanc-group-label">Despesas fixas <span style="color:var(--fg3);font-weight:400;font-size:10px">${baseFiltrada.length} itens</span></div>`;
-    baseFiltrada.forEach((l, renderIdx) => {
-      const idx = l._baseIdx !== undefined ? l._baseIdx : renderIdx;
+    baseFiltrada.forEach(l => {
+      const idx = l._baseIdx !== undefined ? l._baseIdx : l._pos;
       const tipo = tipoEf(l);
       const cat = (cfg.cats&&cfg.cats[String(idx)]) || (appCfg.cats&&appCfg.cats[String(idx)]) || l.cat || 'Outros';
       const desc = (cfg.descs&&cfg.descs[String(idx)]) || (appCfg.descs&&appCfg.descs[String(idx)]) || l.desc;
-      const editBtn = l._extra
+      const editBtn = l._ben
+        ? `<button class="lanc-btn" onclick="navTo('config')" title="Editar em Configurações › Cartões benefício">✏️</button>
+           <button class="lanc-btn del" onclick="removerExtraFixa(${(appCfg.extras||[]).findIndex(e=>e._ben===l._ben)})" title="Remover cartão">✕</button>`
+        : l._extra
         ? `<button class="lanc-btn del" onclick="removerExtraFixa(${(appCfg.extras||[]).findIndex(e=>e.desc===l.desc&&e.val===l.val&&e.tipo===l.tipo)})" title="Remover">✕</button>`
         : `<button class="lanc-btn" onclick="abrirEditarBase(${idx})" title="Editar valor">✏️</button>
            <button class="lanc-btn del" onclick="ocultarBasePeriodo(${idx})" title="Ocultar neste mês">✕</button>`;
-      const sKey = l._extra ? `extra_${(appCfg.extras||[]).findIndex(e=>e.desc===l.desc&&e.val===l.val)}` : String(idx);
+      const sKey = chaveStatusItem(l, l._pos); // v5.94: mesma chave do Painel
       html += lancItemHtml(l, { tipo, cat, desc, val: l.val, actions: editBtn, statusKey: sKey, badge: l._extra ? '<span style="font-size:9px;color:var(--accent)">+ extra</span>' : '' });
     });
     html += '</div>';
@@ -9810,6 +9919,7 @@ function renderConfig() {
   }
 
   document.getElementById('cfg-renda').innerHTML    = linhas(renda);
+  repararBeneficios(); // v5.94
   renderCfgBeneficios();
   document.getElementById('cfg-despesas').innerHTML = linhas(despesas) + linhasExtras();
   document.getElementById('cfg-dividas').innerHTML  = linhas(dividas);
@@ -10302,6 +10412,12 @@ function iniciarSync() {
       window._cfgSavePendente = false;
       // Mudanças feitas antes de o remoto chegar só sobem se o remoto não era mais novo.
       if (pendente && !aplicouRemoto) saveCfg(appCfg);
+    }
+    // v5.94: cartões benefício com valor sempre entram como renda (conserta configs desencontradas)
+    if ((primeiraCarga || aplicouRemoto) && repararBeneficios()) {
+      const v = document.querySelector('.view.active');
+      if (v && v.id === 'view-config') renderConfig();
+      else renderViewAtiva();
     }
   };
   _unsubCfg = userCfgDoc().onSnapshot(_aplicarCfgRemoto, (e) => _religarSync(e && e.code || e));
@@ -11680,7 +11796,7 @@ let filtroTipoAtivo = 'todos';
 
 function setFiltroTipo(tipo) {
   filtroTipoAtivo = tipo;
-  ['todos','entrada','saida','divida','recorrentes'].forEach(t => {
+  ['todos','entrada','saida','divida','recorrentes','vencidos'].forEach(t => {
     const el = document.getElementById('filtro-' + t);
     if (el) el.classList.toggle('active', t === tipo);
   });
@@ -11776,6 +11892,8 @@ renderLancamentos = function() {
       const dataTipo = item.dataset?.tipo || item.getAttribute('data-tipo') || '';
       if (filtroTipoAtivo === 'recorrentes') {
         tipoOk = !!(item.dataset?.recid || item.getAttribute('data-recid'));
+      } else if (filtroTipoAtivo === 'vencidos') {
+        tipoOk = item.getAttribute('data-status') === 'vencido' && dataTipo !== 'entrada';
       } else if (dataTipo) {
         tipoOk = dataTipo === filtroTipoAtivo;
       } else {
@@ -12104,9 +12222,9 @@ function renderResumaSemana() {
       const mesIdx = MESES.indexOf(l.mes);
       if (mesIdx >= 0) return new Date(l.ano, mesIdx, Number(l.dia));
     }
-    // Fallback: id como timestamp de criação (impreciso, mas melhor que nada)
-    if (l.id) return new Date(Number(l.id));
-    return null;
+    // v5.95: dia em que foi marcado Pago (antes usava o dia em que foi criado, que juntava
+    // as contas do mês inteiro no dia em que foram lançadas)
+    return dataMovimento(l);
   }
   function gastosNoPeriodo(inicio, fim) {
     return todos.filter(l => {
@@ -12322,9 +12440,9 @@ function renderGrafico7Dias() {
 
   // Soma lançamentos manuais que têm timestamp
   (appData.lancamentos||[]).forEach(l => {
-    const ts = l.dataTs || l.id;
-    if (!ts) return;
-    const d = new Date(Number(ts));
+    const d0 = dataMovimento(l); // v5.95: dia do pagamento, não o dia em que foi lançado
+    if (!d0) return;
+    const d = new Date(d0);
     d.setHours(0,0,0,0);
     const slot = dias.find(s => s.date.getTime() === d.getTime());
     if (!slot) return;
@@ -12337,13 +12455,13 @@ function renderGrafico7Dias() {
   wrap.innerHTML = `
     <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 16px 12px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-        <div style="font-size:12px;font-weight:700;color:var(--fg2)">📊 Últimos 7 dias</div>
+        <div style="font-size:12px;font-weight:700;color:var(--fg2)">📊 Últimos 7 dias <span style="font-weight:400;color:var(--fg3)">· pago e recebido</span></div>
         <div style="display:flex;gap:12px;font-size:10px;color:var(--fg3)">
           <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;background:#22c55e;border-radius:2px;display:inline-block"></span>Entradas</span>
           <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;background:#ef4444;border-radius:2px;display:inline-block"></span>Saídas</span>
         </div>
       </div>
-      ${temDados ? `<canvas id="dash-7dias-canvas" style="width:100%;display:block"></canvas>` : `<div style="text-align:center;padding:24px 0;color:var(--fg3);font-size:12px">Nenhum lançamento com data nos últimos 7 dias</div>`}
+      ${temDados ? `<canvas id="dash-7dias-canvas" style="width:100%;display:block"></canvas>` : `<div style="text-align:center;padding:24px 0;color:var(--fg3);font-size:12px">Nada pago ou recebido nos últimos 7 dias. Marque como Pago/Recebido para aparecer aqui.</div>`}
     </div>`;
 
   if (!temDados) return;
@@ -13375,7 +13493,7 @@ window.obRenderBenValores = function() {
         <span style="font-size:11px;color:var(--fg3)">R$</span>
         <input type="text" inputmode="decimal" placeholder="0,00" value="${fmtCampoCompacto(vals[id])}"
           aria-label="Valor mensal de ${esc(getBeneficioCard(id).nome)}"
-          oninput="setBeneficioValor('${id}', this.value)"
+          oninput="setBeneficioValor('${id}', this.value); syncBeneficiosExtras()"
           style="width:96px;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-weight:600;background:var(--bg);color:var(--fg1);text-align:right">
       </div>`).join('')}
     </div>
@@ -15011,7 +15129,12 @@ window.aceitarConviteFamilia = async function() {
       if (typeof usuarioAtivo === 'undefined' || !usuarioAtivo || _descobriu === usuarioAtivo) return;
       _descobriu = usuarioAtivo;
       let liga = false;
+      // v5.95: o dono do app (lista ADMINS_VITALICIOS) vê o espaço Empresa sempre, como os outros modos.
       try {
+        const emDono = ((fbAuth.currentUser && fbAuth.currentUser.email) || '').toLowerCase();
+        if (typeof ADMINS_VITALICIOS !== 'undefined' && ADMINS_VITALICIOS.indexOf(emDono) >= 0) liga = true;
+      } catch (e) {}
+      if (!liga) try {
         const m = await fbDb.collection('empresas').where('membrosUids', 'array-contains', usuarioAtivo).limit(1).get();
         if (!m.empty) liga = true;
       } catch (e) {}
@@ -15025,7 +15148,12 @@ window.aceitarConviteFamilia = async function() {
           }
         } catch (e) {}
       }
-      if (liga) { try { localStorage.setItem('finvo_empresa_on', '1'); } catch (e) {} }
+      if (liga) {
+        const jaEstava = ligado();
+        try { localStorage.setItem('finvo_empresa_on', '1'); } catch (e) {}
+        if (!jaEstava) { try { botao(); } catch (e) {} } // v5.95: aparece na hora, sem precisar abrir o app de novo
+        try { const mv = document.getElementById('btn-mover-empresa'); if (mv) mv.style.display = ''; } catch (e) {}
+      }
     } catch (e) {}
   }
   function botao() {
