@@ -5045,6 +5045,8 @@ const APP_NOTAS = [
   '💸 O saldo do mês só desconta o que está marcado como Pago; o que falta pagar aparece em A pagar',
   '⏰ Quadro Vencidas em Lançamentos (de cada mês) e filtro para ver só as vencidas',
   '🔎 Toque numa categoria em Gastos por categoria e veja os gastos que formam o valor',
+  '📊 Previsto x pago mostra o que tem no mês, o que já foi pago e o que falta (sem a projeção errada)',
+  '📅 Últimos 7 dias e Esta semana usam o dia em que você marcou Pago, não o dia em que lançou',
 ];
 
 function verificarVersaoApp(uid) {
@@ -7250,81 +7252,53 @@ function renderDashboard() {
   const pLivre = renda>0 ? Math.max((saldo/renda*100),0).toFixed(1) : 0;
   const barrasEl = document.getElementById('dash-barras');
   if (barrasEl) barrasEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px">
-    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--fg2)">Despesas fixas</span><span style="font-size:12px;font-weight:600">${pDesp}% · ${brl(desp)}</span></div><div class="progress-bar"><div class="progress-fill warn" style="width:${pDesp}%"></div></div></div>
-    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--fg2)">Parcelas mínimas</span><span style="font-size:12px;font-weight:600">${pDivs}% · ${brl(divs)}</span></div><div class="progress-bar"><div class="progress-fill danger" style="width:${pDivs}%"></div></div></div>
-    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--fg2)">Total comprometido</span><span style="font-size:12px;font-weight:700">${pTotal}% · ${brl(desp+divs)}</span></div><div class="progress-bar"><div class="progress-fill danger" style="width:${pTotal}%"></div></div></div>
-    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--fg2)">Disponível para quitar / investir</span><span style="font-size:12px;font-weight:700;color:var(--green)">${pLivre}% · ${brl(saldo)}</span></div><div class="progress-bar"><div class="progress-fill ok" style="width:${pLivre}%"></div></div></div>
+    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--fg2)">Saídas pagas</span><span style="font-size:12px;font-weight:600">${pDesp}% · ${brl(desp)}</span></div><div class="progress-bar"><div class="progress-fill warn" style="width:${pDesp}%"></div></div></div>
+    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--fg2)">Dívidas pagas (lançadas como Dívida)</span><span style="font-size:12px;font-weight:600">${pDivs}% · ${brl(divs)}</span></div><div class="progress-bar"><div class="progress-fill danger" style="width:${pDivs}%"></div></div></div>
+    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--fg2)">Total já pago</span><span style="font-size:12px;font-weight:700">${pTotal}% · ${brl(desp+divs)}</span></div><div class="progress-bar"><div class="progress-fill danger" style="width:${pTotal}%"></div></div></div>
+    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--fg2)">Sobra agora (antes do que falta pagar)</span><span style="font-size:12px;font-weight:700;color:var(--green)">${pLivre}% · ${brl(saldo)}</span></div><div class="progress-bar"><div class="progress-fill ok" style="width:${pLivre}%"></div></div></div>
   </div>`;
 
-  // ── Tendência: Previsto vs Real ───────────────────────────────
+  // ── Previsto x pago (v5.95) ─────────────────────────────────────
+  // Antes: "Previsto" só olhava as despesas fixas da configuração (zero para quem lança as contas
+  // à mão), "Real" eram todas as contas lançadas, e a projeção esticava isso pelos dias que faltam,
+  // como se as contas do mês se repetissem. Agora: o que tem no mês, o que já foi pago e o que falta.
   const tendEl = document.getElementById('dash-tendencia');
   if (tendEl) {
-    const totalPrev = despPrev + divsPrev;
-    const totalReal = despReal + divsReal;
-    // Diferença real vs previsto (apenas gastos lançados manualmente)
-    const difDesp = despReal - despPrev;
-    const difDivs = divsReal - divsPrev;
-    const difTotal = totalReal - totalPrev;
-
-    // Dias passados no mês (para projetar tendência)
-    const hoje = new Date();
-    const diasNoMes = new Date(hoje.getFullYear(), hoje.getMonth()+1, 0).getDate();
-    const diasPassados = mesAtual === mesSelecionado && anoSelecionado === hoje.getFullYear() ? hoje.getDate() : diasNoMes;
-    const proporcaoMes = diasPassados / diasNoMes;
-    const gastoEsperadoAteHoje = totalPrev * proporcaoMes;
-    const tendenciaFim = proporcaoMes > 0 && totalReal > 0 ? (totalReal / proporcaoMes) : null;
-    const tendenciaDif = tendenciaFim !== null ? tendenciaFim - totalPrev : null;
-
-    // Cor e texto da tendência
-    let tendCor = 'var(--green)', tendIcon = '📉', tendTxt = '';
-    if (tendenciaDif === null) {
-      tendIcon = '📊'; tendCor = 'var(--fg2)';
-      tendTxt = 'Lance gastos reais para ver a projeção do mês';
-    } else if (tendenciaDif > totalPrev * 0.1) {
-      tendIcon = '📈'; tendCor = 'var(--red)';
-      tendTxt = `Projeção: você vai gastar ${brl(tendenciaFim)} — ${brl(tendenciaDif)} acima do previsto`;
-    } else if (tendenciaDif > 0) {
-      tendIcon = '⚠️'; tendCor = 'var(--yellow)';
-      tendTxt = `Levemente acima — projetando ${brl(tendenciaFim)} vs previsto de ${brl(totalPrev)}`;
-    } else {
-      tendIcon = '✅'; tendCor = 'var(--green)';
-      tendTxt = `No caminho certo — projetando ${brl(tendenciaFim)} vs previsto de ${brl(totalPrev)}`;
-    }
-
-    function linhaComp(label, prev, real) {
-      const dif = real - prev;
-      const cor = dif > 0 ? 'var(--red)' : dif < 0 ? 'var(--green)' : 'var(--fg3)';
-      const sinalDif = dif > 0 ? '+' : '';
-      const temReal = real > 0;
+    const rm = _rm;
+    function linhaComp(label, prev, pago) {
+      const falta = Math.max(prev - pago, 0);
       return `
         <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)">
           <span style="flex:2;font-size:12px;color:var(--fg2)">${label}</span>
-          <span style="flex:1;text-align:right;font-size:12px;color:var(--fg3)">${brl(prev)}</span>
-          <span style="flex:1;text-align:right;font-size:12px;font-weight:600;color:${temReal?'var(--fg1)':'var(--fg3)'}">${temReal?brl(real):'—'}</span>
-          <span style="flex:1;text-align:right;font-size:11px;font-weight:700;color:${cor}">${temReal?(sinalDif+brl(Math.abs(dif))):'—'}</span>
+          <span style="flex:1;text-align:right;font-size:12px;color:var(--fg1)">${brl(prev)}</span>
+          <span style="flex:1;text-align:right;font-size:12px;font-weight:600;color:var(--green)">${brl(pago)}</span>
+          <span style="flex:1;text-align:right;font-size:12px;font-weight:700;color:${falta > 0 ? 'var(--orange)' : 'var(--fg3)'}">${brl(falta)}</span>
         </div>`;
     }
-
+    const prevTot = rm.prevSai + rm.prevDiv, pagoTot = rm.pagoSai + rm.pagoDiv;
+    const fimTxt = rm.saldoPrev >= 0
+      ? `Se pagar tudo o que falta, sobram ${brl(rm.saldoPrev)} em ${mesSelecionado}.`
+      : `Se pagar tudo o que falta, faltam ${brl(Math.abs(rm.saldoPrev))} em ${mesSelecionado}.`;
+    const vencTxt = rm.qtdVencidos ? ' ' + rm.qtdVencidos + ' conta' + (rm.qtdVencidos > 1 ? 's' : '') + ' vencida' + (rm.qtdVencidos > 1 ? 's' : '') + ': ' + brl(rm.totVencidos) + '.' : '';
+    const th = t => `<span style="flex:1;text-align:right;font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--fg3);text-transform:uppercase">${t}</span>`;
     tendEl.innerHTML = `
-      <div class="section-title" style="margin-bottom:8px">Previsto vs Real — ${mesSelecionado}</div>
+      <div class="section-title" style="margin-bottom:8px">Previsto x pago — ${mesSelecionado}</div>
       <div class="table-wrap" style="padding:12px 16px">
         <div style="display:flex;gap:8px;padding-bottom:6px;border-bottom:2px solid var(--border2);margin-bottom:2px">
-          <span style="flex:2;font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--fg3);text-transform:uppercase">Categoria</span>
-          <span style="flex:1;text-align:right;font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--fg3);text-transform:uppercase">Previsto</span>
-          <span style="flex:1;text-align:right;font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--fg3);text-transform:uppercase">Real lançado</span>
-          <span style="flex:1;text-align:right;font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--fg3);text-transform:uppercase">Diferença</span>
+          <span style="flex:2;font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--fg3);text-transform:uppercase">Tipo</span>
+          ${th('No mês')}${th('Pago')}${th('Falta')}
         </div>
-        ${linhaComp('Despesas fixas', despPrev, despReal)}
-        ${linhaComp('Parcelas dívidas', divsPrev, divsReal)}
+        ${linhaComp('Saídas', rm.prevSai, rm.pagoSai)}
+        ${linhaComp('Dívidas', rm.prevDiv, rm.pagoDiv)}
         <div style="display:flex;align-items:center;gap:8px;padding:8px 0">
-          <span style="flex:2;font-size:12px;font-weight:700;color:var(--fg1)">Total gastos</span>
-          <span style="flex:1;text-align:right;font-size:12px;font-weight:700">${brl(totalPrev)}</span>
-          <span style="flex:1;text-align:right;font-size:12px;font-weight:700">${totalReal>0?brl(totalReal):'—'}</span>
-          <span style="flex:1;text-align:right;font-size:12px;font-weight:700;color:${totalReal>totalPrev?'var(--red)':totalReal>0?'var(--green)':'var(--fg3)'}">${totalReal>0?(totalReal>totalPrev?'+':'')+brl(Math.abs(difTotal)):'—'}</span>
+          <span style="flex:2;font-size:12px;font-weight:700;color:var(--fg1)">Total</span>
+          <span style="flex:1;text-align:right;font-size:12px;font-weight:700">${brl(prevTot)}</span>
+          <span style="flex:1;text-align:right;font-size:12px;font-weight:700;color:var(--green)">${brl(pagoTot)}</span>
+          <span style="flex:1;text-align:right;font-size:12px;font-weight:700;color:var(--orange)">${brl(Math.max(prevTot - pagoTot, 0))}</span>
         </div>
         <div style="margin-top:10px;padding:10px 12px;background:var(--surface2);border-radius:8px;display:flex;align-items:center;gap:8px">
-          <span style="font-size:18px">${tendIcon}</span>
-          <span style="font-size:12px;color:${tendCor};font-weight:600">${tendTxt}</span>
+          <span style="font-size:18px">${rm.saldoPrev >= 0 ? '✅' : '⚠️'}</span>
+          <span style="font-size:12px;color:${rm.saldoPrev >= 0 ? 'var(--green)' : 'var(--red)'};font-weight:600">${fimTxt}${vencTxt}</span>
         </div>
       </div>`;
   }
@@ -8980,6 +8954,16 @@ function semaforoSemRendaHtml(totalGastos) {
           </div>
         </div>`;
 }
+// v5.95: dia em que o dinheiro mexeu de verdade: data do extrato (dataTs) ou o dia em que foi
+// marcado Pago/Recebido. Antes os gráficos usavam o dia em que o lançamento foi criado, então
+// contas do mês inteiro lançadas hoje apareciam todas como gasto de hoje.
+function dataMovimento(l) {
+  if (!l) return null;
+  if (l.dataTs) { const d = new Date(Number(l.dataTs)); return isNaN(d) ? null : d; }
+  const p = (((appCfg.periodos || {})[l.ano + '/' + l.mes] || {}).pagoEm || {})['lanc_' + l.id];
+  return p ? new Date(Number(p)) : null;
+}
+
 // v5.95: toque numa categoria do Painel mostra os gastos que formam o valor dela no mês
 function dashToggleCat(i, el) {
   const box = document.getElementById('dash-cat-det-' + i);
@@ -9065,6 +9049,10 @@ function setStatusLanc(itemKey, novoStatus) {
   const cfg = cfgPeriodo();
   if (!cfg.status) cfg.status = {};
   cfg.status[String(itemKey)] = novoStatus;
+  // v5.95: guarda o dia em que foi marcado Pago/Recebido (usado em "Últimos 7 dias" e "Esta semana")
+  if (!cfg.pagoEm) cfg.pagoEm = {};
+  if (novoStatus === 'pago') cfg.pagoEm[String(itemKey)] = Date.now();
+  else delete cfg.pagoEm[String(itemKey)];
   saveCfg(appCfg);
   renderLancamentos();
   renderDashboard && renderDashboard();
@@ -12227,9 +12215,9 @@ function renderResumaSemana() {
       const mesIdx = MESES.indexOf(l.mes);
       if (mesIdx >= 0) return new Date(l.ano, mesIdx, Number(l.dia));
     }
-    // Fallback: id como timestamp de criação (impreciso, mas melhor que nada)
-    if (l.id) return new Date(Number(l.id));
-    return null;
+    // v5.95: dia em que foi marcado Pago (antes usava o dia em que foi criado, que juntava
+    // as contas do mês inteiro no dia em que foram lançadas)
+    return dataMovimento(l);
   }
   function gastosNoPeriodo(inicio, fim) {
     return todos.filter(l => {
@@ -12445,9 +12433,9 @@ function renderGrafico7Dias() {
 
   // Soma lançamentos manuais que têm timestamp
   (appData.lancamentos||[]).forEach(l => {
-    const ts = l.dataTs || l.id;
-    if (!ts) return;
-    const d = new Date(Number(ts));
+    const d0 = dataMovimento(l); // v5.95: dia do pagamento, não o dia em que foi lançado
+    if (!d0) return;
+    const d = new Date(d0);
     d.setHours(0,0,0,0);
     const slot = dias.find(s => s.date.getTime() === d.getTime());
     if (!slot) return;
@@ -12460,13 +12448,13 @@ function renderGrafico7Dias() {
   wrap.innerHTML = `
     <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 16px 12px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-        <div style="font-size:12px;font-weight:700;color:var(--fg2)">📊 Últimos 7 dias</div>
+        <div style="font-size:12px;font-weight:700;color:var(--fg2)">📊 Últimos 7 dias <span style="font-weight:400;color:var(--fg3)">· pago e recebido</span></div>
         <div style="display:flex;gap:12px;font-size:10px;color:var(--fg3)">
           <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;background:#22c55e;border-radius:2px;display:inline-block"></span>Entradas</span>
           <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;background:#ef4444;border-radius:2px;display:inline-block"></span>Saídas</span>
         </div>
       </div>
-      ${temDados ? `<canvas id="dash-7dias-canvas" style="width:100%;display:block"></canvas>` : `<div style="text-align:center;padding:24px 0;color:var(--fg3);font-size:12px">Nenhum lançamento com data nos últimos 7 dias</div>`}
+      ${temDados ? `<canvas id="dash-7dias-canvas" style="width:100%;display:block"></canvas>` : `<div style="text-align:center;padding:24px 0;color:var(--fg3);font-size:12px">Nada pago ou recebido nos últimos 7 dias. Marque como Pago/Recebido para aparecer aqui.</div>`}
     </div>`;
 
   if (!temDados) return;
