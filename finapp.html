@@ -5044,6 +5044,7 @@ const APP_NOTAS = [
   '✅ Recebido/Pago dos cartões benefício vale no Painel também (antes marcava outro item)',
   '💸 O saldo do mês só desconta o que está marcado como Pago; o que falta pagar aparece em A pagar',
   '⏰ Quadro Vencidas em Lançamentos (de cada mês) e filtro para ver só as vencidas',
+  '🔎 Toque numa categoria em Gastos por categoria e veja os gastos que formam o valor',
 ];
 
 function verificarVersaoApp(uid) {
@@ -7197,19 +7198,26 @@ function renderDashboard() {
   const catWrapD = document.getElementById('dash-categorias-wrap');
   if (catWrapD) {
     const catMapD = {};
+    const catItensD = {}; // v5.95: o que forma cada categoria (toque na categoria para ver)
+    const _addCatItem = (cat, desc, val, chave, fixo) => {
+      (catItensD[cat] = catItensD[cat] || []).push({ desc: desc || '(sem descrição)', val, st: statusPago(statusMap, chave) ? 'pago' : (statusMap[chave] || 'apagar'), fixo });
+    };
     baseVis.forEach(l => {
       const tipoL = tipoEfetivo(l);
       if (tipoL === 'saida' || tipoL === 'divida') {
         const cat = l.cat || 'Outros';
         catMapD[cat] = (catMapD[cat]||0) + l.val;
+        if (l.val > 0) _addCatItem(cat, l.desc, l.val, chaveStatusItem(l, l._pos), true);
       }
     });
     lanMes.forEach(l => {
       if (l.tipo === 'saida' || l.tipo === 'divida') {
         const cat = l.cat || 'Outros';
         catMapD[cat] = (catMapD[cat]||0) + l.val;
+        _addCatItem(cat, l.desc, l.val, 'lanc_' + l.id, false);
       }
     });
+    window._catItensDash = catItensD;
     const totalGastosCatD = Object.values(catMapD).reduce((s,v)=>s+v,0);
     // v5.93: mostra todas as categorias com gasto (antes só as 6 maiores, e o resto sumia do gráfico)
     const catsD = Object.entries(catMapD).filter(([,v]) => v > 0).sort((a,b)=>b[1]-a[1]);
@@ -7227,7 +7235,7 @@ function renderDashboard() {
       const donut2=`<svg width="144" height="144" viewBox="0 0 144 144"><circle cx="${cx2}" cy="${cy2}" r="${R2}" fill="none" stroke="var(--border)" stroke-width="${stroke2}"/>${slices2}<text x="${cx2}" y="${cy2-6}" text-anchor="middle" font-size="10" fill="var(--fg3)" font-family="inherit">Total</text><text x="${cx2}" y="${cy2+10}" text-anchor="middle" font-size="11" fill="var(--fg1)" font-weight="700" font-family="inherit">${brl(totalGastosCatD).split(',')[0]}</text></svg>`;
       const barrasHtml2=catsD.map(([cat,val],i)=>{
         const pct2=(totalGastosCatD>0?(val/totalGastosCatD*100):0).toFixed(1);
-        return `<div class="cat-bar-item"><div class="cat-bar-icon">${catIconHtml(cat, 30)}</div><div class="cat-bar-body"><div class="cat-bar-top cat-bar-top2"><span class="cat-bar-name">${esc(cat)}</span><span class="cat-bar-vals" style="color:var(--fg1);font-weight:600;white-space:nowrap">${brl(val)} <span style="color:var(--fg3);font-weight:400">(${pct2}%)</span></span></div><div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct2}%;background:${CAT_COLORS2[i%CAT_COLORS2.length]}"></div></div></div></div>`;
+        return `<div class="cat-bar-item" role="button" tabindex="0" style="cursor:pointer" title="Ver o que forma ${esc(cat)}" onclick="dashToggleCat(${i}, this)" data-cat="${esc(cat)}"><div class="cat-bar-icon">${catIconHtml(cat, 30)}</div><div class="cat-bar-body"><div class="cat-bar-top cat-bar-top2"><span class="cat-bar-name">${esc(cat)}</span><span class="cat-bar-vals" style="color:var(--fg1);font-weight:600;white-space:nowrap">${brl(val)} <span style="color:var(--fg3);font-weight:400">(${pct2}%)</span></span></div><div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct2}%;background:${CAT_COLORS2[i%CAT_COLORS2.length]}"></div></div></div></div><div id="dash-cat-det-${i}" style="display:none"></div>`;
       }).join('');
       catWrapD.innerHTML=`<div class="section-title">Gastos por categoria</div><div class="table-wrap" style="padding:16px"><div class="cat-pizza-wrap"><div class="cat-pizza-svg">${donut2}</div><div style="flex:1;min-width:160px">${barrasHtml2}</div></div></div>`;
     } else {
@@ -8972,6 +8980,25 @@ function semaforoSemRendaHtml(totalGastos) {
           </div>
         </div>`;
 }
+// v5.95: toque numa categoria do Painel mostra os gastos que formam o valor dela no mês
+function dashToggleCat(i, el) {
+  const box = document.getElementById('dash-cat-det-' + i);
+  if (!box) return;
+  if (box.style.display !== 'none') { box.style.display = 'none'; return; }
+  const cat = el && el.getAttribute('data-cat');
+  const itens = ((window._catItensDash || {})[cat] || []).slice().sort((a, b) => b.val - a.val);
+  const rot = { pago: ['Pago', 'var(--green)'], vencido: ['Vencido', 'var(--red)'], apagar: ['Pendente', 'var(--fg3)'] };
+  box.innerHTML = `<div style="margin:2px 0 10px 40px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2)">
+    ${itens.length ? itens.map(it => { const r = rot[it.st] || rot.apagar; return `<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px">
+      <span style="flex:1;min-width:0;color:var(--fg1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.desc)}${it.fixo ? ' <span style="color:var(--fg3);font-size:10px">fixa</span>' : ''}</span>
+      <span style="color:${r[1]};font-size:10px;white-space:nowrap">● ${r[0]}</span>
+      <span style="color:var(--fg1);font-weight:600;white-space:nowrap">${brl(it.val)}</span></div>`; }).join('') : '<div style="font-size:12px;color:var(--fg3)">Nada neste mês.</div>'}
+    <div style="font-size:11px;color:var(--fg3);margin-top:6px">${itens.length} ${itens.length === 1 ? 'item' : 'itens'} · toque na categoria de novo para fechar</div>
+  </div>`;
+  box.style.display = 'block';
+}
+window.dashToggleCat = dashToggleCat;
+
 // Linha "somado automaticamente" do quadro de entradas do Painel
 function atualizarRendaAuto(total, rendaDigitada, entradasLancadas, qtdLancadas) {
   const el = document.getElementById('dash-renda-auto');
