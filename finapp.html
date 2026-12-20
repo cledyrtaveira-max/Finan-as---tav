@@ -5038,10 +5038,9 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.97'; // v5.97 Gráficos e conquistas sem os meses antes do primeiro lançamento; setas vs mês anterior com a mesma regra de renda; v5.96 saídas com categoria Dívida contam como dívida (Painel, Dívidas, Estratégia); alerta de vencidas sem contas apagadas; semáforo e sobra mostram o que fica se pagar tudo; setas vs mês anterior voltam; meses sem lançamento ficam sem dados; v5.95 todos os cartões benefício com valor entram como renda; Recebido do cartão vale no Painel; saldo só desconta o que está marcado Pago; filtro Vencidos e total a pagar; v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.98'; // v5.98 entradas só contam no saldo quando marcadas como Recebido; v5.97 Gráficos e conquistas sem os meses antes do primeiro lançamento; setas vs mês anterior com a mesma regra de renda; v5.96 saídas com categoria Dívida contam como dívida (Painel, Dívidas, Estratégia); alerta de vencidas sem contas apagadas; semáforo e sobra mostram o que fica se pagar tudo; setas vs mês anterior voltam; meses sem lançamento ficam sem dados; v5.95 todos os cartões benefício com valor entram como renda; Recebido do cartão vale no Painel; saldo só desconta o que está marcado Pago; filtro Vencidos e total a pagar; v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
-  '📊 Gráficos e conquistas não contam mais os meses antes do seu primeiro lançamento',
-  '📈 As setas de comparação com o mês anterior usam a mesma conta nos dois meses',
+  '✅ Entradas só contam no saldo quando você marca Recebido, igual às contas com Pago. O previsto continua aparecendo.',
 ];
 
 function verificarVersaoApp(uid) {
@@ -6920,11 +6919,12 @@ function renderDashboard() {
   // M40 FIX: a renda informada do mês ("renda real recebida") conta nos cards do topo
   // v5.89: as entradas lançadas no mês sempre somam. A renda fixa conta a confirmada (Recebido) e,
   // se nenhuma foi confirmada, a prevista. Antes, marcar uma conta como paga zerava a renda.
+  // v5.98: só entra o que está marcado como Recebido (renda fixa e entradas lançadas à mão)
   renda = (rendaMesVal > 0
       ? rendaMesEfetiva(mesSelecionado, anoSelecionado)
-      : (rendaBaseConf > 0 ? rendaBaseConf : rendaPrev))
-    + rendaReal;
-  atualizarRendaAuto(renda, rendaMesVal, rendaReal, lanMes.filter(l=>l.tipo==='entrada').length);
+      : rendaBaseConf)
+    + rendaManConf;
+  atualizarRendaAuto(renda, rendaMesVal, rendaReal, lanMes.filter(l=>l.tipo==='entrada').length, rendaPrevTotal);
   // v5.95: só desconta o que está marcado como Pago (antes, sem nada pago, descontava o previsto)
   desp  = despConf;
   divs  = divsConf;
@@ -6969,12 +6969,12 @@ function renderDashboard() {
   const alertaEl = document.getElementById('dash-alerta');
   if (alertaEl) {
     const totalGastos = despPrevTotal + divsPrevTotal; // v5.95: semáforo olha o mês inteiro (previsto)
-    const pct = renda > 0 ? Math.round((totalGastos / renda) * 100) : null;
+    const pct = rendaPrevTotal > 0 ? Math.round((totalGastos / rendaPrevTotal) * 100) : null; // v5.98: renda prevista do mês
     let semaforoHTML = '';
-    if (renda === 0) {
+    if (rendaPrevTotal === 0) {
       semaforoHTML = semaforoSemRendaHtml(totalGastos);
     } else if (pct > 100) {
-      const excesso = totalGastos - renda;
+      const excesso = totalGastos - rendaPrevTotal;
       semaforoHTML = `
         <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(239,68,68,0.08);border:1.5px solid rgba(239,68,68,0.35);border-radius:10px">
           <span style="font-size:28px;line-height:1">🔴</span>
@@ -7116,7 +7116,7 @@ function renderDashboard() {
       <span class="kpi-icon">💰</span>
       <div class="kpi-label">Renda do mês</div>
       <div class="kpi-value">${brl(renda)}</div>
-      <div class="kpi-sub">${rendaMesVal>0?'Renda real informada':(algumPago?'Recebido + entradas lançadas':'Estimado (base fixa)')}</div>
+      <div class="kpi-sub">${rendaMesVal>0?'Renda real informada':'Já recebido · previsto '+brl(rendaPrevTotal)}</div>
       <span class="kpi-trend neu">● Base</span>
     </div>
     <div class="kpi-card kpi-red">
@@ -8993,10 +8993,11 @@ function dashToggleCat(i, el) {
 window.dashToggleCat = dashToggleCat;
 
 // Linha "somado automaticamente" do quadro de entradas do Painel
-function atualizarRendaAuto(total, rendaDigitada, entradasLancadas, qtdLancadas) {
+function atualizarRendaAuto(total, rendaDigitada, entradasLancadas, qtdLancadas, previsto) {
   const el = document.getElementById('dash-renda-auto');
   if (!el) return;
-  let h = `Somado automaticamente: <b style="color:var(--green)">${brl(total)}</b>`;
+  let h = `Já recebido: <b style="color:var(--green)">${brl(total)}</b>`;
+  if (previsto !== undefined && previsto > total) h += ` de ${brl(previsto)} previsto · marque Recebido para somar`;
   h += qtdLancadas ? ` · inclui ${qtdLancadas} entrada${qtdLancadas > 1 ? 's' : ''} lançada${qtdLancadas > 1 ? 's' : ''} à mão` : '';
   if (rendaDigitada > 0 && entradasLancadas > 0)
     h += `<div style="margin-top:4px;color:#d97706">Você também lançou ${brl(entradasLancadas)} em entradas, e elas somam por cima do valor digitado. Se o valor digitado já inclui essas entradas, apague o campo.</div>`;
@@ -9048,7 +9049,10 @@ function resumoMes() {
   const rendaPrev = soma(i => !i.manual && i.tipo === 'entrada');
   const rendaConf = soma(i => !i.manual && i.tipo === 'entrada' && statusPago(st, i.chave));
   const rendaMan  = soma(i => i.manual && i.tipo === 'entrada');
-  const entradas = r2((rendaMesVal > 0 ? rendaMesEfetiva(mesSelecionado, anoSelecionado) : (rendaConf > 0 ? rendaConf : rendaPrev)) + rendaMan);
+  const rendaManConf = soma(i => i.manual && i.tipo === 'entrada' && statusPago(st, i.chave));
+  // v5.98: entrada só conta no saldo de agora quando está marcada como Recebido (mesma regra das saídas).
+  // Antes, sem nenhuma renda fixa marcada, entravam todas, e as entradas lançadas à mão sempre entravam.
+  const entradas = r2((rendaMesVal > 0 ? rendaMesEfetiva(mesSelecionado, anoSelecionado) : rendaConf) + rendaManConf);
   const entradasPrev = r2((rendaMesVal > 0 ? rendaMesEfetiva(mesSelecionado, anoSelecionado) : rendaPrev) + rendaMan);
   const pagoSai = soma(i => i.tipo === 'saida' && statusPago(st, i.chave));
   const pagoDiv = soma(i => i.tipo === 'divida' && statusPago(st, i.chave));
