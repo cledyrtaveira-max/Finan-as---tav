@@ -407,6 +407,17 @@ select.search-input{cursor:pointer;}
           <span id="usuarios-count" style="font-size:12px;color:var(--fg3)"></span>
           <button id="pag-next" onclick="fnvPagProxima()" style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:4px 12px;cursor:pointer;color:var(--fg2);font-size:13px" disabled>Próxima →</button>
         </div>
+        <!-- v5.91: juntar uma pessoa à família de outra, trazendo os dados junto (só admin) -->
+        <div style="margin-top:24px;padding:16px 20px;background:var(--surface2);border:1px solid var(--border);border-radius:14px">
+          <div style="font-size:14px;font-weight:700;margin-bottom:4px">👨‍👩‍👧 Juntar na família</div>
+          <div style="font-size:12px;color:var(--fg2);margin-bottom:12px">Coloca a pessoa na família de outra e copia os lançamentos, metas, dívidas e investimentos dela. Nada é apagado: a família antiga fica guardada como cópia. A configuração das despesas fixas que vale é a da família de destino.</div>
+          <label style="font-size:12px;color:var(--fg2)">Pessoa que vai entrar
+            <select id="jf-pessoa" class="search-input" style="max-width:100%;margin:4px 0 8px" onchange="fnvJfLimpar()"></select></label>
+          <label style="font-size:12px;color:var(--fg2)">Entra na família de
+            <select id="jf-dono" class="search-input" style="max-width:100%;margin:4px 0 8px" onchange="fnvJfLimpar()"></select></label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="icon-btn" onclick="fnvJfPrevia()">🔎 Ver o que vai ser copiado</button></div>
+          <div id="jf-resumo" style="font-size:12px;margin-top:10px"></div>
+        </div>
       </div>
 
       <!-- ── CHATBOT ── -->
@@ -1287,6 +1298,153 @@ window.fnvRenderSim = function() {
   if (pushEl) pushEl.textContent = `${comPush} dispositivo${comPush!==1?'s':''} com push ativado`;
   try { fnvPushPreencherDestinos(); } catch(e) {}
   try { fnvAvRender(); } catch(e) {}
+  try { fnvJfPreencher(); } catch(e) {}
+};
+
+// ── v5.91: Juntar uma pessoa à família de outra, trazendo os dados (só admin) ──
+// Copia (não move) os documentos das coleções da pessoa para a família de destino, coloca a pessoa
+// como membro e troca a família ativa dela. A família antiga fica intacta como cópia de segurança.
+const JF_SUBCOLS = ['lancamentos', 'metas', 'objetivos', 'acoes', 'criptos', 'dividas', 'investimentos', 'divpendentes'];
+let jfPlano = null;
+function jfNome(u) { return (u && (u.nome || u.displayName || u.email)) || 'Sem nome'; }
+function fnvJfPreencher() {
+  const a = document.getElementById('jf-pessoa'), b = document.getElementById('jf-dono'); if (!a || !b) return;
+  const va = a.value, vb = b.value;
+  const ord = todosUsuarios.slice().sort((x, y) => String(jfNome(x)).localeCompare(String(jfNome(y)), 'pt-BR'));
+  const op = u => `<option value="${esc(u.id)}">${esc(jfNome(u))}${u.email && u.email !== jfNome(u) ? ' · ' + esc(u.email) : ''}${u.familiaAtiva ? ' · família ' + esc(String(u.familiaAtiva)) : ' · sem família'}</option>`;
+  a.innerHTML = '<option value="">Escolha a pessoa</option>' + ord.map(op).join('');
+  b.innerHTML = '<option value="">Escolha o dono da família</option>' + ord.filter(u => u.familiaAtiva).map(op).join('');
+  if (va) a.value = va; if (vb) b.value = vb;
+}
+window.fnvJfLimpar = function() { jfPlano = null; const r = document.getElementById('jf-resumo'); if (r) r.innerHTML = ''; };
+// Lugares onde podem estar os dados da pessoa: o espaço pessoal dela e cada família em que ela
+// já esteve (a ativa, a anterior e qualquer família que tenha o id dela na lista de membros).
+async function jfFontes(pessoa, destino) {
+  const fontes = [{ ref: db.collection('users').doc(pessoa.id), nome: 'dados individuais' }];
+  const cods = new Set();
+  [pessoa.familiaAtiva, pessoa.familiaAnterior].forEach(c => { if (c) cods.add(String(c)); });
+  try {
+    const q = await db.collection('familias').where('membros', 'array-contains', pessoa.id).get();
+    q.forEach(d => cods.add(d.id));
+  } catch (e) { /* listar famílias pode ser bloqueado pelas regras; ficam a ativa e a anterior */ }
+  cods.delete(destino);
+  for (const c of cods) {
+    try { const fd = await db.collection('familias').doc(c).get(); if (fd.exists) fontes.push({ ref: fd.ref, nome: 'família ' + c }); } catch (e) {}
+  }
+  return fontes;
+}
+function jfLancTxt(l) {
+  const v = Number(l.val) || 0;
+  return `${esc(String(l.mes || '') + (l.ano ? '/' + l.ano : ''))} · ${esc(String(l.desc || l.descricao || l.cat || 'sem descrição'))} · R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+}
+window.fnvJfPrevia = async function() {
+  const r = document.getElementById('jf-resumo'); jfPlano = null;
+  const pessoa = todosUsuarios.find(u => u.id === document.getElementById('jf-pessoa').value);
+  const dono = todosUsuarios.find(u => u.id === document.getElementById('jf-dono').value);
+  if (!pessoa || !dono) { r.textContent = '⚠️ Escolha as duas pessoas.'; return; }
+  if (pessoa.id === dono.id) { r.textContent = '⚠️ Escolha duas pessoas diferentes.'; return; }
+  const destino = String(dono.familiaAtiva || '');
+  if (!destino) { r.textContent = '⚠️ O dono escolhido não está numa família.'; return; }
+  r.textContent = 'Lendo os dados...';
+  try {
+    const famDestino = await db.collection('familias').doc(destino).get();
+    if (!famDestino.exists) { r.textContent = '⚠️ A família de destino não foi encontrada.'; return; }
+    const fd = famDestino.data() || {};
+    const ehMembro = (fd.membros || []).includes(pessoa.id);
+    const snDest = await famDestino.ref.collection('lancamentos').get();
+    const idsDest = new Set(snDest.docs.map(d => d.id));
+    const fontes = await jfFontes(pessoa, destino);
+    const nomesSc = { lancamentos: 'lançamentos', metas: 'metas', objetivos: 'objetivos', acoes: 'ações', criptos: 'criptos', dividas: 'dívidas', investimentos: 'investimentos', divpendentes: 'dívidas pendentes' };
+    let totalNovos = 0; const blocos = [];
+    for (const [fi, f] of fontes.entries()) {
+      const cont = {}; let novosLanc = [];
+      for (const sc of JF_SUBCOLS) {
+        const sn = await f.ref.collection(sc).get(); cont[sc] = sn.size;
+        if (sc === 'lancamentos') novosLanc = sn.docs.filter(d => !idsDest.has(d.id)).map(d => d.data());
+      }
+      const outros = JF_SUBCOLS.filter(sc => sc !== 'lancamentos' && cont[sc]).map(sc => `${cont[sc]} ${nomesSc[sc]}`);
+      totalNovos += novosLanc.length + outros.length;
+      if (!cont.lancamentos && !outros.length) { blocos.push(`<div style="color:var(--fg3)">• ${esc(f.nome)}: vazio</div>`); continue; }
+      novosLanc.sort((x, y) => String(y.criadoEm || '').localeCompare(String(x.criadoEm || '')));
+      const amostra = novosLanc.slice(0, 5).map(l => `<div style="margin-left:14px;color:var(--fg2)">– ${jfLancTxt(l)}</div>`).join('');
+      blocos.push(`<label style="display:block;margin-top:6px"><input type="checkbox" class="jf-fonte" value="${fi}" checked> <strong>${esc(f.nome)}</strong>: ${cont.lancamentos} lançamento(s), ${novosLanc.length} que ainda não estão na família ${esc(destino)}${outros.length ? '; também ' + esc(outros.join(', ')) : ''}.</label>${amostra}`);
+    }
+    jfPlano = { pessoaId: pessoa.id, destino, fontes: fontes.map(f => ({ path: f.ref.path, nome: f.nome })) };
+    r.innerHTML =
+      `<div style="margin-bottom:8px">Família <strong>${esc(destino)}</strong> de <strong>${esc(jfNome(dono))}</strong>: tem ${snDest.size} lançamento(s). ` +
+      `${esc(jfNome(pessoa))} ${ehMembro ? '<strong>já está</strong>' : '<strong style="color:var(--red)">não está</strong>'} na lista de membros dela` +
+      `${String(pessoa.familiaAtiva || '') === destino && !ehMembro ? ', embora o app dela já mostre essa família' : ''}.</div>` +
+      `<div style="margin-bottom:8px">Onde estão os dados de ${esc(jfNome(pessoa))}:${blocos.join('')}</div>` +
+      `<div style="color:var(--fg3);margin-bottom:8px">Ao juntar, o que estiver marcado é copiado para a família ${esc(destino)}, sem repetir o que já está lá e sem apagar nada. ${esc(jfNome(pessoa))} entra na lista de membros e, ao abrir o app de novo, vê tudo junto.</div>` +
+      (ehMembro && !totalNovos ? `<div style="margin-bottom:8px">✅ Não falta nada para copiar.</div>` : `<button class="icon-btn" onclick="fnvJfExecutar()">✅ Confirmar e juntar</button> `) +
+      (fd.planoDono === 'premium' ? '' : `<button class="icon-btn" onclick="fnvJfPlanoPremium()">⭐ Pôr a família no Premium</button>`);
+  } catch (e) { r.textContent = '❌ Não consegui ler os dados: ' + e.message; }
+};
+window.fnvJfPlanoPremium = async function() {
+  const r = document.getElementById('jf-resumo');
+  if (!jfPlano || !jfPlano.destino) return;
+  if (!confirm(`Pôr a família ${jfPlano.destino} no plano Premium (sem limite de lançamentos para quem está nela)?`)) return;
+  try {
+    await db.collection('familias').doc(jfPlano.destino).set({ planoDono: 'premium' }, { merge: true });
+    r.innerHTML = `<span style="color:var(--green)">✅ A família ${esc(jfPlano.destino)} está no Premium. Quem está nela vê o limite sumir ao abrir o app de novo.</span>`;
+    jfPlano = null;
+  } catch (e) { r.innerHTML = `<span style="color:var(--red)">❌ Não consegui gravar: ${esc(e.message)}</span>`; }
+};
+window.fnvJfExecutar = async function() {
+  const r = document.getElementById('jf-resumo');
+  if (!jfPlano || !jfPlano.fontes) { r.textContent = '⚠️ Veja primeiro o que vai ser copiado.'; return; }
+  const { pessoaId, destino } = jfPlano;
+  const marcados = new Set([...document.querySelectorAll('.jf-fonte:checked')].map(c => Number(c.value)));
+  const fontes = jfPlano.fontes.filter((f, i) => marcados.has(i) || !document.querySelector('.jf-fonte[value="' + i + '"]'));
+  const pessoa = todosUsuarios.find(u => u.id === pessoaId);
+  if (!confirm(`Juntar ${jfNome(pessoa)} na família ${destino}? Os dados dela são copiados e nada é apagado.`)) return;
+  r.textContent = 'Copiando...';
+  try {
+    const alvo = db.collection('familias').doc(destino);
+    let copiados = 0, jaExistiam = 0;
+    for (const f of fontes) {
+    const origem = db.doc(f.path);
+    for (const sc of JF_SUBCOLS) {
+      const [snO, snD] = await Promise.all([origem.collection(sc).get(), alvo.collection(sc).get()]);
+      const existentes = new Map(snD.docs.map(d => [d.id, d.data()]));
+      let lote = db.batch(), n = 0;
+      const gravar = async (ref, dados, merge) => { merge ? lote.set(ref, dados, { merge: true }) : lote.set(ref, dados); n++; if (n >= 400) { await lote.commit(); lote = db.batch(); n = 0; } };
+      for (const d of snO.docs) {
+        let dados = d.data();
+        if (sc === 'lancamentos' && !dados.por) dados = Object.assign({}, dados, { por: pessoaId });
+        if (Array.isArray(dados.itens) && existentes.has(d.id) && Array.isArray((existentes.get(d.id) || {}).itens)) {
+          // dívidas/investimentos ficam num doc "lista" com um array: junta os dois arrays sem repetir
+          const atuais = existentes.get(d.id).itens; const chave = x => JSON.stringify(x);
+          const vistos = new Set(atuais.map(chave));
+          const juntos = atuais.concat(dados.itens.filter(x => !vistos.has(chave(x))));
+          await gravar(alvo.collection(sc).doc(d.id), { itens: juntos }, true);
+        } else if (existentes.has(d.id)) {
+          // Mesmo id já existe no destino: é o mesmo item (ex.: lançamentos do dono copiados para as
+          // duas famílias quando ele criou cada uma). Fica o do destino, sem duplicar.
+          jaExistiam++; continue;
+        } else {
+          await gravar(alvo.collection(sc).doc(d.id), dados, false);
+        }
+        copiados++;
+      }
+      if (n) await lote.commit();
+    }
+    }
+    // Membro da família de destino + família ativa da pessoa
+    const donoVit = (() => { const d = todosUsuarios.find(u => String(u.familiaAtiva || '') === destino && vitEmails().includes(String(u.email || '').toLowerCase())); return !!d; })();
+    const extra = donoVit ? { planoDono: 'premium' } : {};
+    await alvo.update(Object.assign({ membros: firebase.firestore.FieldValue.arrayUnion(pessoaId), ['nomes.' + pessoaId]: String(jfNome(pessoa)).split(/[\s@]/)[0] || 'Membro' }, extra));
+    const anterior = String(pessoa.familiaAtiva || '') !== destino ? (pessoa.familiaAtiva || null) : (pessoa.familiaAnterior || null);
+    await db.collection('users').doc(pessoaId).set({ familiaAtiva: destino, familiaAnterior: anterior, juntadaEm: new Date().toISOString() }, { merge: true });
+    for (const f of fontes) {
+      if (!f.path.startsWith('familias/')) continue;
+      try { await db.doc(f.path).set({ juntadaEm: new Date().toISOString(), juntadaNa: destino }, { merge: true }); } catch (e) {}
+    }
+    pessoa.familiaAtiva = destino; jfPlano = null;
+    r.innerHTML = `<span style="color:var(--green)">✅ Pronto: ${copiados} item(ns) copiados${jaExistiam ? ` (${jaExistiam} já estavam na família e não foram duplicados)` : ''}, e ${esc(jfNome(pessoa))} está na família ${esc(destino)}.</span>`;
+    toast('Família juntada');
+    fnvJfPreencher();
+  } catch (e) { r.innerHTML = `<span style="color:var(--red)">❌ Parou no meio: ${esc(e.message)}. Nada foi apagado; dá para tentar de novo.</span>`; }
 };
 
 // Token do admin logado: o servidor confere nele a marca de administrador (sem chave nem PIN)
