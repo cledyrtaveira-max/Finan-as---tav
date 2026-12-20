@@ -51,16 +51,13 @@ export default {
     if (url.pathname === '/push-notify') {
       let body;
       try { body = await request.json(); } catch { return new Response('Invalid JSON', { status: 400 }); }
-      const { tokens, title, body: msgBody, adminKey, adminPin, serviceAccount, idToken } = body;
-      // Jeito novo: o admin logado manda o próprio token do Firebase, e o servidor confere
-      // no Firebase que a conta tem a marca de administrador (admin:true). Sem chave nem PIN no navegador.
-      const adminPorToken = idToken ? await contaEhAdmin(idToken) : false;
-      // Jeito antigo (PEN-03: dupla verificação — chave + PIN), continua valendo
-      if (!adminPorToken && (!env.ADMIN_PUSH_KEY || adminKey !== env.ADMIN_PUSH_KEY)) {
+      const { tokens, title, body: msgBody, adminKey, adminPin, serviceAccount } = body;
+      // Chave de admin (PEN-03: dupla verificação — chave + PIN)
+      if (!env.ADMIN_PUSH_KEY || adminKey !== env.ADMIN_PUSH_KEY) {
         return new Response('Forbidden', { status: 403, headers: cors });
       }
       // PEN-03: Validar PIN de admin server-side
-      if (!adminPorToken && env.ADMIN_PIN) {
+      if (env.ADMIN_PIN) {
         if (!adminPin) {
           return new Response(JSON.stringify({ error: 'PIN obrigatório' }), { status: 403, headers: cors });
         }
@@ -350,20 +347,6 @@ async function hashSHA256(text) {
 
 // ── Verificar Firebase ID Token (SEC-05) ────────────────────────────
 // Usa a Firebase Auth REST API para validar o token sem SDK
-// Confere no Firebase se o token é válido e se a conta tem a marca admin:true (custom claim).
-// A chave abaixo é a chave pública de web do app (a mesma que está no app e no admin).
-async function contaEhAdmin(idToken) {
-  try {
-    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=AIzaSyCy4hUoPKlAuutoSZhliLetovHr9EK1JvA', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken })
-    });
-    const d = await r.json();
-    const u = d && !d.error && d.users && d.users[0];
-    if (!u || !u.customAttributes) return false;
-    return JSON.parse(u.customAttributes).admin === true;
-  } catch { return false; }
-}
-
 async function verifyFirebaseToken(idToken, projectId) {
   try {
     const url = `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${projectId}`;
