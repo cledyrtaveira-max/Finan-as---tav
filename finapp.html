@@ -15873,7 +15873,8 @@ window.carregarPlanoFamilia = async function() {
     if (!Array.isArray(f.membros) || !f.membros.includes(usuarioAtivo)) { window._planoFamilia = null; return; }
     // O dono vitalício grava o plano dele no doc da família (o servidor da Hotmart só grava
     // planoDono para quem compra). Assim os membros herdam o plano dele.
-    if (f.donoUid === usuarioAtivo && _ehVitalicioProprio()) {
+    // Só o dono (ou quem criou) consegue gravar; para outro membro o banco recusa e segue igual.
+    if (_ehVitalicioProprio()) {
       if (window._vitaliciosPromise) await window._vitaliciosPromise;
       const meu = window._planoProprio();
       if (PLANOS[meu] && meu !== 'gratuito' && f.planoDono !== meu) {
