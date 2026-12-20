@@ -2629,7 +2629,7 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
       <label>Categoria</label>
       <select id="mel-cat" onchange="toggleCatCustom('mel-cat','mel-cat-custom')">
         <option>Moradia</option><option>Salário</option><option>Alimentação</option>
-        <option>Saúde</option><option>Educação</option><option>Lazer</option>
+        <option>Saúde</option><option>Educação</option><option>Lazer</option><option>Assinaturas</option>
         <option>Telefonia</option><option>Transporte</option><option>Impostos</option>
         <option>PJ</option><option>Investimento</option><option>Dívida</option><option>Outros</option>
       </select>
@@ -3057,7 +3057,7 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
         <label>Categoria</label>
         <select id="f-cat" onchange="toggleCatCustom('f-cat','f-cat-custom')">
           <option>Alimentação</option><option>Moradia</option><option>Transporte</option>
-          <option>Telefonia</option><option>Lazer</option><option>Saúde</option>
+          <option>Telefonia</option><option>Lazer</option><option>Assinaturas</option><option>Saúde</option>
           <option>Educação</option><option>Impostos</option><option>Investimento</option>
           <option>PJ</option><option>Dívida</option><option>Salário</option><option>Outros</option>
         </select>
@@ -4638,7 +4638,7 @@ Abraços!</div>
       <label>Categoria</label>
       <select id="meta-cat">
         <option>Alimentação</option><option>Moradia</option><option>Transporte</option>
-        <option>Telefonia</option><option>Lazer</option><option>Saúde</option>
+        <option>Telefonia</option><option>Lazer</option><option>Assinaturas</option><option>Saúde</option>
         <option>Educação</option><option>Impostos</option><option>Investimento</option>
         <option>PJ</option><option>Dívida</option><option>Outros</option>
       </select>
@@ -4723,7 +4723,7 @@ Abraços!</div>
       <select id="nf-cat">
         <option>Salário</option><option>PJ</option><option>Investimento</option>
         <option>Alimentação</option><option>Moradia</option><option>Transporte</option>
-        <option>Telefonia</option><option>Lazer</option><option>Saúde</option>
+        <option>Telefonia</option><option>Lazer</option><option>Assinaturas</option><option>Saúde</option>
         <option>Educação</option><option>Impostos</option><option>Dívida</option><option>Outros</option>
       </select>
     </div>
@@ -5033,10 +5033,11 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.92'; // v5.92 cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.92'; // v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
   '🎴 Cartão de benefício Coopermeta (Refeição e Alimentação)',
   '🏦 Coopermeta na lista de contas: dá para trocar um lançamento de "Outra conta" para Coopermeta',
+  '📺 Categoria Assinaturas (Netflix, Spotify, Prime Vídeo...), contada como gasto não essencial',
 ];
 
 function verificarVersaoApp(uid) {
@@ -5766,7 +5767,7 @@ const DESPESAS_BASE = [
   {desc:'Poupança / Reserva', cat:'Investimento', tipo:'saida', val:0, mes:'Todos'},
   {desc:'Previdência Privada', cat:'Investimento', tipo:'saida', val:0, mes:'Todos'},
   // ── Lazer ─────────────────────────────────────────────────────────
-  {desc:'Streaming (Netflix, etc)', cat:'Lazer', tipo:'saida', val:0, mes:'Todos'},
+  {desc:'Assinaturas (Netflix, Spotify, Prime Vídeo)', cat:'Assinaturas', tipo:'saida', val:0, mes:'Todos'},
   {desc:'Lazer / Passeios', cat:'Lazer', tipo:'saida', val:0, mes:'Todos'},
   // ── Viagem ────────────────────────────────────────────────────────
   {desc:'Fundo de Viagem', cat:'Viagem', tipo:'saida', val:0, mes:'Todos'},
@@ -8576,12 +8577,12 @@ function cfgPeriodo() {
   return appCfg.periodos[periodoKey()];
 }
 
-const CATEGORIAS = ['Salário','Moradia','Alimentação','Saúde','Educação','Lazer','Telefonia','Automóvel','Transporte','Empréstimo','Investimento','Viagem','Filhos','Pet','Vestuário','Beleza','Doações','Presentes','PJ','Impostos','Benefícios','Outros'];
+const CATEGORIAS = ['Salário','Moradia','Alimentação','Saúde','Educação','Lazer','Assinaturas','Telefonia','Automóvel','Transporte','Empréstimo','Investimento','Viagem','Filhos','Pet','Vestuário','Beleza','Doações','Presentes','PJ','Impostos','Benefícios','Outros'];
 
 // Ícones por categoria
 const CAT_ICON = {
   'Moradia':'🏠','Salário':'💼','Alimentação':'🛒','Saúde':'❤️','Educação':'📚',
-  'Lazer':'🎬','Telefonia':'📱','Transporte':'🚗','Impostos':'🏛','PJ':'💼',
+  'Lazer':'🎬','Assinaturas':'📺','Telefonia':'📱','Transporte':'🚗','Impostos':'🏛','PJ':'💼',
   'Investimento':'📈','Dívida':'💳','Benefícios':'🎴','Outros':'📌'
 };
 
@@ -8593,6 +8594,7 @@ const CAT_TILE = {
   'Saúde':        ['#EF4444','<path d="M12 20.5s-8-4.6-8-10.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 3.1c0 5.8-8 10.4-8 10.400z"/>'],
   'Educação':     ['#7C3AED','<path d="M4 19.5V5a2 2 0 0 1 2-2h14v18H6.500a2.5 2.5 0 0 1 0-5H20"/>'],
   'Lazer':        ['#EC4899','<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/>'],
+  'Assinaturas':  ['#DB2777','<rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8M12 18v3M10 9.500l4 2-4 2z"/>'],
   'Telefonia':    ['#0EA5E9','<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'],
   'Automóvel':    ['#475569','<path d="M5 11l1.6-4.300A2 2 0 0 1 8.5 5.500h7a2 2 0 0 1 1.9 1.200L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/>'],
   'Transporte':   ['#0D9488','<rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M8 18v2.500M16 18v2.500M8 14.500h.01M16 14.500h.01"/>'],
@@ -13089,7 +13091,7 @@ const OB_GRUPOS = [
     {desc:'Escola / Faculdade', cat:'Educação', tipo:'saida', val:0},
   ]},
   { id:'lazer',      emoji:'🎉', label:'Lazer',           sub:'Streaming, passeios...',               itens:[
-    {desc:'Streaming (Netflix, etc)', cat:'Lazer', tipo:'saida', val:0},
+    {desc:'Assinaturas (Netflix, Spotify, Prime Vídeo)', cat:'Assinaturas', tipo:'saida', val:0},
     {desc:'Lazer / Passeios', cat:'Lazer', tipo:'saida', val:0},
   ]},
   { id:'viagem',     emoji:'✈️', label:'Viagem',          sub:'Fundo para viagens...',                itens:[
@@ -17117,7 +17119,8 @@ const IMP_CAT_RULES = [
   { re: /ifood|rappi|delivery|mcdonald|burger|pizza|restaurante|lanchonete|padaria|café|starbucks/i, cat: 'Alimentação' },
   { re: /farmácia|drogasil|droga raia|drogaria|ultrafarma|saúde|hospital|clínica|médico|dentista|psicólogo|plano de saúde|unimed|amil|sulamerica/i, cat: 'Saúde' },
   { re: /escola|faculdade|universidade|cursinho|alura|udemy|duolingo|educação|livro|papelaria/i, cat: 'Educação' },
-  { re: /netflix|spotify|amazon prime|disney|hbo|globoplay|deezer|youtube|lazer|cinema|teatro|show|ingresso/i, cat: 'Lazer' },
+  { re: /netflix|spotify|amazon prime|prime ?v[ií]deo|disney|hbo|globoplay|deezer|youtube premium|apple ?tv|apple music|paramount|crunchyroll|telecine|assinatura/i, cat: 'Assinaturas' }, // v5.92
+  { re: /youtube|lazer|cinema|teatro|show|ingresso/i, cat: 'Lazer' },
   { re: /aluguel|condomínio|iptu|luz|energia|água|gás|internet|tim|claro|vivo|oi|telefon/i, cat: 'Moradia' },
   { re: /salário|salario|pagamento|holerite|folha|pró-labore|prolabore/i, cat: 'Salário' },
   { re: /pix recebido|transferência recebida|ted recebido|doc recebido/i, cat: 'Salário' },
@@ -17171,7 +17174,7 @@ function parseCSV(texto) {
   const iVal   = headers.findIndex(h => /valor|value|amount|quantia/.test(h));
   const iTipo  = headers.findIndex(h => /tipo|type|natureza/.test(h));
   const iCat   = headers.findIndex(h => /categ/.test(h)); // coluna opcional "categoria"
-  const CATS_OK = ['Alimentação','Moradia','Transporte','Telefonia','Lazer','Saúde','Educação','Impostos','Investimento','PJ','Dívida','Salário','Outros'];
+  const CATS_OK = ['Alimentação','Moradia','Transporte','Telefonia','Lazer','Assinaturas','Saúde','Educação','Impostos','Investimento','PJ','Dívida','Salário','Outros'];
   const iValE  = headers.findIndex(h => /entrada|credit/.test(h));
   const iValS  = headers.findIndex(h => /saida|saída|debit/.test(h));
   const MESES  = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -17277,7 +17280,7 @@ function mostrarPreviewImportacao(total, dup) {
   document.getElementById('imp-resumo').innerHTML =
     `<strong>${total}</strong> encontrados · <strong style="color:#22c55e">${novos}</strong> novos` +
     (dup ? ` · <span style="color:var(--fg3)">${dup} duplicados ignorados</span>` : '');
-  const CATS = ['Alimentação','Moradia','Transporte','Telefonia','Lazer','Saúde','Educação','Impostos','Investimento','PJ','Dívida','Salário','Outros'];
+  const CATS = ['Alimentação','Moradia','Transporte','Telefonia','Lazer','Assinaturas','Saúde','Educação','Impostos','Investimento','PJ','Dívida','Salário','Outros'];
   const lista = document.getElementById('imp-lista');
   lista.innerHTML = _impItens.length === 0
     ? `<div style="text-align:center;padding:24px;color:var(--fg3);font-size:13px">Todos os lançamentos já existem — nenhum novo para importar.</div>`
@@ -19248,7 +19251,8 @@ function categorizarAuto(desc) {
   if (/supermercado|mercado|padaria|açougue|hortifruti|ifood|rappi|uber.?eat|delivery|restaurante|lanchonete|mcdonalds|burguer|subway|pizza|sushi|refeição|alimentação/.test(d)) return 'Alimentação';
   if (/farmácia|farmacia|drogaria|hospital|clínica|clinica|médico|medico|plano.*saúde|plano.*saude|convenio|consulta|exame|remédio|remedio|unimed|amil|bradesco.*saude|sulamerica/.test(d)) return 'Saúde';
   if (/escola|faculdade|universidade|curso|mensalidade|fies|material.*escolar|educação|educacao|uniforme|colégio|colegio|creche|aula/.test(d)) return 'Educação';
-  if (/netflix|spotify|amazon|prime|disney|hbo|apple|globoplay|youtube|steam|jogos|lazer|cinema|teatro|show|ingresso|clube|academia|gym|fitness/.test(d)) return 'Lazer';
+  if (/netflix|spotify|amazon prime|prime ?v[ií]deo|disney|hbo|globoplay|deezer|youtube premium|apple ?tv|apple music|paramount|crunchyroll|telecine|assinatura/.test(d)) return 'Assinaturas'; // v5.92
+  if (/amazon|prime|disney|apple|youtube|steam|jogos|lazer|cinema|teatro|show|ingresso|clube|academia|gym|fitness/.test(d)) return 'Lazer';
   if (/uber|99|ônibus|onibus|metrô|metro|trem|transporte|combustível|combustivel|posto|gasolina|etanol|pedágio|pedagio|estacionamento|parking|carro|moto|seguro.*auto/.test(d)) return 'Transporte';
   if (/aluguel|condomínio|condominio|iptu|energia|luz|agua|água|gás|gas|internet|fibra|vivo|claro|tim|oi|telefone|telefonia|celular/.test(d)) return /internet|fibra|vivo|claro|tim|oi|telefone|telefonia|celular/.test(d) ? 'Telefonia' : 'Moradia';
   if (/salário|salario|pagamento|holerite|pro.?labore|honorário|honorario|freela|renda|receita|transferência.*recebida|pix.*recebido/.test(d)) return 'Salário';
