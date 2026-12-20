@@ -5038,16 +5038,13 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.95'; // v5.95 todos os cartões benefício com valor entram como renda; Recebido do cartão vale no Painel; saldo só desconta o que está marcado Pago; filtro Vencidos e total a pagar; v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.96'; // v5.96 saídas com categoria Dívida contam como dívida (Painel, Dívidas, Estratégia); alerta de vencidas sem contas apagadas; semáforo e sobra mostram o que fica se pagar tudo; setas vs mês anterior voltam; meses sem lançamento ficam sem dados; v5.95 todos os cartões benefício com valor entram como renda; Recebido do cartão vale no Painel; saldo só desconta o que está marcado Pago; filtro Vencidos e total a pagar; v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
-  '🎴 Todos os cartões benefício com valor entram como renda, também depois de sincronizar com o outro celular',
-  '✅ Recebido/Pago dos cartões benefício vale no Painel também (antes marcava outro item)',
-  '💸 O saldo do mês só desconta o que está marcado como Pago; o que falta pagar aparece em A pagar',
-  '⏰ Quadro Vencidas em Lançamentos (de cada mês) e filtro para ver só as vencidas',
-  '🔎 Toque numa categoria em Gastos por categoria e veja os gastos que formam o valor',
-  '📊 Previsto x pago mostra o que tem no mês, o que já foi pago e o que falta (sem a projeção errada)',
-  '📅 Últimos 7 dias e Esta semana usam o dia em que você marcou Pago, não o dia em que lançou',
-  '🏢 O dono do app vê o espaço Empresa (Trocar de espaço, no botão de mais)',
+  '💳 Fatura do cartão, empréstimo e Fies lançados com a categoria Dívida contam como dívida no Painel, em Dívidas e na Estratégia',
+  '⏰ O aviso de vencidas conta só as contas que existem (não as apagadas)',
+  '🚦 Semáforo e "Você tem sobrando" mostram o que fica depois de pagar o que falta',
+  '📈 Setas de comparação com o mês anterior voltaram a aparecer',
+  '📅 Mês a mês e Gráficos: meses antes do primeiro lançamento ficam sem dados',
 ];
 
 function verificarVersaoApp(uid) {
@@ -6878,7 +6875,7 @@ function renderDashboard() {
   // helper: tipo efetivo de um item da base
   // v5.89: tipo, itens ocultos e lançamentos do mês seguem as mesmas regras da tela de Lançamentos
   const _cfgDash = cfgPeriodo();
-  function tipoEfetivo(l) { return tipoDoItem(l, _cfgDash); }
+  function tipoEfetivo(l) { return tipoContabil(tipoDoItem(l, _cfgDash), l.cat); } // v5.96
   const baseVis = baseVisivelDoMes(base, _cfgDash);
   // Lançamentos manuais do período selecionado
   const lanMes = (appData.lancamentos||[]).filter(l => lancDoMes(l, mesSelecionado, anoSelecionado));
@@ -6890,8 +6887,8 @@ function renderDashboard() {
 
   // Valores REAIS (lançamentos manuais do mês)
   const rendaReal = lanMes.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+l.val,0);
-  const despReal  = lanMes.filter(l=>l.tipo==='saida').reduce((s,l)=>s+l.val,0);
-  const divsReal  = lanMes.filter(l=>l.tipo==='divida').reduce((s,l)=>s+l.val,0);
+  const despReal  = lanMes.filter(l=>tipoContabil(l.tipo,l.cat)==='saida').reduce((s,l)=>s+l.val,0);
+  const divsReal  = lanMes.filter(l=>tipoContabil(l.tipo,l.cat)==='divida').reduce((s,l)=>s+l.val,0);
 
   // Totais PREVISTOS (tudo planejado — para semáforo e projeções)
   const despPrevTotal = despPrev + despReal;
@@ -6915,8 +6912,8 @@ function renderDashboard() {
   const divsBaseConf  = baseVis.filter((l,i) => tipoEfetivo(l)==='divida'  && statusPago(statusMap, chaveStatusItem(l, l._pos))).reduce((s,l)=>s+l.val,0);
   // Lançamentos manuais confirmados
   const rendaManConf = lanMes.filter(l=>l.tipo==='entrada' && statusMap[`lanc_${l.id}`]==='pago').reduce((s,l)=>s+l.val,0);
-  const despManConf  = lanMes.filter(l=>l.tipo==='saida'   && statusMap[`lanc_${l.id}`]==='pago').reduce((s,l)=>s+l.val,0);
-  const divsManConf  = lanMes.filter(l=>l.tipo==='divida'  && statusMap[`lanc_${l.id}`]==='pago').reduce((s,l)=>s+l.val,0);
+  const despManConf  = lanMes.filter(l=>tipoContabil(l.tipo,l.cat)==='saida'   && statusMap[`lanc_${l.id}`]==='pago').reduce((s,l)=>s+l.val,0);
+  const divsManConf  = lanMes.filter(l=>tipoContabil(l.tipo,l.cat)==='divida'  && statusMap[`lanc_${l.id}`]==='pago').reduce((s,l)=>s+l.val,0);
   // Totais confirmados
   const rendaConf = rendaBaseConf + rendaManConf;
   const despConf  = despBaseConf  + despManConf;
@@ -6941,7 +6938,7 @@ function renderDashboard() {
   const usandoPrevisto = !algumPago;
 
   // ── Alerta itens vencidos/atrasados no mês atual ──────────────
-  const totalVencMes = Object.values(statusMap).filter(v => v === 'vencido').length;
+  const totalVencMes = _rm.qtdVencidos; // v5.96: antes contava marcas de contas já apagadas
   const alertVencEl = document.getElementById('dhc-alerta-venc');
   if (alertVencEl) {
     if (totalVencMes > 0) {
@@ -6998,12 +6995,12 @@ function renderDashboard() {
         <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(245,158,11,0.08);border:1.5px solid rgba(245,158,11,0.35);border-radius:10px">
           <span style="font-size:28px;line-height:1">🟡</span>
           <div style="flex:1">
-            <div style="font-size:13px;font-weight:700;color:#d97706">Cuidado — restam apenas ${brl(saldo)} este mês</div>
-            <div style="font-size:11px;color:var(--fg3);margin-top:2px">Gastos: ${brl(totalGastos)} · Renda: ${brl(renda)} · <strong>${pct}% comprometido</strong></div>
+            <div style="font-size:13px;font-weight:700;color:#d97706">Cuidado — se pagar tudo, sobram só ${brl(saldoPrev)} este mês</div>
+            <div style="font-size:11px;color:var(--fg3);margin-top:2px">Agora: ${brl(saldo)} · falta pagar ${brl(_rm.aPagar)} · <strong>${pct}% comprometido</strong></div>
           </div>
           <div style="text-align:right;white-space:nowrap">
-            <div style="font-size:18px;font-weight:700;color:#d97706">${brl(saldo)}</div>
-            <div style="font-size:10px;color:var(--fg3)">disponível</div>
+            <div style="font-size:18px;font-weight:700;color:#d97706">${brl(saldoPrev)}</div>
+            <div style="font-size:10px;color:var(--fg3)">se pagar tudo</div>
           </div>
         </div>`;
     } else {
@@ -7011,12 +7008,12 @@ function renderDashboard() {
         <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(34,197,94,0.08);border:1.5px solid rgba(34,197,94,0.3);border-radius:10px">
           <span style="font-size:28px;line-height:1">🟢</span>
           <div style="flex:1">
-            <div style="font-size:13px;font-weight:700;color:var(--green)">Situação controlada — saldo de ${brl(saldo)}</div>
-            <div style="font-size:11px;color:var(--fg3);margin-top:2px">Gastos: ${brl(totalGastos)} · Renda: ${brl(renda)} · <strong>${pct}% comprometido</strong></div>
+            <div style="font-size:13px;font-weight:700;color:var(--green)">Situação controlada — se pagar tudo, sobram ${brl(saldoPrev)}</div>
+            <div style="font-size:11px;color:var(--fg3);margin-top:2px">Agora: ${brl(saldo)} · falta pagar ${brl(_rm.aPagar)} · <strong>${pct}% comprometido</strong></div>
           </div>
           <div style="text-align:right;white-space:nowrap">
-            <div style="font-size:18px;font-weight:700;color:var(--green)">${brl(saldo)}</div>
-            <div style="font-size:10px;color:var(--fg3)">disponível</div>
+            <div style="font-size:18px;font-weight:700;color:var(--green)">${brl(saldoPrev)}</div>
+            <div style="font-size:10px;color:var(--fg3)">se pagar tudo</div>
           </div>
         </div>`;
     }
@@ -7045,12 +7042,13 @@ function renderDashboard() {
   if (dashSobra) {
     const _hj = new Date();
     const _ehMesAtual = mesSelecionado === MESES[_hj.getMonth()] && anoSelecionado === _hj.getFullYear();
-    if (_ehMesAtual && saldoAcum > 0) {
+    const sobraLivre = saldoAcum - _rm.aPagar; // v5.96: só sobra o que fica depois de pagar o que falta
+    if (_ehMesAtual && sobraLivre > 0) {
       dashSobra.style.display = 'block';
       dashSobra.innerHTML = `<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3);border-radius:12px">
         ${catIconHtml('Investimento', 38)}
         <div style="flex:1;min-width:200px">
-          <div style="font-size:14px;font-weight:700;color:var(--fg1)">Você tem <span class="valor-ocultavel">${brl(saldoAcum)}</span> sobrando</div>
+          <div style="font-size:14px;font-weight:700;color:var(--fg1)">Você tem <span class="valor-ocultavel">${brl(sobraLivre)}</span> sobrando</div><div style="font-size:11px;color:var(--fg3)">Já descontei ${brl(_rm.aPagar)} que ainda falta pagar.</div>
           <div style="font-size:12px;color:var(--fg2);margin-top:2px">Esse dinheiro pode estar trabalhando por você. Veja o plano da IA para ele.</div>
         </div>
         <button class="btn btn-primary" onclick="abrirPlanoSobraIA()" style="white-space:nowrap">Ver o que fazer</button>
@@ -7073,7 +7071,7 @@ function renderDashboard() {
 
   // ── Deltas vs mês anterior ────────────────────────────────────
   (function() {
-    const mesesNm = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+    const mesesNm = MESES; // v5.96: antes usava 'Jan','Fev'... e não achava 'Dezembro', então as setas nunca apareciam
     const idxAtual = mesesNm.indexOf(mesSelecionado);
     if (idxAtual < 0) return;
     const idxAnt = idxAtual === 0 ? 11 : idxAtual - 1;
@@ -7132,10 +7130,10 @@ function renderDashboard() {
     </div>
     <div class="kpi-card kpi-orange">
       <span class="kpi-icon">💳</span>
-      <div class="kpi-label">Parcelas dívidas</div>
+      <div class="kpi-label">Dívidas pagas</div>
       <div class="kpi-value">${brl(divs)}</div>
       <div class="kpi-sub">Mínimo mensal</div>
-      <span class="kpi-trend ${divs===0?'up':'down'}">${divs===0?'✓ Quitado':'Atenção'}</span>
+      <span class="kpi-trend ${_rm.prevDiv - _rm.pagoDiv <= 0 ? 'up' : 'down'}">${_rm.prevDiv === 0 ? '✓ Sem dívidas no mês' : (_rm.prevDiv - _rm.pagoDiv <= 0 ? '✓ Pagas' : 'Falta ' + brl(_rm.prevDiv - _rm.pagoDiv))}</span>
     </div>
     <div class="kpi-card kpi-blue">
       <span class="kpi-icon">🏦</span>
@@ -8257,12 +8255,14 @@ function renderMensalChart() {
     // M37 FIX: renda informada do mês substitui a renda base (igual à aba Gráficos)
     const _rEf = rendaMesEfetiva(mes, anoSelecionado);
     const _entMan = manuaisM.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+l.val,0);
-    const ent = _rEf > 0 ? _rEf + _entMan
+    // v5.96: meses antes do primeiro lançamento ficam sem dados (antes mostravam a renda fixa como se tivesse entrado)
+    const _antesDados = _idxPeriodo(mes, anoSelecionado) < inicioAcumulado();
+    const ent = _antesDados ? 0 : _rEf > 0 ? _rEf + _entMan
               : todosM.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+l.val,0) + _entMan;
-    const sai = todosM.filter(l=>l.tipo==='saida').reduce((s,l)=>s+l.val,0)
-              + manuaisM.filter(l=>l.tipo==='saida').reduce((s,l)=>s+l.val,0);
-    const div = todosM.filter(l=>l.tipo==='divida').reduce((s,l)=>s+l.val,0)
-              + manuaisM.filter(l=>l.tipo==='divida').reduce((s,l)=>s+l.val,0);
+    const sai = _antesDados ? 0 : todosM.filter(l=>tipoContabil(l.tipo,l.cat)==='saida').reduce((s,l)=>s+l.val,0)
+              + manuaisM.filter(l=>tipoContabil(l.tipo,l.cat)==='saida').reduce((s,l)=>s+l.val,0);
+    const div = _antesDados ? 0 : todosM.filter(l=>tipoContabil(l.tipo,l.cat)==='divida').reduce((s,l)=>s+l.val,0)
+              + manuaisM.filter(l=>tipoContabil(l.tipo,l.cat)==='divida').reduce((s,l)=>s+l.val,0);
     // v5.89: categorias que mais pesaram, para o aviso de mês no negativo
     const _cats = {};
     [...todosM, ...manuaisM].forEach(l => { if ((l.tipo === 'saida' || l.tipo === 'divida') && l.val > 0) { const c = l.cat || 'Outros'; _cats[c] = (_cats[c] || 0) + l.val; } });
@@ -8484,12 +8484,14 @@ function renderMensal() {
     // M37 FIX: renda informada do mês substitui a renda base (igual à aba Gráficos)
     const _rEf = rendaMesEfetiva(mes, anoSelecionado);
     const _entMan = manuaisM.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+l.val,0);
-    const ent = _rEf > 0 ? _rEf + _entMan
+    // v5.96: meses antes do primeiro lançamento ficam sem dados (antes mostravam a renda fixa como se tivesse entrado)
+    const _antesDados = _idxPeriodo(mes, anoSelecionado) < inicioAcumulado();
+    const ent = _antesDados ? 0 : _rEf > 0 ? _rEf + _entMan
               : todosM.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+l.val,0) + _entMan;
-    const sai = todosM.filter(l=>l.tipo==='saida').reduce((s,l)=>s+l.val,0)
-              + manuaisM.filter(l=>l.tipo==='saida').reduce((s,l)=>s+l.val,0);
-    const div = todosM.filter(l=>l.tipo==='divida').reduce((s,l)=>s+l.val,0)
-              + manuaisM.filter(l=>l.tipo==='divida').reduce((s,l)=>s+l.val,0);
+    const sai = _antesDados ? 0 : todosM.filter(l=>tipoContabil(l.tipo,l.cat)==='saida').reduce((s,l)=>s+l.val,0)
+              + manuaisM.filter(l=>tipoContabil(l.tipo,l.cat)==='saida').reduce((s,l)=>s+l.val,0);
+    const div = _antesDados ? 0 : todosM.filter(l=>tipoContabil(l.tipo,l.cat)==='divida').reduce((s,l)=>s+l.val,0)
+              + manuaisM.filter(l=>tipoContabil(l.tipo,l.cat)==='divida').reduce((s,l)=>s+l.val,0);
     const saldo = ent - sai - div;
     const _contaAcum = _idxPeriodo(mes, anoSelecionado) >= _iniAcum;
     if (_contaAcum) _acumMensal += saldo;
@@ -9015,6 +9017,11 @@ function statusPago(statusMap, chave) {
   const s = statusMap[chave];
   return s === 'pago' || (!s && String(chave).indexOf('ben_') === 0);
 }
+// v5.96: saída lançada com a categoria Dívida (fatura do cartão, empréstimo, Fies...) conta como dívida
+// no Painel, em Dívidas e na Estratégia. Antes só o tipo "Dívida" contava, e o Painel dizia "Quitado".
+function tipoContabil(tipo, cat) {
+  return (tipo === 'saida' && cat === 'Dívida') ? 'divida' : tipo;
+}
 // v5.95: uma conta só para Painel e Lançamentos. O saldo do mês só desconta o que está
 // marcado como Pago; o que falta pagar (Pendente ou Vencido) fica à parte em "A pagar".
 function resumoMes() {
@@ -9023,8 +9030,8 @@ function resumoMes() {
   const base = despesasEfetivas ? despesasEfetivas() : DESPESAS_BASE;
   const baseVis = baseVisivelDoMes(base, cfg);
   const lanMes = (appData.lancamentos || []).filter(l => lancDoMes(l, mesSelecionado, anoSelecionado));
-  const itens = baseVis.map(l => ({ tipo: tipoDoItem(l, cfg), val: Number(l.val) || 0, chave: chaveStatusItem(l, l._pos) }))
-    .concat(lanMes.map(l => ({ tipo: l.tipo, val: Number(l.val) || 0, chave: 'lanc_' + l.id, manual: true })));
+  const itens = baseVis.map(l => ({ tipo: tipoContabil(tipoDoItem(l, cfg), l.cat), val: Number(l.val) || 0, chave: chaveStatusItem(l, l._pos) }))
+    .concat(lanMes.map(l => ({ tipo: tipoContabil(l.tipo, l.cat), val: Number(l.val) || 0, chave: 'lanc_' + l.id, manual: true })));
   const r2 = v => Math.round(v * 100) / 100;
   const soma = f => r2(itens.filter(f).reduce((s, i) => s + i.val, 0));
   const ehGasto = i => i.tipo === 'saida' || i.tipo === 'divida';
@@ -11067,10 +11074,11 @@ function renderDividas() {
     ...(appData.fixos || []).map(f => ({...f, _fixo:true}))
   ];
   const divLanc = todosLanc.filter(l => {
-    const tipoEfetivo = (appCfg.tipos && appCfg.tipos[String(l._baseIdx)]) || l.tipo;
+    const tipoEfetivo = tipoContabil((appCfg.tipos && appCfg.tipos[String(l._baseIdx)]) || l.tipo, l.cat); // v5.96
     const isTipoDivida = tipoEfetivo === 'divida';
     const mes = l.mes || '';
-    const isMes = mes === mesSelecionado || mes === 'Todos' || mes === anoStr;
+    // v5.96: lançamento do mês e do ano escolhidos (antes pegava dezembro de qualquer ano)
+    const isMes = l._fixo ? (mes === mesSelecionado || mes === 'Todos' || mes === anoStr) : lancDoMes(l, mesSelecionado, anoSelecionado);
     return isTipoDivida && isMes;
   });
 
@@ -11174,7 +11182,11 @@ function renderEstrategia() {
   const patrimonioTotal = totalAtual + totalCriptoAtual + totalAcoesAtual + totalObjs;
   const rendimento = (totalAtual - totalAplicado) + (totalCriptoAtual - totalCriptoInv) + (totalAcoesAtual - totalAcoesInv);
 
-  document.getElementById('est-kpis').innerHTML = `
+  // v5.96: sem dívida cadastrada, a estratégia não tem saldo nem juros para calcular; avisa quanto
+  // foi lançado como dívida no mês para a pessoa cadastrar as dívidas.
+  const _divMes = (appData.lancamentos || []).filter(l => lancDoMes(l, mesSelecionado, anoSelecionado) && tipoContabil(l.tipo, l.cat) === 'divida').reduce((s2, l) => s2 + (Number(l.val) || 0), 0);
+  const _avisoDiv = (!dividas.length && _divMes > 0) ? `<div style="grid-column:1/-1;padding:10px 14px;border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);border-radius:10px;font-size:12px;color:var(--fg1)">Você lançou ${brl(_divMes)} em contas de dívida em ${mesSelecionado}, mas nenhuma dívida está cadastrada. Cadastre em Dívidas o saldo e os juros de cada uma para a estratégia calcular a ordem de pagamento.</div>` : '';
+  document.getElementById('est-kpis').innerHTML = _avisoDiv + `
     <div class="kpi-card kpi-blue"><div class="kpi-label">Patrimônio total</div>
       <div class="kpi-value">${brl(patrimonioTotal)}</div><div class="kpi-sub">Renda fixa + cripto + objetivos</div></div>
     <div class="kpi-card ${rendimento>=0?'kpi-green':'kpi-red'}"><div class="kpi-label">Rendimento</div>
