@@ -1470,7 +1470,7 @@ body {
 }
 .nav-periodo-label:hover { background: var(--surface2); }
 .lanc-kpis {
-  display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 14px;
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 14px;
 }
 .lanc-kpi {
   background: var(--card); border: 1px solid var(--border); border-radius: 10px;
@@ -3646,6 +3646,7 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
           <button class="lanc-filtro-btn" id="filtro-saida" onclick="setFiltroTipo('saida')">💸 Saídas</button>
           <button class="lanc-filtro-btn" id="filtro-divida" onclick="setFiltroTipo('divida')">💳 Dívidas</button>
           <button class="lanc-filtro-btn" id="filtro-recorrentes" onclick="setFiltroTipo('recorrentes')" style="margin-left:4px">♾️ Recorrentes</button>
+          <button class="lanc-filtro-btn" id="filtro-vencidos" onclick="setFiltroTipo('vencidos')">⏰ Vencidas</button>
         </div>
         <!-- Painel de recorrentes ativos (visível só no filtro recorrentes) -->
         <div id="lanc-recorrentes-panel" style="display:none"></div>
@@ -5041,6 +5042,8 @@ const APP_VERSION = 'v5.95'; // v5.95 todos os cartões benefício com valor ent
 const APP_NOTAS = [
   '🎴 Todos os cartões benefício com valor entram como renda, também depois de sincronizar com o outro celular',
   '✅ Recebido/Pago dos cartões benefício vale no Painel também (antes marcava outro item)',
+  '💸 O saldo do mês só desconta o que está marcado como Pago; o que falta pagar aparece em A pagar',
+  '⏰ Quadro Vencidas em Lançamentos (de cada mês) e filtro para ver só as vencidas',
 ];
 
 function verificarVersaoApp(uid) {
@@ -6924,8 +6927,10 @@ function renderDashboard() {
       : (rendaBaseConf > 0 ? rendaBaseConf : rendaPrev))
     + rendaReal;
   atualizarRendaAuto(renda, rendaMesVal, rendaReal, lanMes.filter(l=>l.tipo==='entrada').length);
-  desp  = algumPago ? despConf  : (despPrev  + despReal);
-  divs  = algumPago ? divsConf  : (divsPrev  + divsReal);
+  // v5.95: só desconta o que está marcado como Pago (antes, sem nada pago, descontava o previsto)
+  desp  = despConf;
+  divs  = divsConf;
+  const _rm = resumoMes();
   saldo = renda - desp - divs;
   const saldoReal = saldo; // alias para compatibilidade
   // Flag para label do período (previsto × confirmado)
@@ -6959,15 +6964,13 @@ function renderDashboard() {
   // ── Label do header: saldo real + previsto ────────────────────
   const dhcPeriodoLabel = document.getElementById('dhc-periodo-label');
   if (dhcPeriodoLabel) {
-    dhcPeriodoLabel.innerHTML = usandoPrevisto
-      ? `Saldo acumulado previsto · <span style="color:rgba(255,255,255,0.5);font-size:9px">Marque itens como ✅ pago para ver o confirmado</span>`
-      : `Saldo acumulado confirmado · <span style="color:rgba(255,255,255,0.5);font-size:9px">Previsto: ${brl(saldoPrev)}</span>`;
+    dhcPeriodoLabel.innerHTML = `Saldo do mês (só o que já foi pago) · <span style="color:rgba(255,255,255,0.5);font-size:9px">A pagar: ${brl(_rm.aPagar)}${_rm.qtdVencidos ? ' (' + _rm.qtdVencidos + ' vencida' + (_rm.qtdVencidos > 1 ? 's' : '') + ')' : ''} · Previsto no fim do mês: ${brl(saldoPrev)}</span>`;
   }
 
   // ── Alerta inteligente (semáforo) ─────────────────────────────
   const alertaEl = document.getElementById('dash-alerta');
   if (alertaEl) {
-    const totalGastos = desp + divs;
+    const totalGastos = despPrevTotal + divsPrevTotal; // v5.95: semáforo olha o mês inteiro (previsto)
     const pct = renda > 0 ? Math.round((totalGastos / renda) * 100) : null;
     let semaforoHTML = '';
     if (renda === 0) {
@@ -7118,9 +7121,9 @@ function renderDashboard() {
     </div>
     <div class="kpi-card kpi-red">
       <span class="kpi-icon">💸</span>
-      <div class="kpi-label">Despesas fixas</div>
+      <div class="kpi-label">Despesas pagas</div>
       <div class="kpi-value">${brl(desp)}</div>
-      <div class="kpi-sub">${algumPago?'Já pago · previsto '+brl(despPrevTotal):'Mês atual (previsto)'}</div>
+      <div class="kpi-sub">Já pago · falta ${brl(_rm.aPagar)}${_rm.qtdVencidos ? ' (' + _rm.qtdVencidos + ' vencida' + (_rm.qtdVencidos > 1 ? 's' : '') + ')' : ''}</div>
       <span class="kpi-trend ${renda>0&&(desp/renda)<0.6?'up':'down'}">${renda>0?Math.round(desp/renda*100)+'% da renda':'—'}</span>
     </div>
     <div class="kpi-card kpi-orange">
@@ -8994,6 +8997,41 @@ function statusPago(statusMap, chave) {
   const s = statusMap[chave];
   return s === 'pago' || (!s && String(chave).indexOf('ben_') === 0);
 }
+// v5.95: uma conta só para Painel e Lançamentos. O saldo do mês só desconta o que está
+// marcado como Pago; o que falta pagar (Pendente ou Vencido) fica à parte em "A pagar".
+function resumoMes() {
+  const cfg = cfgPeriodo();
+  const st = cfg.status || {};
+  const base = despesasEfetivas ? despesasEfetivas() : DESPESAS_BASE;
+  const baseVis = baseVisivelDoMes(base, cfg);
+  const lanMes = (appData.lancamentos || []).filter(l => lancDoMes(l, mesSelecionado, anoSelecionado));
+  const itens = baseVis.map(l => ({ tipo: tipoDoItem(l, cfg), val: Number(l.val) || 0, chave: chaveStatusItem(l, l._pos) }))
+    .concat(lanMes.map(l => ({ tipo: l.tipo, val: Number(l.val) || 0, chave: 'lanc_' + l.id, manual: true })));
+  const r2 = v => Math.round(v * 100) / 100;
+  const soma = f => r2(itens.filter(f).reduce((s, i) => s + i.val, 0));
+  const ehGasto = i => i.tipo === 'saida' || i.tipo === 'divida';
+  // Entradas: mesma regra do Painel (renda fixa confirmada, ou a prevista se nenhuma foi confirmada;
+  // entradas lançadas à mão sempre somam; renda informada no mês substitui a fixa)
+  const rendaMesVal = parseFloat(cfg.rendaMes || 0) || 0;
+  const rendaPrev = soma(i => !i.manual && i.tipo === 'entrada');
+  const rendaConf = soma(i => !i.manual && i.tipo === 'entrada' && statusPago(st, i.chave));
+  const rendaMan  = soma(i => i.manual && i.tipo === 'entrada');
+  const entradas = r2((rendaMesVal > 0 ? rendaMesEfetiva(mesSelecionado, anoSelecionado) : (rendaConf > 0 ? rendaConf : rendaPrev)) + rendaMan);
+  const entradasPrev = r2((rendaMesVal > 0 ? rendaMesEfetiva(mesSelecionado, anoSelecionado) : rendaPrev) + rendaMan);
+  const pagoSai = soma(i => i.tipo === 'saida' && statusPago(st, i.chave));
+  const pagoDiv = soma(i => i.tipo === 'divida' && statusPago(st, i.chave));
+  const prevSai = soma(i => i.tipo === 'saida');
+  const prevDiv = soma(i => i.tipo === 'divida');
+  const aPagar  = soma(i => ehGasto(i) && i.val > 0 && !statusPago(st, i.chave));
+  const venc = itens.filter(i => ehGasto(i) && i.val > 0 && st[i.chave] === 'vencido');
+  return {
+    entradas, entradasPrev, rendaMesVal, rendaMan, qtdEntradasMan: lanMes.filter(l => l.tipo === 'entrada').length,
+    pagoSai, pagoDiv, prevSai, prevDiv, aPagar,
+    qtdVencidos: venc.length, totVencidos: r2(venc.reduce((s, i) => s + i.val, 0)),
+    saldoAtual: r2(entradas - pagoSai - pagoDiv),
+    saldoPrev: r2(entradasPrev - prevSai - prevDiv),
+  };
+}
 
 function setStatusLanc(itemKey, novoStatus) {
   if (novoStatus === 'pago') gameSfx('coin'); // M44
@@ -9067,9 +9105,10 @@ function lancItemHtml(l, opts={}) {
   const actions = opts.actions || '';
   const statusKey = opts.statusKey || null;
   const statusHtml = statusKey !== null ? statusBtnHtml(statusKey, tipo) : '';
+  const stMark = statusKey !== null ? ` data-status="${getStatusLanc(statusKey)}"` : ''; // v5.95 filtro Vencidos
   const contaLabel = conta ? `<span style="color:var(--fg3);font-size:10px">${conta}</span>` : '';
   const recMark = l._recId ? ` data-recid="${l._recId}"` : '';
-  return `<div class="lanc-item${isManual?' is-manual':' is-base'}" data-tipo="${tipo}"${recMark}>
+  return `<div class="lanc-item${isManual?' is-manual':' is-base'}" data-tipo="${tipo}"${recMark}${stMark}>
     ${iconHtml}
     <div class="lanc-info">
       <div class="lanc-desc">${esc(desc)}</div>
@@ -9127,26 +9166,45 @@ function renderLancamentos() {
     + extras.filter(l=>l.tipo==='saida').reduce((s,l)=>s+l.val,0));
   const totalDiv = r2(baseVis.filter(l=>tipoEf(l)==='divida').reduce((s,l)=>s+l.val,0)
     + extras.filter(l=>l.tipo==='divida').reduce((s,l)=>s+l.val,0));
-  const saldo = r2(totalEnt - totalSai - totalDiv);
+  // v5.95: saldo só desconta o que está marcado como Pago (mesma conta do Painel)
+  const _rm = resumoMes();
+  const saldo = _rm.saldoAtual;
 
   // ── Mini KPIs ────────────────────────────────────────────────────
   const saldoCor = saldo >= 0 ? 'var(--green)' : 'var(--red)';
+  // v5.95: Saídas e Dívidas mostram o que já foi pago; Vencidas e A pagar ficam à parte; o Saldo
+  // só desconta o pago. Tudo do mês que está nas setas.
+  const _sub = t => `<div style="font-size:10px;color:var(--fg3);margin-top:2px">${t}</div>`;
   document.getElementById('lanc-kpis').innerHTML = `
     <div class="lanc-kpi">
       <div class="lanc-kpi-label">Entradas</div>
-      <div class="lanc-kpi-val" style="color:var(--green)">${brl(totalEnt)}</div>
+      <div class="lanc-kpi-val" style="color:var(--green)">${brl(_rm.entradas)}</div>
+      ${_rm.entradas !== _rm.entradasPrev ? _sub('previsto ' + brl(_rm.entradasPrev)) : ''}
     </div>
     <div class="lanc-kpi">
-      <div class="lanc-kpi-label">Saídas</div>
-      <div class="lanc-kpi-val" style="color:var(--red)">${brl(totalSai)}</div>
+      <div class="lanc-kpi-label">Saídas pagas</div>
+      <div class="lanc-kpi-val" style="color:var(--red)">${brl(_rm.pagoSai)}</div>
+      ${_sub('de ' + brl(_rm.prevSai) + ' no mês')}
     </div>
     <div class="lanc-kpi">
-      <div class="lanc-kpi-label">Dívidas</div>
-      <div class="lanc-kpi-val" style="color:var(--orange)">${brl(totalDiv)}</div>
+      <div class="lanc-kpi-label">Dívidas pagas</div>
+      <div class="lanc-kpi-val" style="color:var(--orange)">${brl(_rm.pagoDiv)}</div>
+      ${_sub('de ' + brl(_rm.prevDiv) + ' no mês')}
+    </div>
+    <div class="lanc-kpi" onclick="setFiltroTipo('vencidos')" style="cursor:pointer" title="Ver as vencidas">
+      <div class="lanc-kpi-label">Vencidas</div>
+      <div class="lanc-kpi-val" style="color:${_rm.qtdVencidos ? 'var(--red)' : 'var(--fg2)'}">${brl(_rm.totVencidos)}</div>
+      ${_sub(_rm.qtdVencidos ? _rm.qtdVencidos + ' conta' + (_rm.qtdVencidos > 1 ? 's' : '') + ' · toque para ver' : 'nenhuma')}
+    </div>
+    <div class="lanc-kpi">
+      <div class="lanc-kpi-label">A pagar</div>
+      <div class="lanc-kpi-val" style="color:var(--fg1)">${brl(_rm.aPagar)}</div>
+      ${_sub('pendentes + vencidas')}
     </div>
     <div class="lanc-kpi">
       <div class="lanc-kpi-label">Saldo</div>
       <div class="lanc-kpi-val" style="color:${saldoCor}">${saldo>=0?'+':''}${brl(saldo)}</div>
+      ${_sub('previsto no fim do mês ' + (_rm.saldoPrev>=0?'+':'') + brl(_rm.saldoPrev))}
     </div>`;
 
   // ── Contador de lançamentos do plano (plano free/gratuito) ───────
@@ -11716,7 +11774,7 @@ let filtroTipoAtivo = 'todos';
 
 function setFiltroTipo(tipo) {
   filtroTipoAtivo = tipo;
-  ['todos','entrada','saida','divida','recorrentes'].forEach(t => {
+  ['todos','entrada','saida','divida','recorrentes','vencidos'].forEach(t => {
     const el = document.getElementById('filtro-' + t);
     if (el) el.classList.toggle('active', t === tipo);
   });
@@ -11812,6 +11870,8 @@ renderLancamentos = function() {
       const dataTipo = item.dataset?.tipo || item.getAttribute('data-tipo') || '';
       if (filtroTipoAtivo === 'recorrentes') {
         tipoOk = !!(item.dataset?.recid || item.getAttribute('data-recid'));
+      } else if (filtroTipoAtivo === 'vencidos') {
+        tipoOk = item.getAttribute('data-status') === 'vencido' && dataTipo !== 'entrada';
       } else if (dataTipo) {
         tipoOk = dataTipo === filtroTipoAtivo;
       } else {
