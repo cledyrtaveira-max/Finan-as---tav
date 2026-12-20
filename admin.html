@@ -1373,7 +1373,7 @@ window.fnvJfExecutar = async function() {
   r.textContent = 'Copiando...';
   try {
     const origem = db.doc(origemPath), alvo = db.collection('familias').doc(destino);
-    let copiados = 0;
+    let copiados = 0, jaExistiam = 0;
     for (const sc of JF_SUBCOLS) {
       const [snO, snD] = await Promise.all([origem.collection(sc).get(), alvo.collection(sc).get()]);
       const existentes = new Map(snD.docs.map(d => [d.id, d.data()]));
@@ -1388,9 +1388,12 @@ window.fnvJfExecutar = async function() {
           const vistos = new Set(atuais.map(chave));
           const juntos = atuais.concat(dados.itens.filter(x => !vistos.has(chave(x))));
           await gravar(alvo.collection(sc).doc(d.id), { itens: juntos }, true);
+        } else if (existentes.has(d.id)) {
+          // Mesmo id já existe no destino: é o mesmo item (ex.: lançamentos do dono copiados para as
+          // duas famílias quando ele criou cada uma). Fica o do destino, sem duplicar.
+          jaExistiam++; continue;
         } else {
-          const id = existentes.has(d.id) ? d.id + '_' + pessoaId.slice(0, 4) : d.id;
-          await gravar(alvo.collection(sc).doc(id), dados, false);
+          await gravar(alvo.collection(sc).doc(d.id), dados, false);
         }
         copiados++;
       }
@@ -1403,7 +1406,7 @@ window.fnvJfExecutar = async function() {
     await db.collection('users').doc(pessoaId).set({ familiaAtiva: destino, familiaAnterior: pessoa.familiaAtiva || null, juntadaEm: new Date().toISOString() }, { merge: true });
     if (pessoa.familiaAtiva) { try { await db.collection('familias').doc(String(pessoa.familiaAtiva)).set({ juntadaEm: new Date().toISOString(), juntadaNa: destino }, { merge: true }); } catch (e) {} }
     pessoa.familiaAtiva = destino; jfPlano = null;
-    r.innerHTML = `<span style="color:var(--green)">✅ Pronto: ${copiados} item(ns) copiados e ${esc(jfNome(pessoa))} está na família ${esc(destino)}.</span>`;
+    r.innerHTML = `<span style="color:var(--green)">✅ Pronto: ${copiados} item(ns) copiados${jaExistiam ? ` (${jaExistiam} já estavam na família e não foram duplicados)` : ''}, e ${esc(jfNome(pessoa))} está na família ${esc(destino)}.</span>`;
     toast('Família juntada');
     fnvJfPreencher();
   } catch (e) { r.innerHTML = `<span style="color:var(--red)">❌ Parou no meio: ${esc(e.message)}. Nada foi apagado; dá para tentar de novo.</span>`; }
