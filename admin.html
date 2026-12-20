@@ -302,6 +302,7 @@ select.search-input{cursor:pointer;}
     <div class="tab" onclick="fnvTab('capacidade',this)">🧭 Capacidade</div>
     <div class="tab" onclick="fnvTab('crescimento',this)">🚀 Crescimento</div>
     <div class="tab" onclick="fnvTab('verif',this)">✅ Teste de planos</div>
+    <div class="tab" onclick="fnvTab('avisar',this)">📣 Avisar</div>
     <div class="tab" onclick="fnvTab('feedbacks',this)">💡 Sugestões <span id="fb-badge" style="display:none;background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-size:10px;margin-left:4px"></span></div>
     <div class="tab" onclick="fnvTab('config',this)">⚙️ Config</div>
   </div>
@@ -741,6 +742,12 @@ select.search-input{cursor:pointer;}
   <div id="teste-ativos" class="card" style="padding:12px 16px"><div style="color:var(--fg3);font-size:12px">—</div></div>
 </div>
 
+<div class="tab-panel" id="panel-avisar">
+  <div class="section-title" style="margin-top:0">📣 Mandar um lembrete para uma pessoa</div>
+  <div style="font-size:12px;color:var(--fg2);margin-bottom:10px">Toque na pessoa, confira a mensagem e envie. Só chega para quem ativou as notificações do Finanvô no celular.</div>
+  <input type="text" id="av-busca" class="search-input" placeholder="🔍 Buscar por nome ou e-mail" oninput="fnvAvRender()" style="max-width:100%;margin-bottom:10px">
+  <div id="av-lista"></div>
+</div>
 <div class="tab-panel" id="panel-feedbacks">
   <div class="section-title" style="margin-top:0">💡 Sugestões dos testadores</div>
   <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
@@ -1279,6 +1286,57 @@ window.fnvRenderSim = function() {
   const pushEl = document.getElementById('push-contagem');
   if (pushEl) pushEl.textContent = `${comPush} dispositivo${comPush!==1?'s':''} com push ativado`;
   try { fnvPushPreencherDestinos(); } catch(e) {}
+  try { fnvAvRender(); } catch(e) {}
+};
+
+// Token do admin logado: o servidor confere nele a marca de administrador (sem chave nem PIN)
+async function fnvIdTokenAdmin() {
+  try { return auth.currentUser ? await auth.currentUser.getIdToken() : null; } catch(e) { return null; }
+}
+
+// ── Aba 📣 Avisar: lista de pessoas, toca, confere a mensagem e envia ──
+const AV_MSG_PADRAO = 'Olá, tudo bem? Ainda não vimos nenhum lançamento seu este mês. Tem alguma dúvida? É só abrir o Finanvô.';
+let avAberto = null;
+window.fnvAvRender = function() {
+  const box = document.getElementById('av-lista'); if (!box) return;
+  const q = (document.getElementById('av-busca')?.value || '').trim().toLowerCase();
+  const nomeDe = u => (u.nome || u.displayName || u.email || 'Sem nome');
+  const lista = todosUsuarios
+    .filter(u => !q || String(nomeDe(u)).toLowerCase().includes(q) || String(u.email || '').toLowerCase().includes(q))
+    .sort((a, b) => (b.fcmToken ? 1 : 0) - (a.fcmToken ? 1 : 0) || String(nomeDe(a)).localeCompare(String(nomeDe(b)), 'pt-BR'));
+  if (!lista.length) { box.innerHTML = '<div style="color:var(--fg3);font-size:12px">Ninguém encontrado.</div>'; return; }
+  box.innerHTML = lista.map(u => {
+    const id = esc(u.id); const aberto = avAberto === u.id;
+    const linha = `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--surface2);${u.fcmToken ? 'cursor:pointer' : 'opacity:.55'}" ${u.fcmToken ? `onclick="fnvAvAbrir('${id}')"` : ''}>
+        <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px">${esc(nomeDe(u))}</div>
+        <div style="font-size:11px;color:var(--fg3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.email || '')}</div></div>
+        <span style="font-size:12px;color:${u.fcmToken ? 'var(--accent)' : 'var(--fg3)'}">${u.fcmToken ? (aberto ? 'Fechar' : '✉️ Mandar') : 'sem notificações'}</span></div>`;
+    if (!aberto) return linha;
+    return linha + `<div style="margin:-4px 0 12px;padding:12px;border:1px solid var(--accent);border-radius:10px">
+        <input id="av-titulo" class="search-input" style="max-width:100%;margin-bottom:8px" value="Finanvô">
+        <textarea id="av-corpo" rows="3" style="width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--fg1);font-size:13px;resize:vertical">${esc(AV_MSG_PADRAO)}</textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><span id="av-status" style="font-size:12px;flex:1"></span>
+        <button class="icon-btn" onclick="fnvAvEnviar('${id}')">📣 Enviar para ${esc(String(nomeDe(u)).split(' ')[0])}</button></div></div>`;
+  }).join('');
+};
+window.fnvAvAbrir = function(id) { avAberto = (avAberto === id) ? null : id; fnvAvRender(); };
+window.fnvAvEnviar = async function(id) {
+  const u = todosUsuarios.find(x => x.id === id); const st = document.getElementById('av-status');
+  if (!u || !u.fcmToken) { if (st) st.textContent = '⚠️ Essa pessoa ainda não ativou as notificações.'; return; }
+  const titulo = (document.getElementById('av-titulo')?.value || '').trim() || 'Finanvô';
+  const corpo = (document.getElementById('av-corpo')?.value || '').trim();
+  if (!corpo) { if (st) st.textContent = '⚠️ Escreva a mensagem.'; return; }
+  if (st) { st.style.color = 'var(--fg3)'; st.textContent = 'Enviando...'; }
+  try {
+    const r = await fetch(`${WORKER_URL}/push-notify`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tokens: [u.fcmToken], title: titulo, body: corpo, idToken: await fnvIdTokenAdmin(), adminKey: getAdminPushKey(), adminPin: getAdminPin() })
+    });
+    if (!r.ok) { if (st) { st.style.color = 'var(--red)'; st.textContent = `⚠️ O servidor recusou o envio (${r.status}).`; } return; }
+    const d = await r.json();
+    if (st) { st.style.color = d.success ? 'var(--green)' : 'var(--red)'; st.textContent = d.success ? '✅ Enviado' : '❌ Não chegou: o celular dela pode ter desligado as notificações.'; }
+    if (d.success) toast('Lembrete enviado para ' + (u.nome || u.email || 'a pessoa'));
+  } catch(e) { if (st) { st.style.color = 'var(--red)'; st.textContent = 'Erro: ' + e.message; } }
 };
 
 // ── Push para uma pessoa só (ex.: lembrar alguém da família de lançar) ──
@@ -1536,7 +1594,6 @@ window.fnvEnviarPush = async function() {
   const corpo  = document.getElementById('push-corpo')?.value.trim();
   const statusEl = document.getElementById('push-status');
   if (!titulo) { toast('Digite um título', true); return; }
-  if (!getAdminPushKey()) { statusEl.innerHTML = `<span style="color:var(--red)">⚠️ Configure a Chave de autorização do Worker (ADMIN_PUSH_KEY) na aba Config.</span>`; return; }
   const destino = document.getElementById('push-destino')?.value || 'todos';
   let tokens;
   if (destino === 'todos') {
@@ -1554,8 +1611,9 @@ window.fnvEnviarPush = async function() {
     const r = await fetch(`${WORKER_URL}/push-notify`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tokens, title: titulo, body: corpo, adminKey: getAdminPushKey(), adminPin: getAdminPin() })
+      body: JSON.stringify({ tokens, title: titulo, body: corpo, idToken: await fnvIdTokenAdmin(), adminKey: getAdminPushKey(), adminPin: getAdminPin() })
     });
+    if (!r.ok) { statusEl.innerHTML = `<span style="color:var(--red)">⚠️ O servidor recusou o envio (${r.status}).</span>`; return; }
     const data = await r.json();
     statusEl.innerHTML = `<span style="color:var(--green)">✅ Enviado: ${data.success}</span> &nbsp; <span style="color:var(--red)">❌ Erro: ${data.failure}</span>`;
     toast(`Push enviado: ${data.success} sucesso`);
@@ -2510,6 +2568,7 @@ window.fnvTab = function(id, el) {
   el.classList.add('active');
   document.getElementById('panel-'+id).classList.add('active');
   if (id === 'testes' && window.fnvTesteCarregar) fnvTesteCarregar();
+  if (id === 'avisar' && window.fnvAvRender) fnvAvRender();
   if (id === 'feedbacks' && window.fnvFbCarregar) fnvFbCarregar();
   if (id === 'verif' && window.fnvVerifRoteiro) fnvVerifRoteiro();
   if (id === 'uso' && window.fnvUsoRender) fnvUsoRender();
