@@ -5031,12 +5031,9 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.90'; // v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.91'; // v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
-  '✅ No celular, o botão Salvar da janela de lançar não fica mais escondido atrás da barra de baixo',
-  '➕ A tela de Lançamentos ganhou o próprio botão Lançar',
-  '💡 As frases do Painel passam sozinhas, e agora são muitas mais',
-  '📎 Na sugestão dá para anexar até 3 prints e marcar neles onde está o problema',
+  '👨‍👩‍👧 Quem está numa família passa a usar o plano da família, sem o limite de lançamentos do plano próprio',
 ];
 
 function verificarVersaoApp(uid) {
@@ -15658,6 +15655,7 @@ async function inicializarFamilia() {
         if (typeof _origSyncFamilia === 'function') _origSyncFamilia();
       }
     }
+    if (window.carregarPlanoFamilia) window.carregarPlanoFamilia(); // v5.91: plano da família
   } catch(e) {}
 }
 
@@ -15666,6 +15664,7 @@ const _origSyncFamilia = window.iniciarSync;
 window.iniciarSync = function() {
   if (_origSyncFamilia) _origSyncFamilia();
   setTimeout(window._inicializarFamilia, 1000);
+  setTimeout(() => { try { window.carregarPlanoFamilia && window.carregarPlanoFamilia(); } catch(e) {} }, 2500); // v5.91
 };
 
 // Expor globais
@@ -15854,8 +15853,49 @@ window.prazoAssinarAtivo = function() {
   } catch(e) { return false; }
 };
 
+// ── v5.91: plano da família ──────────────────────────────────────
+// Quem está numa família usa o plano da família (planoDono, gravado no doc da família) quando ele
+// é melhor que o próprio. Antes cada membro ficava com o próprio plano (em geral o gratuito) e batia
+// no limite de lançamentos mesmo estando na família de quem paga ou é vitalício.
+window._planoFamilia = null;
+function _ehVitalicioProprio() {
+  const em = String(window.usuarioEmail || '').toLowerCase();
+  if (!em) return false;
+  if (ADMINS_VITALICIOS.includes(em)) return true;
+  return Array.isArray(window._vitalicios) && window._vitalicios.some(v => v && v.email === em);
+}
+window.carregarPlanoFamilia = async function() {
+  try {
+    const cod = (typeof getFamiliaCodigo === 'function') ? getFamiliaCodigo() : null;
+    if (!cod || !usuarioAtivo || typeof fbDb === 'undefined') { window._planoFamilia = null; return; }
+    const doc = await fbDb.collection('familias').doc(cod).get();
+    const f = doc.exists ? (doc.data() || {}) : {};
+    if (!Array.isArray(f.membros) || !f.membros.includes(usuarioAtivo)) { window._planoFamilia = null; return; }
+    // O dono vitalício grava o plano dele no doc da família (o servidor da Hotmart só grava
+    // planoDono para quem compra). Assim os membros herdam o plano dele.
+    if (f.donoUid === usuarioAtivo && _ehVitalicioProprio()) {
+      if (window._vitaliciosPromise) await window._vitaliciosPromise;
+      const meu = window._planoProprio();
+      if (PLANOS[meu] && meu !== 'gratuito' && f.planoDono !== meu) {
+        try { await doc.ref.update({ planoDono: meu }); f.planoDono = meu; } catch(e) { console.warn('[Finanvô] planoDono:', e); }
+      }
+    }
+    window._planoFamilia = (f.planoDono && PLANOS[f.planoDono]) ? f.planoDono : null;
+  } catch(e) { console.warn('[Finanvô] carregarPlanoFamilia:', e); }
+};
+
 // ── Obter plano atual do usuário ─────────────────────────────────
+// v5.91: o melhor entre o plano próprio e o plano da família
 window.getPlanoAtual = function() {
+  const proprio = window._planoProprio();
+  try {
+    if (window.usuarioEmail && ADMINS_VITALICIOS.includes(window.usuarioEmail.toLowerCase())) return proprio; // dono: inclui o "ver como"
+    const fam = window._planoFamilia;
+    if (fam && PLANOS[fam] && ORDEM_PLANOS.indexOf(fam) > ORDEM_PLANOS.indexOf(proprio)) return fam;
+  } catch(e) {}
+  return proprio;
+};
+window._planoProprio = function() {
   try {
     // Dono/admin vitalício — plano fixo no código
     if (window.usuarioEmail && ADMINS_VITALICIOS.includes(window.usuarioEmail.toLowerCase())) {
