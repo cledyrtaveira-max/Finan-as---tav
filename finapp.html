@@ -5037,12 +5037,10 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.94'; // v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.95'; // v5.95 todos os cartões benefício com valor entram como renda; Recebido do cartão vale no Painel; saldo só desconta o que está marcado Pago; filtro Vencidos e total a pagar; v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
-  '💅 Salão, cabeleireiro, manicure, estética e perfumaria vão sozinhos para Beleza',
-  '📋 Todas as categorias (Pet, Beleza, Automóvel, Filhos...) aparecem já ao lançar e ao editar',
-  '✏️ Editar um lançamento não troca mais a categoria dele sem querer',
-  '🗂️ Lançamentos antigos em Outros vão sozinhos para Assinaturas, Pet, Beleza ou Saúde (só a categoria muda; dá para desfazer em Configurações)',
+  '🎴 Todos os cartões benefício com valor entram como renda, também depois de sincronizar com o outro celular',
+  '✅ Recebido/Pago dos cartões benefício vale no Painel também (antes marcava outro item)',
 ];
 
 function verificarVersaoApp(uid) {
@@ -6905,9 +6903,9 @@ function renderDashboard() {
   const cfgPer = cfgPeriodo();
   const statusMap = cfgPer.status || {};
   // Base fixa confirmada
-  const rendaBaseConf = baseVis.filter((l,i) => tipoEfetivo(l)==='entrada' && statusMap[chaveStatusItem(l, l._pos)]==='pago').reduce((s,l)=>s+l.val,0);
-  const despBaseConf  = baseVis.filter((l,i) => tipoEfetivo(l)==='saida'   && statusMap[chaveStatusItem(l, l._pos)]==='pago').reduce((s,l)=>s+l.val,0);
-  const divsBaseConf  = baseVis.filter((l,i) => tipoEfetivo(l)==='divida'  && statusMap[chaveStatusItem(l, l._pos)]==='pago').reduce((s,l)=>s+l.val,0);
+  const rendaBaseConf = baseVis.filter((l,i) => tipoEfetivo(l)==='entrada' && statusPago(statusMap, chaveStatusItem(l, l._pos))).reduce((s,l)=>s+l.val,0);
+  const despBaseConf  = baseVis.filter((l,i) => tipoEfetivo(l)==='saida'   && statusPago(statusMap, chaveStatusItem(l, l._pos))).reduce((s,l)=>s+l.val,0);
+  const divsBaseConf  = baseVis.filter((l,i) => tipoEfetivo(l)==='divida'  && statusPago(statusMap, chaveStatusItem(l, l._pos))).reduce((s,l)=>s+l.val,0);
   // Lançamentos manuais confirmados
   const rendaManConf = lanMes.filter(l=>l.tipo==='entrada' && statusMap[`lanc_${l.id}`]==='pago').reduce((s,l)=>s+l.val,0);
   const despManConf  = lanMes.filter(l=>l.tipo==='saida'   && statusMap[`lanc_${l.id}`]==='pago').reduce((s,l)=>s+l.val,0);
@@ -7115,14 +7113,14 @@ function renderDashboard() {
       <span class="kpi-icon">💰</span>
       <div class="kpi-label">Renda do mês</div>
       <div class="kpi-value">${brl(renda)}</div>
-      <div class="kpi-sub">${rendaMesVal>0?'Renda real informada':'Estimado (base fixa)'}</div>
+      <div class="kpi-sub">${rendaMesVal>0?'Renda real informada':(algumPago?'Recebido + entradas lançadas':'Estimado (base fixa)')}</div>
       <span class="kpi-trend neu">● Base</span>
     </div>
     <div class="kpi-card kpi-red">
       <span class="kpi-icon">💸</span>
       <div class="kpi-label">Despesas fixas</div>
       <div class="kpi-value">${brl(desp)}</div>
-      <div class="kpi-sub">Mês atual (previsto)</div>
+      <div class="kpi-sub">${algumPago?'Já pago · previsto '+brl(despPrevTotal):'Mês atual (previsto)'}</div>
       <span class="kpi-trend ${renda>0&&(desp/renda)<0.6?'up':'down'}">${renda>0?Math.round(desp/renda*100)+'% da renda':'—'}</span>
     </div>
     <div class="kpi-card kpi-orange">
@@ -7135,7 +7133,7 @@ function renderDashboard() {
     <div class="kpi-card kpi-blue">
       <span class="kpi-icon">🏦</span>
       <div class="kpi-label">Saldo livre</div>
-      <div class="kpi-value" style="color:${saldoCor}">${brl(saldo)}</div>
+      <div class="kpi-value" style="color:${saldo>=0?'var(--green)':'var(--red)'}">${brl(saldo)}</div>
       <div class="kpi-sub">Para quitar / investir</div>
       ${saldoTrend2}
     </div>
@@ -8711,15 +8709,31 @@ function rendaMesEfetiva(mes, ano) {
   const r = parseFloat(((appCfg.periodos || {})[ano + '/' + mes] || {}).rendaMes || 0) || 0;
   return r > 0 ? r + beneficiosMensal() : 0;
 }
+// v5.94: devolve true quando a lista de entradas mudou (para saber se precisa salvar).
 function syncBeneficiosExtras() {
   const ativos = appCfg._beneficiosAtivos || [];
   const vals = appCfg._beneficiosValores || {};
+  const antes = JSON.stringify((appCfg.extras || []).filter(e => e && e._ben));
   appCfg.extras = (appCfg.extras || []).filter(e => !(e && e._ben));
   ativos.forEach(id => {
     const v = Number(vals[id]) || 0;
     const card = getBeneficioCard(id);
     if (v > 0 && card) appCfg.extras.push({ desc: card.nome, val: v, tipo: 'entrada', cat: 'Benefícios', _ben: id });
   });
+  return JSON.stringify(appCfg.extras.filter(e => e && e._ben)) !== antes;
+}
+// v5.94: os valores dos cartões e as entradas que contam como renda ficam em dois lugares.
+// A lista de entradas só era refeita quando alguém digitava num cartão; se a configuração
+// chegasse do outro celular (ou de uma cópia antiga) com as duas partes desencontradas,
+// cartões com valor ficavam de fora da renda até alguém mexer de novo. Agora, toda vez que a
+// configuração carrega ou chega, a lista é refeita a partir dos cartões e salva se mudou.
+function repararBeneficios() {
+  if (!Array.isArray(appCfg._beneficiosAtivos) || !appCfg._beneficiosValores) return false;
+  // Cartão que esta versão não conhece (ex.: celular desatualizado) não é mexido.
+  if (appCfg._beneficiosAtivos.some(id => !getBeneficioCard(id))) return false;
+  const mudou = syncBeneficiosExtras();
+  if (mudou) saveCfg(appCfg);
+  return mudou;
 }
 function setBeneficioValor(id, valor) {
   if (!appCfg._beneficiosValores) appCfg._beneficiosValores = {};
@@ -8908,6 +8922,8 @@ function lancChip(tipo) {
 // posição do item na lista já filtrada: um item oculto antes dele deslocava todos os outros e
 // itens marcados como pagos em Lançamentos não apareciam como pagos no Painel.
 function chaveStatusItem(l, posicao) {
+  // v5.94: cartão benefício tem chave própria (antes usava a posição na lista, que muda)
+  if (l && l._ben) return 'ben_' + l._ben;
   if (l && l._extra) return 'extra_' + (appCfg.extras || []).findIndex(e => e.desc === l.desc && e.val === l.val);
   if (l && l._baseIdx !== undefined) return String(l._baseIdx);
   return String(posicao);
@@ -8958,7 +8974,7 @@ function atualizarRendaAuto(total, rendaDigitada, entradasLancadas, qtdLancadas)
   const el = document.getElementById('dash-renda-auto');
   if (!el) return;
   let h = `Somado automaticamente: <b style="color:var(--green)">${brl(total)}</b>`;
-  h += qtdLancadas ? ` · ${qtdLancadas} entrada${qtdLancadas > 1 ? 's' : ''} lançada${qtdLancadas > 1 ? 's' : ''}` : '';
+  h += qtdLancadas ? ` · inclui ${qtdLancadas} entrada${qtdLancadas > 1 ? 's' : ''} lançada${qtdLancadas > 1 ? 's' : ''} à mão` : '';
   if (rendaDigitada > 0 && entradasLancadas > 0)
     h += `<div style="margin-top:4px;color:#d97706">Você também lançou ${brl(entradasLancadas)} em entradas, e elas somam por cima do valor digitado. Se o valor digitado já inclui essas entradas, apague o campo.</div>`;
   el.innerHTML = h;
@@ -8968,7 +8984,15 @@ function atualizarRendaAuto(total, rendaDigitada, entradasLancadas, qtdLancadas)
 // Chave: appCfg.periodos[ano/mes].status[itemKey] = 'apagar'|'pago'|'vencido'
 function getStatusLanc(itemKey) {
   const cfg = cfgPeriodo();
-  return (cfg.status && cfg.status[String(itemKey)]) || 'apagar';
+  const s = cfg.status && cfg.status[String(itemKey)];
+  // v5.94: o cartão benefício é creditado sozinho todo mês, então começa como Recebido
+  if (!s && String(itemKey).indexOf('ben_') === 0) return 'pago';
+  return s || 'apagar';
+}
+// v5.94: mesma regra de "pago" para o Painel (usa o mapa de status do mês)
+function statusPago(statusMap, chave) {
+  const s = statusMap[chave];
+  return s === 'pago' || (!s && String(chave).indexOf('ben_') === 0);
 }
 
 function setStatusLanc(itemKey, novoStatus) {
@@ -9163,8 +9187,10 @@ function renderLancamentos() {
   }
 
   // Fixas
-  const baseFiltrada = base.filter((l, renderIdx) => {
-    const idx = l._baseIdx !== undefined ? l._baseIdx : renderIdx;
+  // v5.94: guarda a posição original (_pos). Antes a chave de status e os botões de itens que não
+  // são da base usavam a posição na lista já filtrada, que apontava para outro item.
+  const baseFiltrada = base.map((l, i) => Object.assign({}, l, { _pos: i })).filter(l => {
+    const idx = l._baseIdx !== undefined ? l._baseIdx : l._pos;
     const isOculta = (cfg.ocultas && cfg.ocultas[String(idx)]) || (appCfg.ocultas && appCfg.ocultas[String(idx)]);
     if (isOculta) return false;
     // M6 FIX: ocultar itens base com val=0 que nunca foram configurados pelo usuário
@@ -9179,16 +9205,19 @@ function renderLancamentos() {
 
   if (baseFiltrada.length > 0) {
     html += `<div class="lanc-group"><div class="lanc-group-label">Despesas fixas <span style="color:var(--fg3);font-weight:400;font-size:10px">${baseFiltrada.length} itens</span></div>`;
-    baseFiltrada.forEach((l, renderIdx) => {
-      const idx = l._baseIdx !== undefined ? l._baseIdx : renderIdx;
+    baseFiltrada.forEach(l => {
+      const idx = l._baseIdx !== undefined ? l._baseIdx : l._pos;
       const tipo = tipoEf(l);
       const cat = (cfg.cats&&cfg.cats[String(idx)]) || (appCfg.cats&&appCfg.cats[String(idx)]) || l.cat || 'Outros';
       const desc = (cfg.descs&&cfg.descs[String(idx)]) || (appCfg.descs&&appCfg.descs[String(idx)]) || l.desc;
-      const editBtn = l._extra
+      const editBtn = l._ben
+        ? `<button class="lanc-btn" onclick="navTo('config')" title="Editar em Configurações › Cartões benefício">✏️</button>
+           <button class="lanc-btn del" onclick="removerExtraFixa(${(appCfg.extras||[]).findIndex(e=>e._ben===l._ben)})" title="Remover cartão">✕</button>`
+        : l._extra
         ? `<button class="lanc-btn del" onclick="removerExtraFixa(${(appCfg.extras||[]).findIndex(e=>e.desc===l.desc&&e.val===l.val&&e.tipo===l.tipo)})" title="Remover">✕</button>`
         : `<button class="lanc-btn" onclick="abrirEditarBase(${idx})" title="Editar valor">✏️</button>
            <button class="lanc-btn del" onclick="ocultarBasePeriodo(${idx})" title="Ocultar neste mês">✕</button>`;
-      const sKey = l._extra ? `extra_${(appCfg.extras||[]).findIndex(e=>e.desc===l.desc&&e.val===l.val)}` : String(idx);
+      const sKey = chaveStatusItem(l, l._pos); // v5.94: mesma chave do Painel
       html += lancItemHtml(l, { tipo, cat, desc, val: l.val, actions: editBtn, statusKey: sKey, badge: l._extra ? '<span style="font-size:9px;color:var(--accent)">+ extra</span>' : '' });
     });
     html += '</div>';
@@ -9810,6 +9839,7 @@ function renderConfig() {
   }
 
   document.getElementById('cfg-renda').innerHTML    = linhas(renda);
+  repararBeneficios(); // v5.94
   renderCfgBeneficios();
   document.getElementById('cfg-despesas').innerHTML = linhas(despesas) + linhasExtras();
   document.getElementById('cfg-dividas').innerHTML  = linhas(dividas);
@@ -10302,6 +10332,12 @@ function iniciarSync() {
       window._cfgSavePendente = false;
       // Mudanças feitas antes de o remoto chegar só sobem se o remoto não era mais novo.
       if (pendente && !aplicouRemoto) saveCfg(appCfg);
+    }
+    // v5.94: cartões benefício com valor sempre entram como renda (conserta configs desencontradas)
+    if ((primeiraCarga || aplicouRemoto) && repararBeneficios()) {
+      const v = document.querySelector('.view.active');
+      if (v && v.id === 'view-config') renderConfig();
+      else renderViewAtiva();
     }
   };
   _unsubCfg = userCfgDoc().onSnapshot(_aplicarCfgRemoto, (e) => _religarSync(e && e.code || e));
@@ -13375,7 +13411,7 @@ window.obRenderBenValores = function() {
         <span style="font-size:11px;color:var(--fg3)">R$</span>
         <input type="text" inputmode="decimal" placeholder="0,00" value="${fmtCampoCompacto(vals[id])}"
           aria-label="Valor mensal de ${esc(getBeneficioCard(id).nome)}"
-          oninput="setBeneficioValor('${id}', this.value)"
+          oninput="setBeneficioValor('${id}', this.value); syncBeneficiosExtras()"
           style="width:96px;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-weight:600;background:var(--bg);color:var(--fg1);text-align:right">
       </div>`).join('')}
     </div>
