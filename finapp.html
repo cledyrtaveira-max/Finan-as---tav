@@ -3633,7 +3633,7 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
         <!-- Botão importar extrato -->
         <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:10px">
           <button class="btn btn-primary" onclick="abrirModal(['entrada','saida','divida'].includes(filtroTipoAtivo) ? filtroTipoAtivo : undefined, mesSelecionado)" style="font-size:12px;padding:7px 16px;border-radius:20px;margin-right:auto">+ Lançar</button>
-          <button class="btn" onclick="abrirMoverEmpresa()" style="font-size:12px;padding:7px 14px;background:var(--surface);border:1px solid var(--border);color:var(--fg2);border-radius:20px">🏢 Mover para a Empresa</button>
+          <button class="btn" id="btn-mover-empresa" onclick="abrirMoverEmpresa()" style="display:none;font-size:12px;padding:7px 14px;background:var(--surface);border:1px solid var(--border);color:var(--fg2);border-radius:20px">🏢 Mover para a Empresa</button>
           <button class="btn" onclick="abrirImportarExtrato()" style="font-size:12px;padding:7px 14px;background:var(--surface);border:1px solid var(--border);color:var(--fg2);border-radius:20px;display:flex;align-items:center;gap:6px">
             📥 Importar extrato
           </button>
@@ -5047,6 +5047,7 @@ const APP_NOTAS = [
   '🔎 Toque numa categoria em Gastos por categoria e veja os gastos que formam o valor',
   '📊 Previsto x pago mostra o que tem no mês, o que já foi pago e o que falta (sem a projeção errada)',
   '📅 Últimos 7 dias e Esta semana usam o dia em que você marcou Pago, não o dia em que lançou',
+  '🏢 O dono do app vê o espaço Empresa (Trocar de espaço, no botão de mais)',
 ];
 
 function verificarVersaoApp(uid) {
@@ -8503,8 +8504,8 @@ function renderMensal() {
       </div>
       <div class="mes-rows">
         <div class="mes-row"><span>Entradas</span><span style="color:var(--green)">${brl(ent)}</span></div>
-        <div class="mes-row"><span>Despesas fixas</span><span style="color:var(--red)">${brl(sai)}</span></div>
-        <div class="mes-row"><span>Dívidas pagas</span><span style="color:var(--orange)">${brl(div)}</span></div>
+        <div class="mes-row"><span>Saídas do mês</span><span style="color:var(--red)">${brl(sai)}</span></div>
+        <div class="mes-row"><span>Dívidas do mês</span><span style="color:var(--orange)">${brl(div)}</span></div>
         ${_acumRow}
       </div>
     </div>`;
@@ -8954,6 +8955,12 @@ function semaforoSemRendaHtml(totalGastos) {
           </div>
         </div>`;
 }
+// v5.95: "Mover para a Empresa" só aparece para quem tem o espaço Empresa (antes aparecia para
+// todos, e quem não tinha empresa via o botão sem achar o modo Empresa)
+document.addEventListener('DOMContentLoaded', () => {
+  try { if (window.fnvEspacoLigado && window.fnvEspacoLigado()) { const mv = document.getElementById('btn-mover-empresa'); if (mv) mv.style.display = ''; } } catch (e) {}
+});
+
 // v5.95: dia em que o dinheiro mexeu de verdade: data do extrato (dataTs) ou o dia em que foi
 // marcado Pago/Recebido. Antes os gráficos usavam o dia em que o lançamento foi criado, então
 // contas do mês inteiro lançadas hoje apareciam todas como gasto de hoje.
@@ -15122,7 +15129,12 @@ window.aceitarConviteFamilia = async function() {
       if (typeof usuarioAtivo === 'undefined' || !usuarioAtivo || _descobriu === usuarioAtivo) return;
       _descobriu = usuarioAtivo;
       let liga = false;
+      // v5.95: o dono do app (lista ADMINS_VITALICIOS) vê o espaço Empresa sempre, como os outros modos.
       try {
+        const emDono = ((fbAuth.currentUser && fbAuth.currentUser.email) || '').toLowerCase();
+        if (typeof ADMINS_VITALICIOS !== 'undefined' && ADMINS_VITALICIOS.indexOf(emDono) >= 0) liga = true;
+      } catch (e) {}
+      if (!liga) try {
         const m = await fbDb.collection('empresas').where('membrosUids', 'array-contains', usuarioAtivo).limit(1).get();
         if (!m.empty) liga = true;
       } catch (e) {}
@@ -15136,7 +15148,12 @@ window.aceitarConviteFamilia = async function() {
           }
         } catch (e) {}
       }
-      if (liga) { try { localStorage.setItem('finvo_empresa_on', '1'); } catch (e) {} }
+      if (liga) {
+        const jaEstava = ligado();
+        try { localStorage.setItem('finvo_empresa_on', '1'); } catch (e) {}
+        if (!jaEstava) { try { botao(); } catch (e) {} } // v5.95: aparece na hora, sem precisar abrir o app de novo
+        try { const mv = document.getElementById('btn-mover-empresa'); if (mv) mv.style.display = ''; } catch (e) {}
+      }
     } catch (e) {}
   }
   function botao() {
