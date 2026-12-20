@@ -37,8 +37,13 @@ function corsHeaders(request) {
 }
 
 export default {
+  // Lembretes automáticos: cron diário (ver wrangler.toml)
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(rodarLembretes(env, { enviar: true }).catch(e => console.error('[lembretes]', e.message)));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/lembretes-previa' && request.method === 'POST') return handleLembretesPrevia(request, env);
 
     // OPTIONS preflight
     if (request.method === 'OPTIONS') {
@@ -508,14 +513,14 @@ async function verifyHmac(secret, body, signature) {
   } catch { return false; }
 }
 
-async function getToken(env) {
+async function getToken(env, escopo) {
   const now = Math.floor(Date.now() / 1000);
   const b64 = o => btoa(JSON.stringify(o)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
   const sig = b64({ alg:'RS256', typ:'JWT' }) + '.' + b64({
     iss: env.FIREBASE_CLIENT_EMAIL, sub: env.FIREBASE_CLIENT_EMAIL,
     aud: 'https://oauth2.googleapis.com/token',
     iat: now, exp: now + 3600,
-    scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/identitytoolkit'
+    scope: escopo || 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/identitytoolkit'
   });
   const pem = env.FIREBASE_PRIVATE_KEY.replace(/\\n/g,'\n');
   const raw = Uint8Array.from(atob(pem.replace(/-----[^-]+-----|[\n\r]/g,'')), c=>c.charCodeAt(0));
@@ -738,5 +743,194 @@ async function handleSetAdmin(request, env) {
     return new Response(JSON.stringify({ error: e.message }), {
       status: 500, headers: CORS_OPEN
     });
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// Lembretes automáticos (rodam todo dia às 9h de Brasília, pelo cron)
+//  1) Pagamento: 3 dias antes da data de pagamento de cada pessoa
+//     - acesso cortesia com taxa (admin_config/vitalicios: diaVencimento + valorPlano): 3 dias antes e no dia
+//     - assinatura Hotmart: 3 dias antes de planoExpira (renovação)
+//  2) "Não lançou": no dia do mês da adesão de cada pessoa, para quem não lançou nada nos últimos 30 dias
+// Cada aviso vai uma vez só (marca em lembretes_enviados) e o resumo do dia fica em lembretes_log.
+// Liga e desliga em admin_config/lembretes { ativo: true|false } (sem o documento, fica ligado).
+// ══════════════════════════════════════════════════════════════════
+const LEMB_APP_URL = 'https://appfinanvo.com.br/finapp.html';
+const LEMB_PLANO = { gratuito: 'Grátis', pro: 'Básico', familia: 'Família', premium: 'Premium' };
+const LEMB_MSG_NAO_LANCOU = 'Olá, tudo bem? Ainda não vimos nenhum lançamento seu este mês. Tem alguma dúvida? É só abrir o Finanvô.';
+
+function fsVal(v) {
+  if (!v || typeof v !== 'object') return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return Number(v.doubleValue);
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('timestampValue' in v) return v.timestampValue;
+  if ('nullValue' in v) return null;
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(fsVal);
+  if ('mapValue' in v) { const o = {}; for (const [k, x] of Object.entries(v.mapValue.fields || {})) o[k] = fsVal(x); return o; }
+  return null;
+}
+function fsDoc(d) { const o = {}; for (const [k, v] of Object.entries(d.fields || {})) o[k] = fsVal(v); return o; }
+
+// Data de hoje no horário de Brasília (UTC-3), como data "pura" em UTC
+function hojeBrasilia(agoraMs) {
+  const d = new Date((agoraMs || Date.now()) - 3 * 3600e3);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+}
+function dataBrasilia(iso) {
+  const t = new Date(iso).getTime(); if (isNaN(t)) return null;
+  return hojeBrasilia(t);
+}
+const iso10 = d => d.toISOString().slice(0, 10);
+const diasEntre = (a, b) => Math.round((b - a) / 864e5);
+const ddmm = d => String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0');
+function ultimoDiaMes(d) { return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); }
+
+async function lembListarUsuarios(env, token) {
+  const campos = ['email', 'nome', 'plano', 'planoExpira', 'origemPlano', 'criado', 'familiaAtiva', 'valorPlano', 'fcmToken'];
+  const mask = campos.map(c => 'mask.fieldPaths=' + c).join('&');
+  const lista = []; let pageToken = '';
+  for (let i = 0; i < 50; i++) {
+    const r = await fetch(`${FS(env)}/users?pageSize=300&${mask}${pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''}`, { headers: { Authorization: 'Bearer ' + token } });
+    if (!r.ok) throw new Error('Ler usuários falhou (HTTP ' + r.status + ')');
+    const j = await r.json();
+    (j.documents || []).forEach(d => lista.push(Object.assign({ id: d.name.split('/').pop(), _createTime: d.createTime }, fsDoc(d))));
+    if (!j.nextPageToken) break; pageToken = j.nextPageToken;
+  }
+  return lista;
+}
+async function lembLerDoc(env, token, caminho) {
+  const r = await fetch(`${FS(env)}/${caminho}`, { headers: { Authorization: 'Bearer ' + token } });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('Ler ' + caminho + ' falhou (HTTP ' + r.status + ')');
+  return fsDoc(await r.json());
+}
+// Algum lançamento com id (carimbo em ms) a partir de desdeMs?
+async function lembTemLancamento(env, token, paiCaminho, desdeMs) {
+  const parent = `projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/${paiCaminho}`;
+  const r = await fetch(`${FS(env)}/${paiCaminho}:runQuery`, {
+    method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: 'lancamentos' }],
+      where: { fieldFilter: { field: { fieldPath: '__name__' }, op: 'GREATER_THAN_OR_EQUAL', value: { referenceValue: `${parent}/lancamentos/${desdeMs}` } } },
+      limit: 1
+    } })
+  });
+  if (!r.ok) return null; // não deu para saber: não manda
+  const j = await r.json();
+  return Array.isArray(j) && j.some(x => x.document);
+}
+async function lembJaEnviado(env, token, id) {
+  const r = await fetch(`${FS(env)}/lembretes_enviados/${encodeURIComponent(id)}`, { headers: { Authorization: 'Bearer ' + token } });
+  return r.ok;
+}
+async function lembMarcar(env, token, id, campos) {
+  const fields = {}; for (const [k, v] of Object.entries(campos)) fields[k] = { stringValue: String(v) };
+  await fetch(`${FS(env)}/lembretes_enviados/${encodeURIComponent(id)}`, {
+    method: 'PATCH', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields })
+  });
+}
+async function lembEnviarPush(env, tokenFcm, fcmToken, title, body) {
+  const r = await fetch(`https://fcm.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/messages:send`, {
+    method: 'POST', headers: { Authorization: 'Bearer ' + tokenFcm, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: { token: fcmToken, notification: { title, body },
+      webpush: { notification: { icon: '/logo.svg' }, fcm_options: { link: LEMB_APP_URL } } } })
+  });
+  return r.ok;
+}
+
+// Monta a lista de avisos do dia. enviar=false só calcula (prévia do admin).
+async function rodarLembretes(env, { enviar = false, agoraMs } = {}) {
+  const token = await getToken(env);
+  const cfg = await lembLerDoc(env, token, 'admin_config/lembretes').catch(() => null);
+  const ativo = !(cfg && cfg.ativo === false);
+  if (enviar && !ativo) return { ativo, avisos: [], enviados: 0 };
+
+  const hoje = hojeBrasilia(agoraMs);
+  const dia = hoje.getUTCDate(), ultimo = ultimoDiaMes(hoje);
+  const mesKey = iso10(hoje).slice(0, 7);
+  const desdeMs = hoje.getTime() + 3 * 3600e3 - 30 * 864e5;
+  const usuarios = await lembListarUsuarios(env, token);
+  const vitDoc = await lembLerDoc(env, token, 'admin_config/vitalicios').catch(() => null);
+  const vits = (vitDoc && Array.isArray(vitDoc.lista)) ? vitDoc.lista : [];
+  const famCache = {};
+
+  const avisos = [];
+  for (const u of usuarios) {
+    if (!u.fcmToken) continue;
+    const email = String(u.email || '').toLowerCase();
+    const nome = String(u.nome || '').trim().split(/\s+/)[0];
+    const ola = nome ? `Olá, ${nome}!` : 'Olá!';
+    // 1) Pagamento
+    const vit = vits.find(v => String(v && v.email || '').toLowerCase() === email);
+    if (vit && Number(vit.diaVencimento) > 0 && Number(u.valorPlano) > 0) {
+      const dv = Number(vit.diaVencimento);
+      let venc = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth(), Math.min(dv, ultimo)));
+      if (venc < hoje) { const p = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth() + 1, 1)); venc = new Date(Date.UTC(p.getUTCFullYear(), p.getUTCMonth(), Math.min(dv, ultimoDiaMes(p)))); }
+      const falta = diasEntre(hoje, venc);
+      if (falta === 3 || falta === 0) {
+        const valor = 'R$ ' + Number(u.valorPlano).toFixed(2).replace('.', ',');
+        avisos.push({ uid: u.id, email, tipo: 'pagamento', chave: `${u.id}_pag_${iso10(venc)}_${falta}`, fcmToken: u.fcmToken,
+          title: `💳 Finanvô: pagamento dia ${ddmm(venc)}`,
+          body: falta === 0 ? `${ola} Hoje vence a taxa do seu plano ${LEMB_PLANO[vit.plano] || ''}: ${valor}.` : `${ola} Faltam 3 dias para vencer a taxa do seu plano ${LEMB_PLANO[vit.plano] || ''}: ${valor}, no dia ${ddmm(venc)}.` });
+      }
+    } else if (u.origemPlano === 'hotmart' && u.plano && u.plano !== 'gratuito' && u.planoExpira) {
+      const exp = dataBrasilia(u.planoExpira);
+      if (exp && diasEntre(hoje, exp) === 3) {
+        avisos.push({ uid: u.id, email, tipo: 'pagamento', chave: `${u.id}_pag_${iso10(exp)}`, fcmToken: u.fcmToken,
+          title: '💳 Finanvô: seu plano renova em 3 dias',
+          body: `${ola} Seu plano ${LEMB_PLANO[u.plano] || u.plano} renova no dia ${ddmm(exp)}. Vale conferir se o cartão está em dia.` });
+      }
+    }
+    // 2) Não lançou nada nos últimos 30 dias (no dia do mês da adesão)
+    const baseIso = (u.origemPlano === 'hotmart' && u.planoExpira) ? u.planoExpira : (u.criado || u._createTime);
+    const base = baseIso ? dataBrasilia(baseIso) : null;
+    if (base && diasEntre(base, hoje) >= 7 && dia === Math.min(base.getUTCDate(), ultimo)) {
+      const chave = `${u.id}_naolancou_${mesKey}`;
+      let tem;
+      if (u.familiaAtiva) {
+        const cod = String(u.familiaAtiva);
+        if (!(cod in famCache)) famCache[cod] = await lembTemLancamento(env, token, `familias/${cod}`, desdeMs);
+        tem = famCache[cod];
+      } else tem = await lembTemLancamento(env, token, `users/${u.id}`, desdeMs);
+      if (tem === false) avisos.push({ uid: u.id, email, tipo: 'nao_lancou', chave, fcmToken: u.fcmToken, title: 'Finanvô', body: LEMB_MSG_NAO_LANCOU });
+    }
+  }
+
+  let enviados = 0, jaTinham = 0, falhas = 0;
+  if (enviar && avisos.length) {
+    const tokenFcm = await getToken(env, 'https://www.googleapis.com/auth/firebase.messaging');
+    for (const a of avisos) {
+      if (await lembJaEnviado(env, token, a.chave)) { a.status = 'ja_enviado'; jaTinham++; continue; }
+      const ok = await lembEnviarPush(env, tokenFcm, a.fcmToken, a.title, a.body);
+      a.status = ok ? 'enviado' : 'falhou';
+      if (ok) { enviados++; await lembMarcar(env, token, a.chave, { uid: a.uid, tipo: a.tipo, em: new Date().toISOString() }); } else falhas++;
+    }
+    const resumo = avisos.map(a => `${a.tipo}:${a.email}:${a.status}`).join('\n');
+    await fetch(`${FS(env)}/lembretes_log/${iso10(hoje)}`, {
+      method: 'PATCH', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: { enviados: { integerValue: String(enviados) }, falhas: { integerValue: String(falhas) }, jaTinham: { integerValue: String(jaTinham) }, resumo: { stringValue: resumo }, em: { stringValue: new Date().toISOString() } } })
+    }).catch(() => {});
+  }
+  return { ativo, hoje: iso10(hoje), avisos: avisos.map(({ fcmToken, ...a }) => a), enviados, falhas, jaTinham };
+}
+
+// Prévia para o admin: o que sai hoje (ou numa data), sem enviar nada
+async function handleLembretesPrevia(request, env) {
+  const cors = corsHeaders(request);
+  let body = {}; try { body = await request.json(); } catch {}
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=AIzaSyCy4hUoPKlAuutoSZhliLetovHr9EK1JvA`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: body.idToken || '' })
+  });
+  const d = await r.json().catch(() => ({}));
+  let admin = false; try { admin = JSON.parse(d.users?.[0]?.customAttributes || '{}').admin === true; } catch {}
+  if (!admin) return new Response(JSON.stringify({ erro: 'Só o administrador' }), { status: 403, headers: { ...cors, 'Content-Type': 'application/json' } });
+  const agoraMs = body.data ? new Date(body.data + 'T12:00:00Z').getTime() : undefined;
+  try {
+    const res = await rodarLembretes(env, { enviar: false, agoraMs });
+    return new Response(JSON.stringify(res), { headers: { ...cors, 'Content-Type': 'application/json' } });
+  } catch (e) {
+    return new Response(JSON.stringify({ erro: e.message }), { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } });
   }
 }
