@@ -758,6 +758,16 @@ select.search-input{cursor:pointer;}
   <div style="font-size:12px;color:var(--fg2);margin-bottom:10px">Toque na pessoa, confira a mensagem e envie. Só chega para quem ativou as notificações do Finanvô no celular.</div>
   <input type="text" id="av-busca" class="search-input" placeholder="🔍 Buscar por nome ou e-mail" oninput="fnvAvRender()" style="max-width:100%;margin-bottom:10px">
   <div id="av-lista"></div>
+  <!-- Lembretes automáticos: rodam no servidor todo dia às 9h -->
+  <div class="section-title">⏰ Lembretes automáticos (todo dia às 9h)</div>
+  <div style="font-size:12px;color:var(--fg2);margin-bottom:10px">O servidor manda sozinho: <strong>pagamento</strong> 3 dias antes da data de cada pessoa (e no dia, para acesso cortesia com taxa), e <strong>"não lançou"</strong> no dia do mês da adesão, para quem não lançou nada nos últimos 30 dias. Cada aviso vai uma vez só.</div>
+  <div id="lb-estado" style="font-size:13px;margin-bottom:8px">Carregando…</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+    <button class="icon-btn" id="lb-toggle" onclick="fnvLbAlternar()">…</button>
+    <input type="date" id="lb-data" class="search-input" style="max-width:170px">
+    <button class="icon-btn" onclick="fnvLbPrevia()">🔎 Ver quem recebe</button>
+  </div>
+  <div id="lb-previa" style="font-size:12px"></div>
 </div>
 <div class="tab-panel" id="panel-feedbacks">
   <div class="section-title" style="margin-top:0">💡 Sugestões dos testadores</div>
@@ -1445,6 +1455,41 @@ window.fnvJfExecutar = async function() {
     toast('Família juntada');
     fnvJfPreencher();
   } catch (e) { r.innerHTML = `<span style="color:var(--red)">❌ Parou no meio: ${esc(e.message)}. Nada foi apagado; dá para tentar de novo.</span>`; }
+};
+
+// ── Lembretes automáticos (servidor finanvo-webhook) ──
+const LB_URL = 'https://finanvo-webhook.cledyrtaveira.workers.dev/lembretes-previa';
+let lbAtivo = true;
+window.fnvLbCarregar = async function() {
+  const est = document.getElementById('lb-estado'), bt = document.getElementById('lb-toggle'); if (!est) return;
+  try { const d = await db.collection('admin_config').doc('lembretes').get(); lbAtivo = !(d.exists && d.data().ativo === false); } catch (e) { lbAtivo = true; }
+  est.innerHTML = lbAtivo ? '🟢 <strong>Ligados</strong>' : '⚪ <strong>Desligados</strong>';
+  bt.textContent = lbAtivo ? 'Desligar' : 'Ligar';
+  try { const l = await db.collection('lembretes_log').orderBy(firebase.firestore.FieldPath.documentId(), 'desc').limit(1).get();
+    l.forEach(d => { const x = d.data(); est.innerHTML += ` · última rodada ${esc(d.id.split('-').reverse().join('/'))}: ${Number(x.enviados || 0)} enviado(s)${x.falhas ? ', ' + Number(x.falhas) + ' falha(s)' : ''}`; });
+  } catch (e) {}
+};
+window.fnvLbAlternar = async function() {
+  const novo = !lbAtivo;
+  if (!confirm(novo ? 'Ligar os lembretes automáticos? Eles saem todo dia às 9h.' : 'Desligar os lembretes automáticos?')) return;
+  try { await db.collection('admin_config').doc('lembretes').set({ ativo: novo, em: new Date().toISOString() }, { merge: true }); toast(novo ? 'Lembretes ligados' : 'Lembretes desligados'); }
+  catch (e) { toast('Não consegui gravar: ' + e.message, true); }
+  fnvLbCarregar();
+};
+window.fnvLbPrevia = async function() {
+  const box = document.getElementById('lb-previa'); box.textContent = 'Calculando…';
+  try {
+    const idToken = await fnvIdTokenAdmin();
+    const data = document.getElementById('lb-data').value || '';
+    const r = await fetch(LB_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken, data }) });
+    const j = await r.json();
+    if (!r.ok) { box.textContent = '❌ ' + (j.erro || ('HTTP ' + r.status)); return; }
+    const nomeDe = uid => { const u = todosUsuarios.find(x => x.id === uid); return u ? (u.nome || u.email || uid) : uid; };
+    const dia = String(j.hoje || '').split('-').reverse().join('/');
+    if (!j.avisos.length) { box.textContent = `Em ${dia}, ninguém recebe lembrete.`; return; }
+    box.innerHTML = `<div style="margin-bottom:6px">Em ${esc(dia)} sairiam ${j.avisos.length} lembrete(s)${j.ativo ? '' : ' (hoje estão desligados)'}:</div>` +
+      j.avisos.map(a => `<div style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px"><strong>${esc(nomeDe(a.uid))}</strong> · ${a.tipo === 'pagamento' ? '💳 pagamento' : '📝 não lançou'}<div style="color:var(--fg2);margin-top:3px">${esc(a.body)}</div></div>`).join('');
+  } catch (e) { box.textContent = '❌ Não consegui calcular: ' + e.message; }
 };
 
 // Token do admin logado: o servidor confere nele a marca de administrador (sem chave nem PIN)
@@ -2743,7 +2788,8 @@ window.fnvLoadDash = async function() {
   document.getElementById('dash-content').style.display = 'none';
   try {
     await Promise.all([loadUsuarios(), loadChatLogs(), fnvCarregarVitalicios()]);
-    fnvVerificarAvisosDiarios(); // dispara avisos automáticos se necessário
+    // Lembretes de cobrança agora saem do servidor todo dia (aba Avisar); o aviso que dependia do painel aberto foi desligado
+    try { fnvLbCarregar(); } catch (e) {}
     document.getElementById('dash-loading').style.display = 'none';
     document.getElementById('dash-content').style.display = 'block';
     fnvRenderSim();
