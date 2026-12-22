@@ -5038,9 +5038,10 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.98'; // v5.98 entradas só contam no saldo quando marcadas como Recebido; v5.97 Gráficos e conquistas sem os meses antes do primeiro lançamento; setas vs mês anterior com a mesma regra de renda; v5.96 saídas com categoria Dívida contam como dívida (Painel, Dívidas, Estratégia); alerta de vencidas sem contas apagadas; semáforo e sobra mostram o que fica se pagar tudo; setas vs mês anterior voltam; meses sem lançamento ficam sem dados; v5.95 todos os cartões benefício com valor entram como renda; Recebido do cartão vale no Painel; saldo só desconta o que está marcado Pago; filtro Vencidos e total a pagar; v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v5.99'; // v5.99 três botões prontos no Filanzin (Destruidor de dívidas, Detector de vazamentos, Reserva no automático) com os dados do espaço aberto; IA do chat conta saída com categoria Dívida como dívida; v5.98 entradas só contam no saldo quando marcadas como Recebido; v5.97 Gráficos e conquistas sem os meses antes do primeiro lançamento; setas vs mês anterior com a mesma regra de renda; v5.96 saídas com categoria Dívida contam como dívida (Painel, Dívidas, Estratégia); alerta de vencidas sem contas apagadas; semáforo e sobra mostram o que fica se pagar tudo; setas vs mês anterior voltam; meses sem lançamento ficam sem dados; v5.95 todos os cartões benefício com valor entram como renda; Recebido do cartão vale no Painel; saldo só desconta o que está marcado Pago; filtro Vencidos e total a pagar; v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
-  '✅ Entradas só contam no saldo quando você marca Recebido, igual às contas com Pago. O previsto continua aparecendo.',
+  '🧨 Filanzin com três botões prontos: Destruidor de dívidas, Detector de vazamentos e Reserva no automático. Eles usam os seus lançamentos, sem preencher nada.',
+  '📋 Se a tela Dívidas estiver vazia, o Destruidor pede só quanto falta e os juros de cada dívida, e pode guardar tudo lá.',
 ];
 
 function verificarVersaoApp(uid) {
@@ -17939,7 +17940,9 @@ function coletarDadosMesIA(mes, ano) {
   const extras = [...(cfgM.extras || []), ...(appCfg?.extras || [])].filter(doMes);
   const lancMes = (appData?.lancamentos || []).filter(l => l.mes === mes && String(l.ano || ano) === String(ano));
   const num = v => Number(v) || 0;
-  const soma = (arr, tipo) => arr.filter(d => d.tipo === tipo).reduce((s,d) => s + num(d.val), 0);
+  // v5.99: saída com categoria Dívida conta como dívida, a mesma regra do Painel e da tela Dívidas
+  const tipoC = d => (typeof tipoContabil === 'function') ? tipoContabil(d.tipo, d.cat) : d.tipo;
+  const soma = (arr, tipo) => arr.filter(d => tipoC(d) === tipo).reduce((s,d) => s + num(d.val), 0);
 
   const fixos = [...base, ...extras];
   const todos = [...fixos, ...lancMes];
@@ -17953,13 +17956,13 @@ function coletarDadosMesIA(mes, ano) {
 
   const catMap = {};
   todos.forEach(l => {
-    if (l.tipo !== 'saida' || !(num(l.val) > 0)) return;
+    if (tipoC(l) !== 'saida' || !(num(l.val) > 0)) return;
     const c = l.cat || 'Outros';
     catMap[c] = (catMap[c] || 0) + num(l.val);
   });
   if (dividasMes > 0) catMap['Parcelas de dívidas'] = dividasMes;
   const categorias = Object.entries(catMap).map(([nome, val]) => ({ nome, val }));
-  const lancamentos = todos.filter(l => l.tipo === 'saida' && num(l.val) > 0);
+  const lancamentos = todos.filter(l => tipoC(l) === 'saida' && num(l.val) > 0);
 
   const rendaMensal = parseFloat((appCfg?.periodos||{})[`${ano}/${mes}`]?.rendaMes || 0);
 
@@ -21211,6 +21214,25 @@ body:has(#login-screen:not(.hidden)) #fnv-chat-bubble { display: none !important
 }
 .fnv-sug-btn:hover { background: #6c63ff; color: #fff; border-color: #6c63ff; }
 
+/* v5.99 Filanzin — botões prontos (dívidas, vazamentos, reserva) */
+.fnv-atalhos { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px 2px; background: var(--card-bg,#1e2132); border-top: 1px solid rgba(255,255,255,.07); scrollbar-width: none; }
+.fnv-atalhos::-webkit-scrollbar { display: none; }
+.fnv-atalho { flex: 0 0 auto; font: 700 11.5px Inter,system-ui,sans-serif; padding: 7px 11px; border-radius: 20px; border: 1px solid rgba(72,207,173,.55); background: rgba(72,207,173,.12); color: #7ee8cc; cursor: pointer; white-space: nowrap; }
+.fnv-atalho:hover { background: #48cfad; color: #0b1220; }
+.fnv-pr { font-size: 12.5px; line-height: 1.5; }
+.fnv-pr h4 { margin: 0 0 6px; font-size: 13px; }
+.fnv-pr .fnv-pr-l { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dashed rgba(255,255,255,.08); }
+.fnv-pr .fnv-pr-l b { white-space: nowrap; }
+.fnv-pr .fnv-pr-best { color: #7ee8cc; font-weight: 700; }
+.fnv-pr small { opacity: .75; }
+.fnv-pr-form { display: grid; gap: 6px; margin-top: 6px; }
+.fnv-pr-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; padding: 6px; border-radius: 10px; background: rgba(255,255,255,.04); }
+.fnv-pr-row .fnv-pr-nome { grid-column: 1 / -1; }
+.fnv-pr-row input { width: 100%; box-sizing: border-box; min-width: 0; padding: 6px 7px; border-radius: 8px; border: 1px solid rgba(108,99,255,.35); background: var(--bg,#13162a); color: var(--text,#e2e8f0); font: 12px Inter,system-ui,sans-serif; }
+.fnv-pr-row label { display: block; font-size: 10px; opacity: .7; margin-bottom: 2px; }
+.fnv-pr-btn { margin-top: 6px; padding: 8px 12px; border: none; border-radius: 10px; font: 700 12px Inter,system-ui,sans-serif; cursor: pointer; color: #fff; background: linear-gradient(135deg,#4f46e5,#48cfad); }
+.fnv-pr-btn.sec { background: transparent; border: 1px solid rgba(108,99,255,.5); color: #a0a8ff; }
+
 /* Filanzin — nome no header */
 #fnv-chat-header .fnv-name { font-weight: 800; font-size: 15px; letter-spacing: .3px; }
 #fnv-chat-header { background: linear-gradient(135deg, #4f46e5 0%, #6c63ff 60%, #48cfad 100%); }
@@ -21240,6 +21262,11 @@ body:has(#login-screen:not(.hidden)) #fnv-chat-bubble { display: none !important
   <div id="fnv-chat-msgs"></div>
   <div id="fnv-chat-human">
     <button onclick="fnvAbrirCrisp()">💬 Falar com suporte humano</button>
+  </div>
+  <div class="fnv-atalhos" id="fnv-atalhos">
+    <button type="button" class="fnv-atalho" onclick="fnvPronto('dividas')">🧨 Destruidor de dívidas</button>
+    <button type="button" class="fnv-atalho" onclick="fnvPronto('vazamentos')">🔎 Detector de vazamentos</button>
+    <button type="button" class="fnv-atalho" onclick="fnvPronto('reserva')">🛟 Reserva no automático</button>
   </div>
   <div id="fnv-chat-footer">
     <textarea id="fnv-chat-input" placeholder="Como posso ajudar?" rows="1"
@@ -21298,12 +21325,13 @@ body:has(#login-screen:not(.hidden)) #fnv-chat-bubble { display: none !important
     document.getElementById('fnv-chat-input').focus();
   };
 
-  function fnvBoasVindas() {
+  function fnvBoasVindas(semSugestoes) {
     const nome = (typeof fbAuth !== 'undefined' && fbAuth.currentUser)
       ? (fbAuth.currentUser.displayName || '').split(' ')[0] : '';
     const saudacao = nome ? `Olá, ${nome}!` : 'Olá!';
     fnvAddMsg('bot', `${saudacao} 🧠 Sou o <strong>Filanzin</strong>, sua IA financeira pessoal.<br><br>Posso analisar seus gastos, sugerir estratégias, simular cenários e te ajudar a tomar as melhores decisões com seu dinheiro.<br><br>O que você quer saber?`);
-    // Sugestões rápidas
+    // Sugestões rápidas (os botões prontos abrem o chat sem elas, para não aparecerem no meio do resultado)
+    if (semSugestoes) return;
     setTimeout(() => {
       const msgs = document.getElementById('fnv-chat-msgs');
       const sugs = document.createElement('div');
@@ -21318,6 +21346,15 @@ body:has(#login-screen:not(.hidden)) #fnv-chat-bubble { display: none !important
       msgs.scrollTop = msgs.scrollHeight;
     }, 400);
   }
+
+  window._fnvChat = {
+    addMsg: function(tipo, html) { fnvAddMsg(tipo, html); },
+    abrir: function() {
+      if (!chatAberto) { chatAberto = true; document.getElementById('fnv-chat-box').classList.add('open'); document.getElementById('fnv-notif').classList.remove('show'); }
+      if (!inicializado) { inicializado = true; fnvBoasVindas(true); }
+    },
+    ocupado: function() { const b = document.getElementById('fnv-chat-send'); return !!(b && b.disabled); }
+  };
 
   window.fnvSugestao = function(texto) {
     document.getElementById('fnv-chat-input').value = texto;
@@ -21352,17 +21389,21 @@ body:has(#login-screen:not(.hidden)) #fnv-chat-bubble { display: none !important
     }
   }
 
-  window.fnvEnviar = async function() {
+  // v5.99: os botões prontos mandam um pedido montado com os dados do app (perguntaPronta).
+  // A bolha do usuário mostra só o nome do botão; o pedido completo vai para a IA e fica no histórico.
+  window.fnvEnviar = async function(perguntaPronta, opcoes) {
     const input = document.getElementById('fnv-chat-input');
     const send = document.getElementById('fnv-chat-send');
-    const pergunta = input.value.trim();
+    const pronta = typeof perguntaPronta === 'string';
+    const pergunta = pronta ? perguntaPronta.trim() : input.value.trim();
     if (!pergunta || send.disabled) return;
+    const op = opcoes || {};
 
-    input.value = ''; input.style.height = 'auto';
+    if (!pronta) { input.value = ''; input.style.height = 'auto'; }
     send.disabled = true;
     document.getElementById('fnv-chat-human').style.display = 'none';
 
-    fnvAddMsg('user', pergunta);
+    if (!op.semBolha) fnvAddMsg('user', pronta ? (op.rotulo || 'Pedido pronto') : pergunta);
     historico.push({ role: 'user', content: pergunta });
 
     fnvTyping(true);
@@ -21468,6 +21509,525 @@ body:has(#login-screen:not(.hidden)) #fnv-chat-bubble { display: none !important
       document.getElementById('fnv-notif').classList.add('show');
     }
   }, 8000);
+})();
+
+// v5.99 Botões prontos do Filanzin: Destruidor de dívidas, Detector de vazamentos e Reserva no automático.
+// O app faz as contas aqui no aparelho com os dados do espaço aberto (Individual, Família ou Empresa)
+// e mostra o resultado na hora. Depois manda à IA só um resumo curto (1 conversa da cota) para ela
+// explicar a escolha e dar os próximos passos. Se faltar dado, pede só o que falta, num formulário curto.
+(function(){
+  const MESES_P = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const num = v => Number(v) || 0;
+  const R = v => 'R$ ' + (Math.round(num(v) * 100) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const R0 = v => 'R$ ' + Math.round(num(v)).toLocaleString('pt-BR');
+  const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const lerNum = v => {
+    let t = String(v == null ? '' : v).replace(/[^\d,.\-]/g, '');
+    if (!t) return 0;
+    if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); // 3.000 = três mil
+    const n = parseFloat(t);
+    return isFinite(n) ? n : 0;
+  };
+  const tipoC = l => (typeof tipoContabil === 'function') ? tipoContabil(l.tipo, l.cat) : l.tipo;
+
+  function espaco() {
+    try { if (typeof getEmpresaAtiva === 'function' && getEmpresaAtiva()) return 'empresa'; } catch (e) {}
+    try { if (typeof getFamiliaCodigo === 'function' && getFamiliaCodigo()) return 'familia'; } catch (e) {}
+    return 'pessoal';
+  }
+  const QUEM = { pessoal: 'eu', familia: 'nossa família', empresa: 'a empresa' };
+  const NOME_ESP = { pessoal: 'Individual', familia: 'Família', empresa: 'Empresa' };
+
+  function mesAtual() {
+    const m = (typeof mesSelecionado !== 'undefined' && mesSelecionado) || MESES_P[new Date().getMonth()];
+    const a = parseInt((typeof anoSelecionado !== 'undefined' && anoSelecionado) || new Date().getFullYear(), 10);
+    return { mes: m, ano: a };
+  }
+  function mesesAntes(mes, ano, n) {
+    const out = []; let i = MESES_P.indexOf(mes), a = ano;
+    if (i < 0) i = new Date().getMonth();
+    for (let k = 0; k < n; k++) { out.push({ mes: MESES_P[i], ano: a }); i--; if (i < 0) { i = 11; a--; } }
+    return out;
+  }
+  function proximoMes(mes, ano, k) {
+    let i = MESES_P.indexOf(mes) + k, a = ano;
+    while (i > 11) { i -= 12; a++; }
+    return MESES_P[i].slice(0, 3) + '/' + String(a).slice(2);
+  }
+  function lancDoMes(mes, ano) {
+    return ((typeof appData !== 'undefined' && appData && appData.lancamentos) || [])
+      .filter(l => l.mes === mes && String(l.ano || ano) === String(ano));
+  }
+
+  // Meses com lançamentos de verdade (os anteriores ao primeiro lançamento não contam), até 3.
+  function mesesComDados() {
+    const { mes, ano } = mesAtual();
+    const lista = [];
+    mesesAntes(mes, ano, 3).forEach(p => {
+      const lm = lancDoMes(p.mes, p.ano);
+      if (!lm.length) return;
+      const d = coletarDadosMesIA(p.mes, p.ano);
+      const entradasFixas = d.entradas - lm.filter(l => l.tipo === 'entrada').reduce((s, l) => s + num(l.val), 0);
+      lista.push({ mes: p.mes, ano: p.ano, d, lm, entradasFixas });
+    });
+    return lista;
+  }
+
+  // Renda que se repete todo mês: as entradas fixas da configuração (salários e cartões benefício).
+  // Se a pessoa lança o salário à mão, usa a média das entradas. Entradas avulsas (13º, férias, extras)
+  // ficam à parte, porque não voltam todo mês.
+  function baseMensal() {
+    const meses = mesesComDados();
+    if (!meses.length) {
+      // nenhum lançamento ainda: usa só a renda da configuração do mês aberto
+      const { mes, ano } = mesAtual();
+      const d = coletarDadosMesIA(mes, ano);
+      return { meses, n: 0, renda: d.entradas, avulsas: 0, gastos: 0, parcelasPagas: 0, ultimo: null, semGastos: true };
+    }
+    const n = meses.length;
+    const media = f => meses.reduce((s, m) => s + f(m), 0) / n;
+    const fixa = media(m => Math.max(0, m.entradasFixas));
+    const total = media(m => m.d.entradas);
+    const renda = fixa > 0 ? fixa : total;
+    const avulsas = fixa > 0 ? Math.max(0, total - fixa) : 0;
+    const gastos = media(m => m.d.gastos);            // sem parcelas de dívida
+    const parcelasPagas = media(m => m.d.dividasMes); // o que foi pago em dívidas
+    return { meses, n: meses.length, renda, avulsas, gastos, parcelasPagas, ultimo: meses[0] || null };
+  }
+
+  function chat() { return window._fnvChat; }
+  function podeUsarIA() {
+    try {
+      const p = (typeof getPlanoAtual === 'function') ? getPlanoAtual() : 'gratuito';
+      if (p === 'familia' || p === 'premium') return true;
+      if (p === 'gratuito' && typeof testeAtivo === 'function' && testeAtivo()) return true;
+    } catch (e) { return true; }
+    return false;
+  }
+  function semPlano() {
+    chat().addMsg('bot', 'Esse botão faz parte da IA do Filanzin, que vem nos planos Família e Premium.<br><br><button type="button" class="fnv-pr-btn" onclick="window.mostrarModalUpgrade && window.mostrarModalUpgrade(\'ia\',\'familia\')">Ver planos</button>');
+  }
+  function enviarIA(pedido) {
+    if (typeof window.fnvEnviar === 'function') window.fnvEnviar(pedido, { semBolha: true });
+  }
+  function rodape(esp, n) {
+    return '<div style="margin-top:6px"><small>Contas feitas pelo app com ' + (n > 1 ? 'os últimos ' + n + ' meses' : (n === 1 ? 'o último mês com lançamentos' : 'a renda do mês aberto')) + ' do espaço ' + NOME_ESP[esp] + '. A explicação da IA vem logo abaixo.</small></div>';
+  }
+
+  // ───────────────────────── 1) Destruidor de dívidas ─────────────────────────
+  const limpaNome = t => String(t || '').replace(/\s*\(\d+\s*\/\s*\d+\)\s*$/, '').trim();
+
+  function dividasCadastradas() {
+    let arr = [];
+    try { arr = loadDividas() || []; } catch (e) {}
+    return arr.filter(d => num(d.valor) > 0).map(d => ({
+      id: d.id, nome: d.nome || 'Dívida', saldo: num(d.valor), juros: num(d.juros),
+      parcela: num(d.parcelaMin) > 0 ? num(d.parcelaMin) : (num(d.parcelas) > 0 ? num(d.valor) / num(d.parcelas) : 0)
+    }));
+  }
+  // Dívidas que aparecem nos lançamentos (categoria Dívida ou tipo dívida) dos últimos 2 meses,
+  // para o formulário já vir com os nomes e a parcela paga.
+  function dividasDosLancamentos() {
+    const { mes, ano } = mesAtual();
+    const mapa = new Map();
+    mesesAntes(mes, ano, 2).reverse().forEach(p => {
+      lancDoMes(p.mes, p.ano).forEach(l => {
+        if (tipoC(l) !== 'divida' || !(num(l.val) > 0)) return;
+        const nome = limpaNome(l.desc || l.cat || 'Dívida');
+        const k = norm(nome);
+        const m = String(l.desc || '').match(/\((\d+)\s*\/\s*(\d+)\)\s*$/);
+        const falta = m ? num(l.val) * Math.max(0, parseInt(m[2], 10) - parseInt(m[1], 10)) : 0;
+        mapa.set(k, { nome, parcela: num(l.val), falta });
+      });
+    });
+    // "Cartão Nubank Pati" e "Cartão Nubank Patrícia" são a mesma: fica a de nome mais completo
+    const ks = Array.from(mapa.keys());
+    ks.forEach(a => ks.forEach(b => {
+      if (a !== b && a.length >= 6 && b.startsWith(a) && mapa.has(a) && mapa.has(b)) {
+        const x = mapa.get(a), y = mapa.get(b);
+        if (x.parcela > y.parcela) y.parcela = x.parcela;
+        mapa.delete(a);
+      }
+    }));
+    return Array.from(mapa.values()).filter(d => d.parcela >= 10); // centavos que sobraram de fatura não viram dívida
+  }
+
+  // Simula mês a mês. Todo mês: juros entram, paga-se o mínimo de cada uma e o que sobra do valor
+  // reservado (o extra mais as parcelas das dívidas já quitadas) vai para a dívida da vez.
+  function simularDividas(lista, extra, ordem) {
+    const ds = lista.map((d, i) => ({ i, nome: d.nome, s: num(d.saldo), j: num(d.juros) / 100, p: num(d.parcela), s0: num(d.saldo) }));
+    const orcamento = ds.reduce((s, d) => s + d.p, 0) + Math.max(0, num(extra));
+    let mes = 0, juros = 0; const quitada = {}; const plano = [];
+    while (ds.some(d => d.s > 0.01) && mes < 240) {
+      mes++;
+      ds.forEach(d => { if (d.s > 0.01) { const jm = d.s * d.j; d.s += jm; juros += jm; } });
+      let disp = orcamento; const pag = {};
+      ds.forEach(d => { if (d.s > 0.01 && d.p > 0) { const v = Math.min(d.s, d.p, Math.max(0, disp)); d.s -= v; disp -= v; pag[d.i] = (pag[d.i] || 0) + v; } });
+      ordem(ds.filter(d => d.s > 0.01)).forEach(d => { if (disp <= 0.01) return; const v = Math.min(d.s, disp); d.s -= v; disp -= v; pag[d.i] = (pag[d.i] || 0) + v; });
+      ds.forEach(d => { if (d.s <= 0.01 && quitada[d.i] === undefined) { d.s = 0; quitada[d.i] = mes; } });
+      if (mes <= 6) plano.push(pag);
+    }
+    return { meses: mes, juros, quitada, plano, fecha: !ds.some(d => d.s > 0.01), orcamento };
+  }
+  const ORDENS = {
+    neve: ds => ds.slice().sort((a, b) => a.s - b.s),
+    avalanche: ds => ds.slice().sort((a, b) => (b.j - a.j) || (a.s - b.s)),
+  };
+  function ordemHibrida(lista) {
+    // começa pela menor dívida (uma vitória rápida) e depois segue pelos juros mais altos
+    let menor = 0; lista.forEach((d, i) => { if (num(d.saldo) < num(lista[menor].saldo)) menor = i; });
+    return ds => { const resto = ORDENS.avalanche(ds.filter(d => d.i !== menor)); const m = ds.find(d => d.i === menor); return m ? [m].concat(resto) : resto; };
+  }
+
+  function calcularDividas(lista, base) {
+    const parcelas = lista.reduce((s, d) => s + num(d.parcela), 0);
+    const sobra = base.renda - base.gastos - parcelas;
+    const extra = Math.max(0, sobra);
+    const est = [
+      { id: 'neve', nome: 'Bola de neve', desc: 'menor saldo primeiro', r: simularDividas(lista, extra, ORDENS.neve) },
+      { id: 'avalanche', nome: 'Avalanche', desc: 'maior juro primeiro', r: simularDividas(lista, extra, ORDENS.avalanche) },
+      { id: 'hibrida', nome: 'Híbrida', desc: 'a menor primeiro, depois a de maior juro', r: simularDividas(lista, extra, ordemHibrida(lista)) },
+    ];
+    const validas = est.filter(e => e.r.fecha);
+    let melhor = null;
+    if (validas.length) {
+      melhor = validas.slice().sort((a, b) => (a.r.juros - b.r.juros) || (a.r.meses - b.r.meses))[0];
+      // se a híbrida custa quase o mesmo (até R$ 50 ou 2%) e dá a primeira vitória antes, ela ganha
+      const hib = est[2], av = est[1];
+      if (melhor.id === 'avalanche' && hib.r.fecha && (hib.r.juros - av.r.juros) <= Math.max(50, av.r.juros * 0.02)) {
+        const primeira = r => Math.min.apply(null, Object.values(r.quitada).concat([999]));
+        if (primeira(hib.r) < primeira(av.r)) melhor = hib;
+      }
+    }
+    return { lista, parcelas, sobra, extra, est, melhor };
+  }
+
+  function htmlDividas(c, base, esp) {
+    let html = '<div class="fnv-pr"><h4>🧨 Destruidor de dívidas</h4>';
+    html += '<div class="fnv-pr-l"><span>Dívidas</span><b>' + c.lista.length + ' · ' + R0(c.lista.reduce((s, d) => s + d.saldo, 0)) + '</b></div>';
+    html += '<div class="fnv-pr-l"><span>Parcelas mínimas/mês</span><b>' + R0(c.parcelas) + '</b></div>';
+    html += '<div class="fnv-pr-l"><span>Sobra para acelerar/mês</span><b>' + (c.sobra >= 0 ? R0(c.sobra) : '<span style="color:#f87171">' + R0(c.sobra) + '</span>') + '</b></div>';
+    html += '<div style="margin:8px 0 4px;font-weight:700">Três jeitos de pagar</div>';
+    c.est.forEach(e => {
+      const best = c.melhor && c.melhor.id === e.id;
+      html += '<div class="fnv-pr-l' + (best ? ' fnv-pr-best' : '') + '"><span>' + (best ? '✅ ' : '') + e.nome + ' <small>(' + e.desc + ')</small></span><b>' +
+        (e.r.fecha ? e.r.meses + ' meses · juros ' + R0(e.r.juros) : 'não quita') + '</b></div>';
+    });
+    if (!c.melhor) {
+      html += '<div style="margin-top:8px">Com as parcelas de hoje as dívidas não acabam, porque os juros crescem mais rápido que os pagamentos. Veja abaixo o que a IA sugere para abrir espaço.</div>';
+    } else {
+      const { mes, ano } = mesAtual();
+      html += '<div style="margin:8px 0 4px;font-weight:700">Plano ' + c.melhor.nome + ', mês a mês</div>';
+      c.melhor.r.plano.forEach((pag, k) => {
+        const itens = Object.keys(pag).filter(i => pag[i] > 0.5).map(i => h(c.lista[i].nome) + ' ' + R0(pag[i]));
+        html += '<div class="fnv-pr-l"><span>' + proximoMes(mes, ano, k + 1) + '</span><span style="text-align:right">' + itens.join(' · ') + '</span></div>';
+      });
+      const fim = c.lista.map((d, i) => ({ nome: d.nome, m: c.melhor.r.quitada[i] })).sort((a, b) => a.m - b.m);
+      html += '<div style="margin:8px 0 4px;font-weight:700">Quando cada uma acaba</div>';
+      fim.forEach(f => { html += '<div class="fnv-pr-l"><span>' + h(f.nome) + '</span><b>' + proximoMes(mes, ano, f.m) + '</b></div>'; });
+    }
+    html += '<div style="margin-top:6px"><small>Para mudar saldo, juros ou parcela, edite na tela Dívidas e toque de novo.</small></div>';
+    if (base.semGastos) html += '<div style="margin-top:6px"><small>Ainda não há gastos lançados neste espaço, então a sobra pode estar maior do que a real. Lance os gastos do mês e toque de novo.</small></div>';
+    if (base.avulsas > 0) html += '<div style="margin-top:6px"><small>Entradas avulsas no período (13º, férias, extras): ' + R0(base.avulsas) + '/mês em média. Elas não entram na conta, mas podem abater uma dívida de uma vez.</small></div>';
+    return html + rodape(esp, base.n) + '</div>';
+  }
+
+  function pedidoDividas(c, base, esp) {
+    const linhas = c.lista.map(d => '- ' + d.nome + ': falta ' + R(d.saldo) + ', juros ' + String(d.juros).replace('.', ',') + '% ao mês, parcela mínima ' + R(d.parcela)).join('\n');
+    const est = c.est.map(e => '- ' + e.nome + ' (' + e.desc + '): ' + (e.r.fecha ? e.r.meses + ' meses, juros totais ' + R(e.r.juros) : 'não quita com esses valores')).join('\n');
+    return '[Botão Destruidor de dívidas · espaço ' + NOME_ESP[esp] + ']\n' +
+      'Quero um plano para ' + (esp === 'empresa' ? 'a empresa sair' : (esp === 'familia' ? 'nossa família sair' : 'eu sair')) + ' das dívidas. O app já fez as contas abaixo e mostrou para mim.\n\n' +
+      'Dívidas:\n' + linhas + '\n\n' +
+      'Renda que se repete por mês: ' + R(base.renda) + '. Gastos do mês sem dívidas (média): ' + R(base.gastos) + '. Parcelas mínimas: ' + R(c.parcelas) + '. Sobra para acelerar: ' + R(c.sobra) + '.' +
+      (base.avulsas > 0 ? ' Entradas avulsas no período: ' + R(base.avulsas) + '.' : '') + '\n\n' +
+      (base.semGastos ? 'Atenção: ainda não há gastos lançados neste espaço, a sobra pode estar alta.\n' : '') +
+      'Resultado das três estratégias (calculado pelo app):\n' + est + '\n' +
+      (c.melhor ? 'O app indicou: ' + c.melhor.nome + '.\n' : '') + '\n' +
+      'Sem repetir os números que eu já vi, responda em até 12 linhas: 1) por que essa estratégia é a melhor para ' + QUEM[esp] + ' (ou qual escolheria e por quê); ' +
+      '2) se vale negociar ou trocar alguma dívida por outra mais barata (portabilidade, consignado, quitar à vista com desconto) e qual; ' +
+      '3) três atitudes para fazer esta semana. ' + (c.sobra < 0 ? 'A sobra está negativa: comece dizendo onde abrir espaço no orçamento. ' : '') +
+      'Se algum juro estiver 0, avise que pode faltar informar o juro dessa dívida.';
+  }
+
+  function formDividas(sugestoes) {
+    const linhas = (sugestoes.length ? sugestoes : [{ nome: '', parcela: 0, falta: 0 }, { nome: '', parcela: 0, falta: 0 }]);
+    const row = d => '<div class="fnv-pr-row">' +
+      '<div class="fnv-pr-nome"><label>Dívida</label><input data-c="nome" value="' + h(d.nome) + '" placeholder="Ex.: Cartão Nubank"></div>' +
+      '<div><label>Quanto falta</label><input data-c="falta" inputmode="decimal" placeholder="0,00" value="' + (d.falta > 0 ? String(Math.round(d.falta * 100) / 100).replace('.', ',') : '') + '"></div>' +
+      '<div><label>Juros % mês</label><input data-c="juros" inputmode="decimal" placeholder="Ex.: 12"></div>' +
+      '<div><label>Parcela mínima</label><input data-c="parcela" inputmode="decimal" placeholder="0,00" value="' + (d.parcela > 0 ? String(Math.round(d.parcela * 100) / 100).replace('.', ',') : '') + '"></div>' +
+      '</div>';
+    const id = 'fnvdf' + Date.now();
+    const html = '<div class="fnv-pr" id="' + id + '"><h4>🧨 Destruidor de dívidas</h4>' +
+      (sugestoes.length ? 'Achei estas dívidas nos seus lançamentos. Preencha só <b>quanto falta pagar</b> e os <b>juros ao mês</b> (está na fatura ou no app do banco). Deixe em branco o que não for dívida.'
+        : 'A tela Dívidas está vazia. Coloque cada dívida com quanto falta pagar, os juros ao mês e a parcela mínima.') +
+      '<div class="fnv-pr-form">' + linhas.map(row).join('') + '</div>' +
+      '<button type="button" class="fnv-pr-btn sec" data-a="mais">+ Outra dívida</button> ' +
+      '<label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:11.5px"><input type="checkbox" data-c="guardar" checked style="width:auto"> Guardar na tela Dívidas</label>' +
+      '<button type="button" class="fnv-pr-btn" data-a="ok">Montar meu plano</button></div>';
+    chat().addMsg('bot', html);
+    const box = document.getElementById(id);
+    if (!box) return;
+    box.querySelector('[data-a="mais"]').addEventListener('click', () => {
+      box.querySelector('.fnv-pr-form').insertAdjacentHTML('beforeend', row({ nome: '', parcela: 0, falta: 0 }));
+    });
+    box.querySelector('[data-a="ok"]').addEventListener('click', () => {
+      const lista = [];
+      box.querySelectorAll('.fnv-pr-row').forEach(r => {
+        const g = c => (r.querySelector('[data-c="' + c + '"]') || {}).value || '';
+        const nome = g('nome').trim(), saldo = lerNum(g('falta'));
+        if (!nome || !(saldo > 0)) return;
+        lista.push({ nome, saldo, juros: lerNum(g('juros')), parcela: lerNum(g('parcela')) });
+      });
+      if (!lista.length) { chat().addMsg('bot', 'Preencha pelo menos uma dívida com o nome e quanto falta pagar.'); return; }
+      const guardar = box.querySelector('[data-c="guardar"]').checked;
+      if (guardar) {
+        try {
+          const atuais = loadDividas() || [];
+          const nomes = new Set(atuais.map(d => norm(d.nome)));
+          let t = Date.now();
+          lista.forEach(d => {
+            if (nomes.has(norm(d.nome))) return;
+            const cat = /cart|fatura|nubank|\bnu\b|inter|will|bradesco|itau|santander|caixa|c6|picpay|mercado pago/.test(norm(d.nome)) ? 'cartao' : 'pessoal';
+            atuais.push({ id: String(t++), nome: d.nome, valor: d.saldo, juros: d.juros, parcelas: d.parcela > 0 ? Math.ceil(d.saldo / d.parcela) : 0, parcelaMin: d.parcela, venc: '', cat });
+          });
+          saveDividas(atuais);
+          try { if (typeof renderDividas === 'function') renderDividas(); } catch (e) {}
+        } catch (e) { console.warn('[Filanzin] guardar dívidas:', e); }
+      }
+      box.querySelectorAll('input,button').forEach(el => { el.disabled = true; });
+      rodarDividas(lista);
+    });
+  }
+
+  function rodarDividas(lista) {
+    const esp = espaco(); const base = baseMensal();
+    const c = calcularDividas(lista, base);
+    chat().addMsg('bot', htmlDividas(c, base, esp));
+    enviarIA(pedidoDividas(c, base, esp));
+  }
+
+  // ───────────────────────── 2) Detector de vazamentos ─────────────────────────
+  const GRUPOS = [
+    { id: 'assin', nome: 'Assinaturas e serviços', re: /netflix|spotify|prime|disney|hbo|\bmax\b|globoplay|deezer|youtube|icloud|memoria|apple|google one|chatgpt|paramount|crunchyroll|academia|smart ?fit|clube|assinatura|\bia\b/, cats: ['Assinaturas'] },
+    { id: 'deliv', nome: 'Delivery', re: /ifood|rappi|uber ?eats|delivery|aiqfome|ze delivery|99food/ },
+    { id: 'fora', nome: 'Comer fora e lanches', re: /restaurante|lanche|hamburg|burger|pizza|almoco|jantar|\bbar\b|cafe|padaria|panificadora|sorvet|acai|madero|caramelo|frango|pastel|esfiha|sushi/ },
+    { id: 'tarifa', nome: 'Tarifas, juros e multas', re: /tarifa|anuidade|juros|\biof\b|multa|encargo|cesta de servicos|taxa|mora\b/ },
+    { id: 'lojas', nome: 'Lojas e compras online', re: /shopee|shein|aliexpress|mercado ?livre|amazon|magalu|havan|temu|americanas|boticario|natura|renner|riachuelo|c&a|variedades/ },
+  ];
+  const ESSENCIAIS = ['moradia', 'saude', 'educacao', 'divida', 'emprestimo', 'impostos', 'transporte', 'automovel', 'telefonia', 'investimento', 'filhos', 'pet'];
+  const CONTAS = /\b(tim|vivo|claro|oi|copel|sanepar|mgp|enel|cemig|sabesp|light|celesc|fies|net|unimed|prever)\b/;
+
+  function detectar(meses) {
+    const n = meses.length || 1;
+    const grupos = {}; GRUPOS.concat([{ id: 'peq', nome: 'Gastos pequenos do dia a dia (até R$ 50)' }]).forEach(g => { grupos[g.id] = { nome: g.nome, total: 0, qtd: 0, itens: {} }; });
+    const repetidas = [];
+    meses.forEach(m => {
+      const contas = {};
+      (m.lm || []).forEach(l => {
+        const v = num(l.val); if (l.tipo === 'entrada' || !(v > 0)) return;
+        const kc = (norm(l.desc).match(CONTAS) || [])[1];
+        if (kc && ['telefonia', 'moradia', 'educacao', 'saude', 'divida', 'assinaturas'].indexOf(norm(l.cat)) >= 0) (contas[kc] = contas[kc] || []).push({ desc: l.desc, v });
+      });
+      (m.d.lancamentos || []).forEach(l => {
+        const v = num(l.val); if (!(v > 0)) return;
+        const d = norm(l.desc), c = norm(l.cat);
+        let g = GRUPOS.find(x => (x.cats && x.cats.indexOf(l.cat) >= 0) || x.re.test(d));
+        if (g && g.id === 'fora' && c !== 'alimentacao' && c !== 'outros' && c !== 'lazer') g = null;
+        const alvo = g ? grupos[g.id] : ((v <= 50 && ESSENCIAIS.indexOf(c) < 0 && !/mercado|supermerc|atacad|amigao|acougue|hortifruti|feira|combust|gasolina|posto/.test(d)) ? grupos.peq : null);
+        if (!alvo) return;
+        alvo.total += v; alvo.qtd++;
+        const k = limpaNome(l.desc || l.cat || 'Outro');
+        alvo.itens[k] = (alvo.itens[k] || 0) + v;
+      });
+      Object.keys(contas).forEach(k => { if (contas[k].length >= 2) repetidas.push({ mes: m.mes, conta: k, itens: contas[k] }); });
+    });
+    const lista = Object.keys(grupos).map(id => {
+      const g = grupos[id];
+      const top = Object.entries(g.itens).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => ({ nome: k, mes: v / n }));
+      return { id, nome: g.nome, mes: g.total / n, qtd: g.qtd / n, top };
+    }).filter(g => g.mes > 0).sort((a, b) => b.mes - a.mes);
+    const cortaveis = lista.filter(g => g.id !== 'tarifa').reduce((s, g) => s + g.mes, 0);
+    const tarifas = (lista.find(g => g.id === 'tarifa') || { mes: 0 }).mes;
+    return { lista, repetidas, economia: cortaveis * 0.5 + tarifas, n };
+  }
+
+  function htmlVazamentos(r, base, esp) {
+    let html = '<div class="fnv-pr"><h4>🔎 Detector de vazamentos</h4>';
+    if (!r.lista.length) html += 'Não achei assinaturas, delivery, tarifas nem compras pequenas nos lançamentos. Bom sinal!';
+    r.lista.forEach(g => {
+      html += '<div class="fnv-pr-l"><span>' + g.nome + ' <small>(' + Math.round(g.qtd) + 'x/mês)</small></span><b>' + R0(g.mes) + '/mês</b></div>';
+      if (g.top.length) html += '<div><small>' + g.top.map(t => h(t.nome) + ' ' + R0(t.mes)).join(' · ') + '</small></div>';
+    });
+    if (r.repetidas.length) {
+      html += '<div style="margin:8px 0 4px;font-weight:700">Contas que aparecem mais de uma vez no mês</div>';
+      r.repetidas.forEach(x => { html += '<div class="fnv-pr-l"><span>' + h(x.mes) + '</span><span style="text-align:right">' + x.itens.map(i => h(i.desc) + ' ' + R0(i.v)).join(' · ') + '</span></div>'; });
+      html += '<div><small>Confira se alguma foi lançada em dobro. Se for, apague a repetida em Lançamentos.</small></div>';
+    }
+    if (r.economia > 0) html += '<div class="fnv-pr-l fnv-pr-best" style="margin-top:6px"><span>Cortando metade disso</span><b>+' + R0(r.economia) + '/mês</b></div>';
+    return html + rodape(esp, r.n) + '</div>';
+  }
+
+  function pedidoVazamentos(r, base, esp) {
+    const linhas = r.lista.map(g => '- ' + g.nome + ': ' + R(g.mes) + '/mês, ' + Math.round(g.qtd) + ' compras/mês' + (g.top.length ? ' (maiores: ' + g.top.map(t => t.nome + ' ' + R(t.mes)).join(', ') + ')' : '')).join('\n');
+    const rep = r.repetidas.map(x => '- ' + x.mes + ': ' + x.itens.map(i => i.desc + ' ' + R(i.v)).join(', ')).join('\n');
+    return '[Botão Detector de vazamentos · espaço ' + NOME_ESP[esp] + ']\n' +
+      'Quero achar para onde ' + (esp === 'empresa' ? 'o dinheiro da empresa' : (esp === 'familia' ? 'o dinheiro da nossa família' : 'o meu dinheiro')) + ' está escorrendo. O app já separou isto dos lançamentos (média por mês, ' + r.n + ' mês(es)):\n' +
+      (linhas || '- nada encontrado') + '\n' + (rep ? '\nContas que aparecem mais de uma vez no mesmo mês:\n' + rep + '\n' : '') +
+      '\nRenda que se repete por mês: ' + R(base.renda) + '. Gastos sem dívidas: ' + R(base.gastos) + '. Pagamentos de dívidas: ' + R(base.parcelasPagas) + '.\n\n' +
+      'Sem repetir a lista, responda em até 12 linhas: 1) os 3 vazamentos que mais pesam e o que fazer com cada um (cancelar, trocar ou pôr um limite em reais); ' +
+      '2) um plano de 30 dias, semana a semana, simples de seguir' + (esp === 'familia' ? ' pelos dois' : '') + '; 3) quanto isso libera por mês e para onde mandar esse dinheiro primeiro' + (base.parcelasPagas > 0 ? ' (há dívidas sendo pagas)' : '') + '. ' +
+      'Se houver contas repetidas, diga para conferir se não foram lançadas em dobro. Não chame de vazamento o que é essencial.';
+  }
+
+  function rodarVazamentos() {
+    const esp = espaco(); const base = baseMensal();
+    if (!base.n) { chat().addMsg('bot', 'Ainda não há lançamentos nos últimos 3 meses deste espaço. Lance seus gastos e toque de novo.'); return; }
+    const r = detectar(base.meses);
+    chat().addMsg('bot', htmlVazamentos(r, base, esp));
+    enviarIA(pedidoVazamentos(r, base, esp));
+  }
+
+  // ───────────────────────── 3) Reserva no automático ─────────────────────────
+  function mesesDoPrazo(prazo) {
+    const t = String(prazo || '').trim(); if (!t) return 0;
+    let m = t.match(/^(\d{1,3})\s*(m|mes|meses)?$/i); if (m) return parseInt(m[1], 10);
+    m = t.match(/(\d{1,2})\s*\/\s*(\d{4})/) || t.match(/(\d{4})-(\d{1,2})/);
+    if (m) {
+      const [mm, aa] = m[0].indexOf('-') >= 0 ? [parseInt(m[2], 10), parseInt(m[1], 10)] : [parseInt(m[1], 10), parseInt(m[2], 10)];
+      const hoje = new Date(); const d = (aa - hoje.getFullYear()) * 12 + (mm - (hoje.getMonth() + 1));
+      return Math.max(1, d);
+    }
+    m = t.match(/(\d+)\s*ano/i); if (m) return parseInt(m[1], 10) * 12;
+    return 0;
+  }
+  function calcularReserva(base, objetivos, esp) {
+    let invest = 0; try { invest = (loadInvestimentos() || []).reduce((s, i) => s + num(i.atual || i.aplicado), 0); } catch (e) {}
+    // custo de vida (ou da empresa) por mês: gastos + parcelas mínimas das dívidas cadastradas
+    // (se não houver dívida cadastrada, usa o que foi pago em dívidas no mês)
+    let minimas = 0; try { minimas = dividasCadastradas().reduce((s, d) => s + d.parcela, 0); } catch (e) {}
+    const custo = base.gastos + (minimas > 0 ? minimas : base.parcelasPagas);
+    const alvoMeses = esp === 'empresa' ? 3 : (base.avulsas > base.renda * 0.3 ? 6 : 3);
+    const alvo = custo * alvoMeses;
+    const faltaReserva = Math.max(0, alvo - invest);
+    const sobra = base.renda - custo;
+    let dividasCaras = []; try { dividasCaras = dividasCadastradas().filter(d => d.juros >= 2); } catch (e) {}
+    const metas = [];
+    // 1º passo: reserva de 1 mês quando há dívida cara; senão a reserva inteira em 12 meses
+    const metaRes = dividasCaras.length ? Math.max(0, custo - invest) : faltaReserva;
+    if (metaRes > 0) metas.push({ nome: dividasCaras.length ? 'Reserva inicial (1 mês)' : 'Reserva de emergência (' + alvoMeses + ' meses)', falta: metaRes, meses: 12 });
+    objetivos.forEach(o => { if (o.falta > 0) metas.push({ nome: o.nome, falta: o.falta, meses: o.meses > 0 ? o.meses : 12, semPrazo: !(o.meses > 0) }); });
+    metas.forEach(m => { m.porMes = m.falta / m.meses; m.pct = base.renda > 0 ? m.porMes / base.renda * 100 : 0; });
+    const totalMes = metas.reduce((s, m) => s + m.porMes, 0);
+    const pct10 = base.renda * 0.10;
+    const mesesCom = v => v > 0 && faltaReserva > 0 ? Math.ceil(faltaReserva / v) : 0;
+    return { invest, custo, alvo, alvoMeses, faltaReserva, sobra, dividasCaras, metas, totalMes, pct10, simSobra: mesesCom(sobra), sim10: mesesCom(pct10) };
+  }
+  function objetivosCadastrados() {
+    let arr = []; try { arr = loadObjetivos() || []; } catch (e) {}
+    return arr.filter(o => num(o.meta) > num(o.atual)).map(o => ({ nome: o.nome || 'Objetivo', falta: num(o.meta) - num(o.atual), meses: mesesDoPrazo(o.prazo) }));
+  }
+
+  function htmlReserva(c, base, esp) {
+    let html = '<div class="fnv-pr"><h4>🛟 Reserva no automático</h4>';
+    html += '<div class="fnv-pr-l"><span>Custo por mês' + (esp === 'empresa' ? ' da empresa' : '') + '</span><b>' + R0(c.custo) + '</b></div>';
+    html += '<div class="fnv-pr-l"><span>Reserva ideal (' + c.alvoMeses + ' meses)</span><b>' + R0(c.alvo) + '</b></div>';
+    html += '<div class="fnv-pr-l"><span>Já guardado (investimentos)</span><b>' + R0(c.invest) + '</b></div>';
+    html += '<div class="fnv-pr-l"><span>Sobra média por mês</span><b>' + (c.sobra >= 0 ? R0(c.sobra) : '<span style="color:#f87171">' + R0(c.sobra) + '</span>') + '</b></div>';
+    if (c.metas.length) {
+      html += '<div style="margin:8px 0 4px;font-weight:700">Quanto separar por mês</div>';
+      c.metas.forEach(m => { html += '<div class="fnv-pr-l"><span>' + h(m.nome) + ' <small>(' + m.meses + ' meses' + (m.semPrazo ? ', sem prazo: usei 12' : '') + ')</small></span><b>' + R0(m.porMes) + ' · ' + m.pct.toFixed(1).replace('.', ',') + '%</b></div>'; });
+      html += '<div class="fnv-pr-l fnv-pr-best"><span>Total por mês</span><b>' + R0(c.totalMes) + (base.renda > 0 ? ' · ' + (c.totalMes / base.renda * 100).toFixed(1).replace('.', ',') + '% da renda' : '') + '</b></div>';
+    }
+    if (c.faltaReserva > 0) {
+      html += '<div style="margin:8px 0 4px;font-weight:700">Simulação da reserva completa</div>';
+      html += '<div class="fnv-pr-l"><span>Guardando 10% da renda (' + R0(c.pct10) + ')</span><b>' + (c.sim10 ? c.sim10 + ' meses' : '-') + '</b></div>';
+      html += '<div class="fnv-pr-l"><span>Guardando toda a sobra</span><b>' + (c.simSobra ? c.simSobra + ' meses' : 'sem sobra hoje') + '</b></div>';
+    }
+    if (c.dividasCaras.length) html += '<div style="margin-top:6px"><small>Há dívida com juros de 2% ao mês ou mais. Por isso a reserva começa com 1 mês de custo; o resto vai para a dívida.</small></div>';
+    return html + rodape(esp, base.n) + '</div>';
+  }
+
+  function pedidoReserva(c, base, esp) {
+    const metas = c.metas.map(m => '- ' + m.nome + ': falta ' + R(m.falta) + ' em ' + m.meses + ' meses = ' + R(m.porMes) + '/mês (' + m.pct.toFixed(1).replace('.', ',') + '% da renda)').join('\n');
+    return '[Botão Reserva no automático · espaço ' + NOME_ESP[esp] + ']\n' +
+      'Quero guardar dinheiro todo mês sem depender de força de vontade. O app já calculou e mostrou para mim:\n' +
+      '- Renda que se repete por mês: ' + R(base.renda) + (base.avulsas > 0 ? ' (mais ' + R(base.avulsas) + '/mês de entradas avulsas)' : '') + '\n' +
+      '- Custo por mês' + (esp === 'empresa' ? ' da empresa' : '') + ': ' + R(c.custo) + '; sobra média: ' + R(c.sobra) + '\n' +
+      '- Reserva ideal: ' + R(c.alvo) + ' (' + c.alvoMeses + ' meses); já guardado: ' + R(c.invest) + '\n' +
+      (metas ? 'Metas:\n' + metas + '\n' : '') +
+      (c.dividasCaras.length ? '- Há ' + c.dividasCaras.length + ' dívida(s) com juros de 2% ao mês ou mais.\n' : '') +
+      '\nSem repetir os números, responda em até 12 linhas: 1) quanto separar e em que dia (logo que o dinheiro entra), e como deixar automático (Pix agendado, caixinha ou CDB de liquidez diária, Tesouro Selic); ' +
+      '2) se o total por mês couber ou não na sobra, e o que ajustar se não couber; 3) o que fazer num mês apertado sem largar o hábito.' +
+      (esp === 'empresa' ? ' Trate a reserva como capital de giro da empresa, separada do dinheiro pessoal.' : '');
+  }
+
+  function formReserva() {
+    const id = 'fnvrf' + Date.now();
+    const row = () => '<div class="fnv-pr-row"><div class="fnv-pr-nome"><label>Para quê</label><input data-c="nome" placeholder="Ex.: Viagem, troca do carro"></div>' +
+      '<div><label>Valor</label><input data-c="meta" inputmode="decimal" placeholder="0,00"></div><div><label>Em quantos meses</label><input data-c="meses" inputmode="numeric" placeholder="12"></div><div></div></div>';
+    chat().addMsg('bot', '<div class="fnv-pr" id="' + id + '"><h4>🛟 Reserva no automático</h4>Além da reserva de emergência, quer juntar para mais alguma coisa? Se não, toque em <b>Só a reserva</b>.' +
+      '<div class="fnv-pr-form">' + row() + '</div>' +
+      '<button type="button" class="fnv-pr-btn sec" data-a="mais">+ Outra meta</button> ' +
+      '<label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:11.5px"><input type="checkbox" data-c="guardar" checked style="width:auto"> Guardar em Objetivos</label>' +
+      '<button type="button" class="fnv-pr-btn" data-a="ok">Calcular</button> <button type="button" class="fnv-pr-btn sec" data-a="so">Só a reserva</button></div>');
+    const box = document.getElementById(id); if (!box) return;
+    box.querySelector('[data-a="mais"]').addEventListener('click', () => box.querySelector('.fnv-pr-form').insertAdjacentHTML('beforeend', row()));
+    const fim = objs => { box.querySelectorAll('input,button').forEach(el => { el.disabled = true; }); rodarReserva(objs); };
+    box.querySelector('[data-a="so"]').addEventListener('click', () => fim([]));
+    box.querySelector('[data-a="ok"]').addEventListener('click', () => {
+      const objs = [];
+      box.querySelectorAll('.fnv-pr-row').forEach(r => {
+        const g = c => (r.querySelector('[data-c="' + c + '"]') || {}).value || '';
+        const nome = g('nome').trim(), meta = lerNum(g('meta')), meses = parseInt(g('meses'), 10) || 0;
+        if (nome && meta > 0) objs.push({ nome, falta: meta, meses });
+      });
+      if (objs.length && box.querySelector('[data-c="guardar"]').checked) {
+        try {
+          const atuais = loadObjetivos() || []; let t = Date.now();
+          objs.forEach(o => atuais.push({ id: String(t++), nome: o.nome, icone: '🎯', meta: o.falta, atual: 0, prazo: o.meses ? o.meses + ' meses' : '', aporte: o.meses ? Math.round(o.falta / o.meses * 100) / 100 : 0 }));
+          saveObjetivos(atuais);
+        } catch (e) { console.warn('[Filanzin] guardar objetivos:', e); }
+      }
+      fim(objs);
+    });
+  }
+  function rodarReserva(objs) {
+    const esp = espaco(); const base = baseMensal();
+    if (!base.n) { chat().addMsg('bot', 'Ainda não há lançamentos nos últimos 3 meses deste espaço. Lance seus gastos e toque de novo.'); return; }
+    const c = calcularReserva(base, objs, esp);
+    chat().addMsg('bot', htmlReserva(c, base, esp));
+    enviarIA(pedidoReserva(c, base, esp));
+  }
+
+  // ───────────────────────── entrada dos botões ─────────────────────────
+  const ROTULOS = { dividas: '🧨 Destruidor de dívidas', vazamentos: '🔎 Detector de vazamentos', reserva: '🛟 Reserva no automático' };
+  window.fnvPronto = function(tipo) {
+    const ch = chat(); if (!ch || !ROTULOS[tipo]) return;
+    ch.abrir();
+    if (ch.ocupado()) { ch.addMsg('bot', 'Espere eu terminar a resposta anterior e toque de novo.'); return; }
+    ch.addMsg('user', ROTULOS[tipo]);
+    if (!podeUsarIA()) { semPlano(); return; }
+    try {
+      if (tipo === 'dividas') {
+        const cad = dividasCadastradas();
+        if (cad.length) rodarDividas(cad); else formDividas(dividasDosLancamentos());
+      } else if (tipo === 'vazamentos') {
+        rodarVazamentos();
+      } else {
+        const objs = objetivosCadastrados();
+        if (objs.length) rodarReserva(objs); else formReserva();
+      }
+    } catch (e) {
+      console.error('[Filanzin] botão pronto:', e);
+      ch.addMsg('bot', 'Não consegui montar esse pedido agora. Tente de novo em instantes.');
+    }
+  };
+
+  // Para testes (sem efeito no app)
+  window._fnvProntosTeste = { simularDividas, calcularDividas, detectar, calcularReserva, baseMensal, dividasDosLancamentos, pedidoDividas, pedidoVazamentos, pedidoReserva, htmlDividas, htmlVazamentos, htmlReserva, mesesDoPrazo, lerNum, ordemHibrida, ORDENS };
 })();
 
 // v5.80 Simulador por plano: o dono vê o app como cada plano. Só neste aparelho, nada é gravado.
