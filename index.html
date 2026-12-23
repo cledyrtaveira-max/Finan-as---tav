@@ -766,6 +766,29 @@ function fnvFiltroRec(cat, btn) {
         </table>
       </div>
 
+      <!-- Empresarial: aparece sozinho quando o link do checkout for posto em EMPRESARIAL_CHECKOUT (script no fim da página) -->
+      <div id="fnv-empresarial" style="display:none;margin-top:14px;padding:22px 20px;border:1px solid rgba(20,184,166,.35);border-radius:18px;background:linear-gradient(135deg,rgba(20,184,166,.10),rgba(14,116,144,.06))">
+        <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between">
+          <div style="flex:1 1 320px;min-width:0">
+            <div class="plano-nome" style="color:#2dd4bf">🏢 Empresarial · para MEI, autônomo e empresa</div>
+            <div style="font-size:14px;color:var(--fg2);margin:6px 0 10px">Tudo do Premium e mais o espaço Empresa, separado das suas contas pessoais.</div>
+            <ul class="plano-feats" style="margin:0">
+              <li>✓ Notas fiscais emitidas e recebidas, com leitura do QR da nota e do XML</li>
+              <li>✓ Contas a pagar e a receber, com agenda e aviso dos próximos 7 dias</li>
+              <li>✓ Fluxo de caixa, resultado do mês e resultado por centro de custo</li>
+              <li>✓ Equipe com papéis (dono, operador e consulta) e resumo para o sócio</li>
+              <li>✓ Relatórios do ano e planilha (CSV) para o contador</li>
+            </ul>
+          </div>
+          <div style="flex:0 0 220px;text-align:center">
+            <div class="plano-preco-riscado" id="riscado-empresarial">&nbsp;</div>
+            <div class="plano-preco" style="justify-content:center"><div class="val" id="val-empresarial">R$89,90</div><div class="period">/mês</div></div>
+            <div class="plano-preco-anual" id="anual-empresarial">ou R$799,90/ano</div>
+            <a href="#" id="cta-empresarial" target="_blank" rel="noopener" class="plano-cta" style="background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff">Testar 7 dias grátis</a>
+          </div>
+        </div>
+      </div>
+
       <!-- Gratuito -->
       <div style="margin-top:14px;text-align:center;padding:13px 20px;background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:14px">
         <span style="font-size:13px;color:var(--fg2)"><strong style="color:var(--fg1)">Gratuito, de verdade.</strong> — Sem cartão de crédito para começar. Cancele quando quiser, sem burocracia.</span>
@@ -907,7 +930,15 @@ function fnvFiltroRec(cat, btn) {
     basico:  { mensal: 16.90, anual: 149.90 },
     familia: { mensal: 29.90, anual: 249.90 },
     premium: { mensal: 44.90, anual: 399.90 },
+    empresarial: { mensal: 89.90, anual: 799.90 },
   };
+  // HOTMART: ponha aqui o link do checkout do Empresarial (ex.: 'https://go.hotmart.com/XXXXXXXX').
+  // Com o link vazio, o quadro do Empresarial fica escondido.
+  const EMPRESARIAL_CHECKOUT = '';
+  if (EMPRESARIAL_CHECKOUT) {
+    const box = document.getElementById('fnv-empresarial'), cta = document.getElementById('cta-empresarial');
+    if (box && cta) { cta.href = EMPRESARIAL_CHECKOUT; box.style.display = ''; }
+  }
   window.fnvToggleAnual = function(anual) {
     document.getElementById('lbl-mensal').classList.toggle('ativo', !anual);
     document.getElementById('lbl-anual').classList.toggle('ativo', anual);

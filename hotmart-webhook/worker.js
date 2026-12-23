@@ -149,7 +149,9 @@ export default {
     const MAPA_PRODUTO = {
       'U108262502C': 'pro',      // Básico
       'U108265754P': 'familia',  // Família
-      'A108265910E': 'premium'   // Premium
+      'A108265910E': 'premium',  // Premium
+      // HOTMART: quando o produto Empresarial existir, ponha o código dele aqui, por exemplo:
+      // 'X000000000X': 'empresarial',
     };
     const prodId = String(produto?.id || produto?.ucode || '');
     let plano = MAPA_PRODUTO[prodId] || null;
@@ -158,7 +160,9 @@ export default {
     // que "Básico — Controle Financeiro Familiar" seja classificado como família)
     if (!plano) {
       const nome = (produto?.name || '').toLowerCase();
-      if (nome.includes('premium'))                                        plano = 'premium';
+      // v6.03 Empresarial primeiro: o nome pode ter "pro" (ex.: "Profissional") e cairia no Básico
+      if (nome.includes('empresarial'))                                    plano = 'empresarial';
+      else if (nome.includes('premium'))                                        plano = 'premium';
       else if (nome.includes('basic') || nome.includes('básic') || nome.includes('pro')) plano = 'pro';
       else if (nome.includes('famil'))                                     plano = 'familia';
     }
@@ -756,7 +760,7 @@ async function handleSetAdmin(request, env) {
 // Liga e desliga em admin_config/lembretes { ativo: true|false } (sem o documento, fica ligado).
 // ══════════════════════════════════════════════════════════════════
 const LEMB_APP_URL = 'https://appfinanvo.com.br/finapp.html';
-const LEMB_PLANO = { gratuito: 'Grátis', pro: 'Básico', familia: 'Família', premium: 'Premium' };
+const LEMB_PLANO = { gratuito: 'Grátis', pro: 'Básico', familia: 'Família', premium: 'Premium', empresarial: 'Empresarial' };
 const LEMB_MSG_NAO_LANCOU = 'Olá, tudo bem? Ainda não vimos nenhum lançamento seu este mês. Tem alguma dúvida? É só abrir o Finanvô.';
 
 function fsVal(v) {

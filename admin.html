@@ -199,6 +199,7 @@ select.search-input{cursor:pointer;}
 .badge-basico{background:rgba(99,102,241,.2);color:#818cf8;}
 .badge-familia{background:rgba(249,115,22,.2);color:#fb923c;}
 .badge-premium{background:rgba(168,85,247,.2);color:#c084fc;}
+.badge-empresarial{background:rgba(20,184,166,.2);color:#2dd4bf;}
 .badge-vitalicio{background:linear-gradient(90deg,rgba(234,179,8,.2),rgba(249,115,22,.2));color:#fbbf24;border:1px solid rgba(234,179,8,.3);}
 .badge-bloqueado{background:rgba(239,68,68,.2);color:#f87171;}
 
@@ -385,6 +386,7 @@ select.search-input{cursor:pointer;}
             <option value="pro">Básico</option>
             <option value="familia">Família</option>
             <option value="premium">Premium</option>
+            <option value="empresarial">Empresarial</option>
             <option value="bloqueado">Bloqueados</option>
           </select>
         </div>
@@ -1014,7 +1016,7 @@ async function hashPin(pin) {
 // Versão síncrona: retorna hash armazenado (ou hash do DEFAULT_PIN)
 async function getPin() { return localStorage.getItem(PIN_KEY) || await hashPin(DEFAULT_PIN); }
 
-const PRECOS = { basico: 16.90, familia: 29.90, premium: 44.90 };
+const PRECOS = { basico: 16.90, familia: 29.90, premium: 44.90, empresarial: 89.90 };
 const ADMINS_VITALICIOS = ['cledyrtaveira@gmail.com'];
 
 firebase.initializeApp({
@@ -1087,8 +1089,8 @@ async function fnvCarregarVitalicios() {
   fnvRenderVitalicios();
 }
 
-const VIT_PLANO_LABEL = { gratuito:'Grátis', pro:'Básico', familia:'Família', premium:'Premium' };
-const VIT_PLANO_COR   = { gratuito:'#94a3b8', pro:'#818cf8', familia:'#f97316', premium:'#a78bfa' };
+const VIT_PLANO_LABEL = { gratuito:'Grátis', pro:'Básico', familia:'Família', premium:'Premium', empresarial:'Empresarial' };
+const VIT_PLANO_COR   = { gratuito:'#94a3b8', pro:'#818cf8', familia:'#f97316', premium:'#a78bfa', empresarial:'#14b8a6' };
 
 function fnvRenderVitalicios() {
   const el = document.getElementById('vit-lista');
@@ -1097,7 +1099,7 @@ function fnvRenderVitalicios() {
   el.innerHTML = vitalicios.map((v, i) => {
     const isDono = v.email === 'cledyrtaveira@gmail.com';
     const cor = VIT_PLANO_COR[v.plano] || '#a78bfa';
-    const selectOpts = ['pro','familia','premium'].map(p =>
+    const selectOpts = ['pro','familia','premium','empresarial'].map(p =>
       `<option value="${p}" ${v.plano===p?'selected':''}>${VIT_PLANO_LABEL[p]}</option>`).join('');
     const diaVenc = v.diaVencimento || '';
     const diasRestantes = diaVenc ? (() => {
@@ -1221,6 +1223,7 @@ const PLANOS_SIM = [
   { id:'basico',  label:'BÁSICO',  cor:'#4f7fff', mensal:16.90, anual:149.90 },
   { id:'familia', label:'FAMÍLIA', cor:'#a855f7', mensal:29.90, anual:249.90 },
   { id:'premium', label:'PREMIUM', cor:'#f59e0b', mensal:44.90, anual:399.90 },
+  { id:'empresarial', label:'EMPRESARIAL', cor:'#14b8a6', mensal:89.90, anual:799.90 },
 ];
 
 let simModo = 'anual'; // mensal ou anual
@@ -1243,15 +1246,16 @@ window.fnvRenderSim = function() {
   if (!cards) return;
 
   // Conta usuários reais por plano
-  const contagem = { basico: 0, familia: 0, premium: 0 };
+  const contagem = { basico: 0, familia: 0, premium: 0, empresarial: 0 };
   todosUsuarios.forEach(u => {
     if (!ehPagante(u)) return; // simulador parte só de pagantes reais
     const p = (u.plano||'').toLowerCase();
     if (p==='basico'||p==='pro') contagem.basico++;
     else if (p==='familia') contagem.familia++;
     else if (p==='premium') contagem.premium++;
+    else if (p==='empresarial') contagem.empresarial++;
   });
-  const totalReal = contagem.basico + contagem.familia + contagem.premium;
+  const totalReal = contagem.basico + contagem.familia + contagem.premium + contagem.empresarial;
 
   let totalReceita=0, totalLucro=0, totalHotmart=0;
 
@@ -1259,8 +1263,8 @@ window.fnvRenderSim = function() {
     const preco = simModo==='anual' ? p.anual : p.mensal;
     // Usa contagem real se houver dados, senão distribui o slider
     const nPlano = totalReal > 0
-      ? (p.id==='basico' ? contagem.basico : p.id==='familia' ? contagem.familia : contagem.premium)
-      : Math.round(n * (p.id==='basico' ? 0.4 : p.id==='familia' ? 0.35 : 0.25));
+      ? (contagem[p.id] || 0)
+      : Math.round(n * (p.id==='basico' ? 0.4 : p.id==='familia' ? 0.3 : p.id==='premium' ? 0.2 : 0.1));
 
     const receita = preco * nPlano;
     const hotmart = (receita * HOTMART_TAXA) + (HOTMART_FIXO * nPlano);
@@ -1735,12 +1739,12 @@ window.fnvRenderPerfilBase = function() {
     const faixasPlano = {};
     usuarios.forEach(u => {
       const f = u.faixaEtaria || 'sem_dado';
-      const np = normPlano(u).replace(/^vitalicio:/, ''); const p = { gratuito:'free', pro:'basico', familia:'familia', premium:'premium' }[np] || 'free';
-      if (!faixasPlano[f]) faixasPlano[f] = { free:0, basico:0, familia:0, premium:0 };
+      const np = normPlano(u).replace(/^vitalicio:/, ''); const p = { gratuito:'free', pro:'basico', familia:'familia', premium:'premium', empresarial:'empresarial' }[np] || 'free';
+      if (!faixasPlano[f]) faixasPlano[f] = { free:0, basico:0, familia:0, premium:0, empresarial:0 };
       faixasPlano[f][p] = (faixasPlano[f][p]||0) + 1;
     });
     const faixasOrdem = ['jovem','adulto_jovem','adulto','meia_idade'];
-    const planosCores = { free:'#374151', basico:'#4f7fff', familia:'#a855f7', premium:'#f59e0b' };
+    const planosCores = { free:'#374151', basico:'#4f7fff', familia:'#a855f7', premium:'#f59e0b', empresarial:'#14b8a6' };
     pfEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px">` +
     faixasOrdem.filter(f=>faixasPlano[f]).map(f => {
       const data = faixasPlano[f];
@@ -1861,7 +1865,7 @@ async function fnvVerificarAvisosDiarios() {
   if (!alvo.length) return;
   localStorage.setItem(chave, '1');
 
-  const PLANO_LABEL = { gratuito:'Grátis', pro:'Básico', familia:'Família', premium:'Premium' };
+  const PLANO_LABEL = { gratuito:'Grátis', pro:'Básico', familia:'Família', premium:'Premium', empresarial:'Empresarial' };
   for (const v of alvo) {
     const u = todosUsuarios.find(x => (x.email||'').toLowerCase() === v.email);
     const valor = u.valorPlano;
@@ -1925,7 +1929,7 @@ window.fnvEnviarAvisoCobranca = async function(manual = true) {
   for (const v of alvo) {
     const u = todosUsuarios.find(x => (x.email||'').toLowerCase() === v.email);
     const valor = u?.valorPlano || 0;
-    const PLANO_LABEL = { gratuito:'Grátis', pro:'Básico', familia:'Família', premium:'Premium' };
+    const PLANO_LABEL = { gratuito:'Grátis', pro:'Básico', familia:'Família', premium:'Premium', empresarial:'Empresarial' };
     const planoLabel = PLANO_LABEL[v.plano] || v.plano;
     try {
       const r = await fetch(`${WORKER_URL}/push-notify`, {
@@ -2382,7 +2386,7 @@ window.fnvFamiliasCarregar = async function() {
     const r = await fetch(WORKER_URL + '/admin/familias', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adminKey: getAdminPushKey(), adminPin: getAdminPin() }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.ok) { st.textContent = 'Não consegui carregar (' + (d.error || d.erro || r.status) + ').'; btn.disabled = false; return; }
-    const nomePlano = { gratuito: 'Grátis', pro: 'Básico', familia: 'Família', premium: 'Premium' };
+    const nomePlano = { gratuito: 'Grátis', pro: 'Básico', familia: 'Família', premium: 'Premium', empresarial: 'Empresarial' };
     st.textContent = d.familias.length + ' família(s)';
     box.innerHTML = d.familias.map(f => `<div style="padding:9px 0;border-top:1px solid var(--border)">
       <div style="font-size:13px"><strong>${esc(f.codigo)}</strong> · plano ${esc(nomePlano[f.plano] || f.plano)} · ${f.membros.length} membro(s)</div>
@@ -2460,7 +2464,7 @@ window.fnvVerifRodar = async function() {
   const pagos = us.filter(u => typeof ehPagante === 'function' && ehPagante(u));
   const hot = us.filter(u => u.origemPlano === 'hotmart');
   add(pagos.length ? 'ok' : 'info', 'Pagantes reais (Hotmart, dentro da validade): ' + pagos.length, pagos.length ? '' : 'Ainda não há compra real registrada. Faça a compra de teste do roteiro abaixo.');
-  const venc = us.filter(u => { const p = normPlano(u); return (p === 'pro' || p === 'familia' || p === 'premium') && u.planoExpira && new Date(u.planoExpira) < agora; });
+  const venc = us.filter(u => { const p = normPlano(u); return (p === 'pro' || p === 'familia' || p === 'premium' || p === 'empresarial') && u.planoExpira && new Date(u.planoExpira) < agora; });
   add(venc.length ? 'aviso' : 'ok', 'Planos vencidos ainda marcados como pagos: ' + venc.length, venc.length ? 'O app já trata como gratuito. Pessoas: ' + venc.slice(0, 5).map(u => esc(u.email || u.id)).join(', ') : '', venc.length ? 'Nada quebrou: o app já trata como gratuito. Se a pessoa renovou, confira a compra na Hotmart.' : '');
   const bonusFim = us.filter(u => u.planoBonus && u.planoBonusExpira && new Date(u.planoBonusExpira) < agora);
   add('info', 'Testes por link/bônus já encerrados: ' + bonusFim.length, 'Voltam sozinhos ao gratuito.');
@@ -2468,9 +2472,9 @@ window.fnvVerifRodar = async function() {
   add('info', 'Testes ativos agora: ' + testeAtivo.length);
   const manuais = us.filter(u => u.origemPlano === 'manual');
   add('info', 'Planos mudados à mão (não contam como pago): ' + manuais.length);
-  const semOrigem = us.filter(u => { const p = normPlano(u).startsWith('vitalicio') ? 'vitalicio' : planoBase(u); return (p === 'pro' || p === 'familia' || p === 'premium') && !u.origemPlano; });
+  const semOrigem = us.filter(u => { const p = normPlano(u).startsWith('vitalicio') ? 'vitalicio' : planoBase(u); return (p === 'pro' || p === 'familia' || p === 'premium' || p === 'empresarial') && !u.origemPlano; });
   add(semOrigem.length ? 'aviso' : 'ok', 'Planos pagos sem origem registrada: ' + semOrigem.length, semOrigem.length ? 'São de antes da marcação. Aparecem em Teste/manual. Pessoas: ' + semOrigem.slice(0, 5).map(u => esc(u.email || u.id)).join(', ') : '');
-  const estranhos = us.filter(u => u.plano && !['gratuito','free','pro','basico','familia','premium'].includes(String(u.plano).toLowerCase()));
+  const estranhos = us.filter(u => u.plano && !['gratuito','free','pro','basico','familia','premium','empresarial'].includes(String(u.plano).toLowerCase()));
   add(estranhos.length ? 'aviso' : 'ok', 'Planos com nome desconhecido: ' + estranhos.length, estranhos.length ? estranhos.slice(0, 5).map(u => esc(u.email || u.id) + ' = ' + esc(u.plano)).join(', ') : '', estranhos.length ? 'Na aba Usuários, abra a pessoa e escolha um plano válido (Gratuito, Básico, Família ou Premium).' : '');
   const bloq = us.filter(u => u.bloqueado);
   add(bloq.length ? 'aviso' : 'ok', 'Contas bloqueadas: ' + bloq.length);
@@ -2832,20 +2836,20 @@ async function loadUsuarios() {
     return agora - ts < dia;
   }).length;
 
-  const contPlanos = { gratuito:0, pro:0, familia:0, premium:0, vitalicio:0, teste:0, bloqueado:0 };
+  const contPlanos = { gratuito:0, pro:0, familia:0, premium:0, empresarial:0, vitalicio:0, teste:0, bloqueado:0 };
   todosUsuarios.forEach(u => {
     if (u.bloqueado) { contPlanos.bloqueado++; return; }
     const p = normPlano(u);
     // normPlano pode retornar 'vitalicio:premium' — extrair só o tipo
     let chave = p.startsWith('vitalicio') ? 'vitalicio' : p;
     // Plano pago sem compra confirmada no Hotmart (manual, teste, vencido) vai para "Teste/manual"
-    if ((chave === 'pro' || chave === 'familia' || chave === 'premium') && !ehPagante(u)) chave = 'teste';
+    if ((chave === 'pro' || chave === 'familia' || chave === 'premium' || chave === 'empresarial') && !ehPagante(u)) chave = 'teste';
     contPlanos[chave] = (contPlanos[chave] || 0) + 1;
   });
 
-  const pagos = contPlanos.pro + contPlanos.familia + contPlanos.premium; // só compras do Hotmart; vitalício, teste e manual ficam de fora
+  const pagos = contPlanos.pro + contPlanos.familia + contPlanos.premium + contPlanos.empresarial; // só compras do Hotmart; vitalício, teste e manual ficam de fora
   const total = todosUsuarios.length;
-  const receita = contPlanos.pro*PRECOS.basico + contPlanos.familia*PRECOS.familia + contPlanos.premium*PRECOS.premium;
+  const receita = contPlanos.pro*PRECOS.basico + contPlanos.familia*PRECOS.familia + contPlanos.premium*PRECOS.premium + contPlanos.empresarial*PRECOS.empresarial;
 
   document.getElementById('kpi-total').textContent = total;
   document.getElementById('kpi-total-sub').textContent = `${contPlanos.gratuito} no plano grátis`;
@@ -2861,6 +2865,7 @@ async function loadUsuarios() {
     {key:'pro',      label:'Básico',    color:'#818cf8'},
     {key:'familia',  label:'Família',   color:'#fb923c'},
     {key:'premium',  label:'Premium',   color:'#c084fc'},
+    {key:'empresarial', label:'Empresarial', color:'#2dd4bf'},
     {key:'vitalicio',label:'Vitalício', color:'#fbbf24'},
     {key:'teste',    label:'Teste/manual', color:'#22d3ee'},
   ];
@@ -2903,7 +2908,7 @@ function ehPagante(u) {
   if (!u || u.bloqueado || u.origemPlano !== 'hotmart') return false;
   if (normPlano(u).startsWith('vitalicio')) return false;
   const p = planoBase(u); // plano gravado pela Hotmart; teste por cima não conta como pago
-  if (p !== 'pro' && p !== 'familia' && p !== 'premium') return false;
+  if (p !== 'pro' && p !== 'familia' && p !== 'premium' && p !== 'empresarial') return false;
   if (u.planoExpira) {
     const d = new Date(u.planoExpira);
     if (!isNaN(d) && d < new Date()) return false;
@@ -2914,6 +2919,7 @@ function ehPagante(u) {
 // Plano gravado no perfil, só normalizado (sem vitalício e sem teste).
 function planoBase(u) {
   const p = String(u.plano || u.plan || 'gratuito').toLowerCase();
+  if (p.includes('empresarial')) return 'empresarial';
   if (p.includes('premium')) return 'premium';
   if (p.includes('familia')||p.includes('família')||p.includes('family')) return 'familia';
   if (p.includes('basico')||p.includes('básico')||p.includes('basic')||p.includes('pro')) return 'pro';
@@ -2987,8 +2993,8 @@ function renderUsuarioRow(u) {
     const email = esc(u.email || u.uid?.slice(0,12) || u.id.slice(0,12));
     const numCad = _cadastroNumMap[u.id] || '—';
 
-    const PLANO_LABEL = {gratuito:'Grátis',pro:'Básico',familia:'Família',premium:'Premium',bloqueado:'Bloqueado'};
-    const PLANO_BADGE = {gratuito:'gratis',pro:'basico',familia:'familia',premium:'premium',bloqueado:'bloqueado'};
+    const PLANO_LABEL = {gratuito:'Grátis',pro:'Básico',familia:'Família',premium:'Premium',empresarial:'Empresarial',bloqueado:'Bloqueado'};
+    const PLANO_BADGE = {gratuito:'gratis',pro:'basico',familia:'familia',premium:'premium',empresarial:'empresarial',bloqueado:'bloqueado'};
     const badgeClass = isVit ? 'badge-vitalicio' : `badge-${PLANO_BADGE[planoReal]||'gratis'}`;
     const emTeste = !isVit && !u.bloqueado && planoReal !== 'gratuito' && planoBase(u) === 'gratuito';
     const badgeLabel = isVit ? `⭐ ${PLANO_LABEL[planoReal]||planoReal}` : (PLANO_LABEL[planoReal]||planoReal) + (emTeste ? ' · teste' : '');
@@ -3007,7 +3013,7 @@ function renderUsuarioRow(u) {
               : `<span title="Teste / plano manual (não conta como pago)" style="font-size:18px">🧪</span>`;
 
     // Coluna Plano: badge + dropdown (apenas para não-vit e não-bloqueado)
-    const planoOpts = ['gratuito','pro','familia','premium'].map(p =>
+    const planoOpts = ['gratuito','pro','familia','premium','empresarial'].map(p =>
       `<option value="${p}" ${planoBase(u)===p&&!u.bloqueado&&!isVit?'selected':''}>${PLANO_LABEL[p]}</option>`
     ).join('');
     const planoCol = `
@@ -3067,7 +3073,7 @@ window.fnvMudarPlano = async function(uid, novoPlano) {
   // I10 FIX: confirmação + planoAtualizadoEm + planoExpira + audit log
   const u = todosUsuarios.find(x => x.id === uid);
   const emailAlvo = u?.email || uid;
-  const PLANO_LABEL = { gratuito:'Grátis', pro:'Básico', familia:'Família', premium:'Premium' };
+  const PLANO_LABEL = { gratuito:'Grátis', pro:'Básico', familia:'Família', premium:'Premium', empresarial:'Empresarial' };
   const planoAnterior = u?.plano || '?';
 
   if (!confirm(`Alterar plano de ${esc(emailAlvo)}\nDe: ${PLANO_LABEL[planoAnterior] || planoAnterior}\nPara: ${PLANO_LABEL[novoPlano] || novoPlano}\n\nConfirmar?`)) {
