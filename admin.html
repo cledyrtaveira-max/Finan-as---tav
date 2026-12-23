@@ -2892,7 +2892,8 @@ async function loadUsuarios() {
 // Plano mudado à mão pelo admin, bônus/testes, vitalícios e planos vencidos NÃO contam.
 function ehPagante(u) {
   if (!u || u.bloqueado || u.origemPlano !== 'hotmart') return false;
-  const p = normPlano(u);
+  if (normPlano(u).startsWith('vitalicio')) return false;
+  const p = planoBase(u); // plano gravado pela Hotmart; teste por cima não conta como pago
   if (p !== 'pro' && p !== 'familia' && p !== 'premium') return false;
   if (u.planoExpira) {
     const d = new Date(u.planoExpira);
@@ -2998,7 +2999,7 @@ function renderUsuarioRow(u) {
 
     // Coluna Plano: badge + dropdown (apenas para não-vit e não-bloqueado)
     const planoOpts = ['gratuito','pro','familia','premium'].map(p =>
-      `<option value="${p}" ${planoReal===p&&!u.bloqueado&&!isVit?'selected':''}>${PLANO_LABEL[p]}</option>`
+      `<option value="${p}" ${planoBase(u)===p&&!u.bloqueado&&!isVit?'selected':''}>${PLANO_LABEL[p]}</option>`
     ).join('');
     const planoCol = `
       <span class="badge ${badgeClass}">${badgeLabel}</span>

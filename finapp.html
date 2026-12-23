@@ -15404,20 +15404,23 @@ window.aceitarConviteFamilia = async function() {
 
   function col() { return userCol('empnotas'); }
   // v6.02 as 3 leituras saem juntas (antes uma esperava a outra: 3 idas ao servidor em fila)
-  async function carregar() {
-    const emp = getEmpresaAtiva(); if (!emp) return;
+  async function carregar(soSe) {
+    const emp = getEmpresaAtiva(); if (!emp) return false;
     const [e, sn, c] = await Promise.all([
       fbDb.collection('empresas').doc(emp).get().catch(() => null),
       col().limit(2000).get().catch(() => null),
       userCol('empconfig').doc('geral').get().catch(() => null)
     ]);
+    if (soSe && !soSe()) return false; // algo foi salvo enquanto a leitura corria: fica o que está na tela
     try { const papel = e && e.exists && e.data().papeis ? e.data().papeis[usuarioAtivo] : null; G.pode = papel === 'dono' || papel === 'operador'; } catch (x) { G.pode = false; }
     G.notas = []; if (sn) sn.forEach(d => G.notas.push(Object.assign({ id: d.id }, d.data())));
     try { if (c && c.exists) { const x = c.data(); G.centros = x.centros && x.centros.length ? x.centros : ['Sede']; G.aliq = Number(x.aliquota) || 0; G.perfil = x.perfil && x.perfil.tipo ? x.perfil : null; } } catch (x) {}
     G.carregadoDe = emp;
+    return true;
   }
-  async function salvarCfg() { try { const o = { centros: G.centros, aliquota: G.aliq }; if (G.perfil) o.perfil = G.perfil; await userCol('empconfig').doc('geral').set(o); } catch (x) { mostrarToast('Não consegui salvar agora.', 'error'); } }
+  async function salvarCfg() { G.gen = (G.gen || 0) + 1; try { const o = { centros: G.centros, aliquota: G.aliq }; if (G.perfil) o.perfil = G.perfil; await userCol('empconfig').doc('geral').set(o); } catch (x) { mostrarToast('Não consegui salvar agora.', 'error'); } }
   async function salvarNota(n) {
+    G.gen = (G.gen || 0) + 1;
     const ref = n.id ? col().doc(n.id) : col().doc(); const o = Object.assign({}, n); delete o.id;
     await ref.set(o); n.id = ref.id; if (!G.notas.find(x => x.id === n.id)) G.notas.push(n);
   }
@@ -15449,9 +15452,9 @@ window.aceitarConviteFamilia = async function() {
     // v6.02 ao reabrir, mostra na hora o que já veio e confere com o servidor por trás
     if (G.carregadoDe === getEmpresaAtiva()) {
       desenhar();
-      const antes = JSON.stringify(G.notas);
-      carregar().then(() => {
-        const box = document.getElementById('fnv-gm-modal'); if (!box || JSON.stringify(G.notas) === antes) return;
+      const antes = JSON.stringify(G.notas), g0 = G.gen || 0;
+      carregar(() => (G.gen || 0) === g0).then(ok => {
+        const box = document.getElementById('fnv-gm-modal'); if (!ok || !box || JSON.stringify(G.notas) === antes) return;
         const foco = document.activeElement; if (foco && box.contains(foco) && /INPUT|SELECT|TEXTAREA/.test(foco.tagName)) return; // não apaga o que a pessoa está digitando
         desenhar();
       }).catch(() => {});
@@ -15655,7 +15658,7 @@ window.aceitarConviteFamilia = async function() {
     const pok = c.querySelector('#gm-pf-ok'); if (pok) pok.addEventListener('click', async () => {
       const pf = G.pf.tipo ? G.pf : G.perfil; if (!pf || !pf.tipo || !pf.ramo) return;
       const antes = G.perfil; G.perfil = { tipo: pf.tipo, ramo: pf.ramo, em: hojeISO() }; G.pf = { tipo: '', ramo: '' };
-      try { await userCol('empconfig').doc('geral').set({ centros: G.centros, aliquota: G.aliq, perfil: G.perfil }); mostrarToast('Pronto! As categorias já estão no Lançar.', 'success'); G.aba = 'notas'; }
+      G.gen = (G.gen || 0) + 1; try { await userCol('empconfig').doc('geral').set({ centros: G.centros, aliquota: G.aliq, perfil: G.perfil }); mostrarToast('Pronto! As categorias já estão no Lançar.', 'success'); G.aba = 'notas'; }
       catch (e) { G.perfil = antes; mostrarToast('Não consegui salvar agora.', 'error'); }
       desenhar();
     });
@@ -15685,7 +15688,7 @@ window.aceitarConviteFamilia = async function() {
     if (frOk) frOk.addEventListener('click', preencher);
     if (fr) fr.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); preencher(); } });
     c.querySelectorAll('[data-pago]').forEach(b => b.addEventListener('click', async () => { const n = G.notas.find(x => x.id === b.getAttribute('data-pago')); if (!n) return; n.pago = !n.pago; n.pagoEm = n.pago ? hojeISO() : ''; try { await salvarNota(n); } catch (e) { n.pago = !n.pago; mostrarToast('Não consegui salvar.', 'error'); } desenhar(); }));
-    c.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => { if (!b.dataset.sim) { b.dataset.sim = '1'; b.textContent = 'Apagar?'; return; } const id = b.getAttribute('data-del'); try { await col().doc(id).delete(); G.notas = G.notas.filter(x => x.id !== id); } catch (e) { mostrarToast('Não consegui apagar.', 'error'); } desenhar(); }));
+    c.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => { if (!b.dataset.sim) { b.dataset.sim = '1'; b.textContent = 'Apagar?'; return; } const id = b.getAttribute('data-del'); G.gen = (G.gen || 0) + 1; try { await col().doc(id).delete(); G.notas = G.notas.filter(x => x.id !== id); } catch (e) { mostrarToast('Não consegui apagar.', 'error'); } desenhar(); }));
     const add = c.querySelector('#gm-add'); if (add) add.addEventListener('click', async () => {
       const g = id => c.querySelector('#' + id).value; const tipo = g('gm-tipo'), valor = numBR(g('gm-val')), msg = c.querySelector('#gm-msg');
       if (!(valor > 0)) { msg.textContent = 'Informe o valor.'; return; }
