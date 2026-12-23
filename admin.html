@@ -145,8 +145,8 @@ header{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 
 .icon-btn.danger:hover{border-color:var(--red);color:var(--red);}
 
 /* ── TABS ── */
-.tabs{display:flex;gap:4px;padding:0 24px;background:var(--bg2);border-bottom:1px solid var(--border);}
-.tab{padding:12px 16px;font-size:13px;font-weight:600;color:var(--fg3);cursor:pointer;border-bottom:2px solid transparent;transition:.2s;}
+.tabs{display:flex;gap:4px;padding:0 24px;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch;}
+.tab{padding:12px 16px;font-size:13px;font-weight:600;color:var(--fg3);cursor:pointer;border-bottom:2px solid transparent;transition:.2s;flex-shrink:0;white-space:nowrap;}
 .tab.active{color:var(--accent);border-bottom-color:var(--accent);}
 .tab-panel{display:none;}
 .tab-panel.active{display:block;}
@@ -178,7 +178,8 @@ main{max-width:1100px;margin:0 auto;padding:28px 20px;}
 .chart-bar-val{font-size:10px;font-weight:700;color:var(--fg2);}
 
 /* ── TABELAS ── */
-.table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+.table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+@media (max-width:720px){.tabs{padding:0 8px}.tab{padding:10px 10px;font-size:12px}}
 table{width:100%;border-collapse:collapse;font-size:13px;}
 thead th{padding:11px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.7px;border-bottom:1px solid var(--border);background:var(--bg3);}
 tbody tr{border-bottom:1px solid var(--border);transition:background .15s;}
@@ -279,6 +280,7 @@ select.search-input{cursor:pointer;}
     <div class="header-left">
       <div class="header-logo" style="display:flex;align-items:center;gap:8px"><img src="/icons/icon-192.png" alt="Finanvô" width="26" height="26" style="display:block;width:26px;height:26px;border-radius:7px;flex-shrink:0">Finanvô</div>
       <div class="header-badge">Admin</div>
+      <div class="header-badge" id="hdr-versao-app" title="Versão do app no ar" style="display:none"></div>
     </div>
     <div class="header-user">
       <img id="user-photo" src="" alt="" onerror="this.style.display='none'">
@@ -1724,7 +1726,7 @@ window.fnvRenderPerfilBase = function() {
     const faixasPlano = {};
     usuarios.forEach(u => {
       const f = u.faixaEtaria || 'sem_dado';
-      const p = u.plano || 'free';
+      const np = normPlano(u).replace(/^vitalicio:/, ''); const p = { gratuito:'free', pro:'basico', familia:'familia', premium:'premium' }[np] || 'free';
       if (!faixasPlano[f]) faixasPlano[f] = { free:0, basico:0, familia:0, premium:0 };
       faixasPlano[f][p] = (faixasPlano[f][p]||0) + 1;
     });
@@ -2457,7 +2459,7 @@ window.fnvVerifRodar = async function() {
   add('info', 'Testes ativos agora: ' + testeAtivo.length);
   const manuais = us.filter(u => u.origemPlano === 'manual');
   add('info', 'Planos mudados à mão (não contam como pago): ' + manuais.length);
-  const semOrigem = us.filter(u => { const p = normPlano(u); return (p === 'pro' || p === 'familia' || p === 'premium') && !u.origemPlano; });
+  const semOrigem = us.filter(u => { const p = normPlano(u).startsWith('vitalicio') ? 'vitalicio' : planoBase(u); return (p === 'pro' || p === 'familia' || p === 'premium') && !u.origemPlano; });
   add(semOrigem.length ? 'aviso' : 'ok', 'Planos pagos sem origem registrada: ' + semOrigem.length, semOrigem.length ? 'São de antes da marcação. Aparecem em Teste/manual. Pessoas: ' + semOrigem.slice(0, 5).map(u => esc(u.email || u.id)).join(', ') : '');
   const estranhos = us.filter(u => u.plano && !['gratuito','free','pro','basico','familia','premium'].includes(String(u.plano).toLowerCase()));
   add(estranhos.length ? 'aviso' : 'ok', 'Planos com nome desconhecido: ' + estranhos.length, estranhos.length ? estranhos.slice(0, 5).map(u => esc(u.email || u.id) + ' = ' + esc(u.plano)).join(', ') : '', estranhos.length ? 'Na aba Usuários, abra a pessoa e escolha um plano válido (Gratuito, Básico, Família ou Premium).' : '');
@@ -2769,6 +2771,7 @@ window.fnvTab = function(id, el) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   el.classList.add('active');
+  try { el.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } catch(e) {}
   document.getElementById('panel-'+id).classList.add('active');
   if (id === 'testes' && window.fnvTesteCarregar) fnvTesteCarregar();
   if (id === 'avisar' && window.fnvAvRender) fnvAvRender();
@@ -2898,14 +2901,27 @@ function ehPagante(u) {
   return true;
 }
 
-function normPlano(u) {
-  const vit = vitalicios.find(v => v.email === (u.email||'').toLowerCase());
-  if (vit) return 'vitalicio:' + (vit.plano || 'premium');
-  const p = (u.plano || u.plan || 'gratuito').toLowerCase();
+// Plano gravado no perfil, só normalizado (sem vitalício e sem teste).
+function planoBase(u) {
+  const p = String(u.plano || u.plan || 'gratuito').toLowerCase();
   if (p.includes('premium')) return 'premium';
   if (p.includes('familia')||p.includes('família')||p.includes('family')) return 'familia';
   if (p.includes('basico')||p.includes('básico')||p.includes('basic')||p.includes('pro')) return 'pro';
   return 'gratuito';
+}
+// Plano que a pessoa usa de fato, com a mesma regra do app (getPlanoAtual):
+// dono = Premium vitalício; vitalício do painel; plano gravado; teste/bônus ativo por cima do gratuito.
+function normPlano(u) {
+  const em = (u.email||'').toLowerCase();
+  if (ADMINS_VITALICIOS.includes(em)) return 'vitalicio:premium';
+  const vit = vitalicios.find(v => v.email === em);
+  if (vit) return 'vitalicio:' + (vit.plano || 'premium');
+  const base = planoBase(u);
+  if (base === 'gratuito' && u.planoBonus && u.planoBonusExpira && new Date(u.planoBonusExpira) > new Date()) {
+    const b = planoBase({ plano: u.planoBonus });
+    if (b !== 'gratuito') return b;
+  }
+  return base;
 }
 
 // Contador sequencial de cadastro (índice na lista ordenada por data)
@@ -2964,7 +2980,8 @@ function renderUsuarioRow(u) {
     const PLANO_LABEL = {gratuito:'Grátis',pro:'Básico',familia:'Família',premium:'Premium',bloqueado:'Bloqueado'};
     const PLANO_BADGE = {gratuito:'gratis',pro:'basico',familia:'familia',premium:'premium',bloqueado:'bloqueado'};
     const badgeClass = isVit ? 'badge-vitalicio' : `badge-${PLANO_BADGE[planoReal]||'gratis'}`;
-    const badgeLabel = isVit ? `⭐ ${PLANO_LABEL[planoReal]||planoReal}` : (PLANO_LABEL[planoReal]||planoReal);
+    const emTeste = !isVit && !u.bloqueado && planoReal !== 'gratuito' && planoBase(u) === 'gratuito';
+    const badgeLabel = isVit ? `⭐ ${PLANO_LABEL[planoReal]||planoReal}` : (PLANO_LABEL[planoReal]||planoReal) + (emTeste ? ' · teste' : '');
 
     // Coluna Acesso: ⭐ dono | ☀️ cortesia | 💳 pagante | 🆓 gratuito | 🔒 bloqueado
     const acessoIcon = isDono
@@ -3211,6 +3228,8 @@ function toast(msg, err=false) {
     const m = t.match(/APP_VERSION\s*=\s*'([^']+)'/);
     const el = document.getElementById('cfg-versao-app');
     if (el && m) el.textContent = m[1];
+    const h = document.getElementById('hdr-versao-app');
+    if (h && m) { h.textContent = 'App ' + m[1]; h.style.display = ''; }
   }).catch(() => {});
 })();
 </script>
