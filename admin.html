@@ -1214,7 +1214,8 @@ const CUSTOS_FIXOS = {
 const IMPOSTO_PCT = 0.06;   // estimativa (Simples Nacional); ajuste ao seu regime
 const HOTMART_TAXA = 0.099; // 9,9%
 const HOTMART_FIXO = 2.49;  // R$ por transação
-const AFILIADO_PCT = 0.05;  // 5%
+const AFILIADO_PCT = 0.06;  // 6%, só na 1ª venda (escolha de 24/12)
+const AFILIADO_PLANOS = ['familia','premium']; // Básico não tem programa de afiliados
 
 const PLANOS_SIM = [
   { id:'basico',  label:'BÁSICO',  cor:'#4f7fff', mensal:16.90, anual:149.90 },
@@ -1263,7 +1264,9 @@ window.fnvRenderSim = function() {
 
     const receita = preco * nPlano;
     const hotmart = (receita * HOTMART_TAXA) + (HOTMART_FIXO * nPlano);
-    const afiliado = receita * AFILIADO_PCT;
+    // Comissão só na 1ª venda: conta como se todo assinante do período viesse de afiliado (pior caso)
+    const temAfiliado = AFILIADO_PLANOS.includes(p.id);
+    const afiliado = temAfiliado ? receita * AFILIADO_PCT : 0;
     const totalAss = Math.max(totalReal > 0 ? totalReal : n, 1);
     const fixosPeriodo = simModo==='anual' ? (CUSTOS_FIXOS.dominio + CUSTOS_FIXOS.marketing*12) : (CUSTOS_FIXOS.dominio/12 + CUSTOS_FIXOS.marketing);
     const dominioR = nPlano > 0 ? fixosPeriodo * (nPlano/totalAss) : 0;
@@ -1283,7 +1286,7 @@ window.fnvRenderSim = function() {
         <div style="display:flex;justify-content:space-between"><span style="color:var(--fg2)">Receita bruta</span><span style="font-weight:700">${brl(receita)}</span></div>
         <div style="height:1px;background:var(--border)"></div>
         <div style="display:flex;justify-content:space-between"><span style="color:var(--fg3)">Hotmart (9,9%+R$${HOTMART_FIXO})</span><span style="color:#f87171">- ${brl(hotmart)}</span></div>
-        <div style="display:flex;justify-content:space-between"><span style="color:var(--fg3)">Afiliado (5%)</span><span style="color:#f87171">- ${brl(afiliado)}</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--fg3)">${temAfiliado ? `Afiliado (${Math.round(AFILIADO_PCT*100)}%, só 1ª venda)` : 'Afiliado (sem programa)'}</span><span style="color:#f87171">- ${brl(afiliado)}</span></div>
         <div style="display:flex;justify-content:space-between"><span style="color:var(--fg3)">Imposto (${Math.round(IMPOSTO_PCT*100)}%)</span><span style="color:#f87171">- ${brl(imposto)}</span></div>
         <div style="display:flex;justify-content:space-between"><span style="color:var(--fg3)">Domínio + marketing (rateado)</span><span style="color:#f87171">- ${brl(dominioR)}</span></div>
         <div style="display:flex;justify-content:space-between"><span style="color:var(--fg3)">IA / Firebase / Hosting</span><span style="color:var(--green)">${brl(CUSTOS_FIXOS.iaFirebase)}</span></div>
