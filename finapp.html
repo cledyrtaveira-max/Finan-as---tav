@@ -1767,6 +1767,7 @@ body {
 .dhc-saldo-val { font-size: 32px; font-weight: 800; color: #fff; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; line-height: 1; font-family: 'JetBrains Mono', monospace }
 .dhc-saldo-val.negativo { color: #fca5a5 }
 /* Card 2 — Receita / Despesas / Dívidas */
+[data-pcard].pcard-off{display:none!important}
 .dhc-kpi-card {
   display: flex; gap: 0;
   background: var(--surface); border: 1px solid var(--border);
@@ -3394,14 +3395,19 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
           <div class="valor-ocultavel" id="dhc-saldo-acum" style="display:none;margin-top:8px;font-size:11px;color:rgba(255,255,255,0.72)"></div>
         </div>
 
+        <!-- Montar o painel: ligar e desligar cards (escolha salva por pessoa) -->
+        <div style="display:flex;justify-content:flex-end;margin:-4px 0 10px">
+          <button onclick="abrirMontarPainel()" id="btn-montar-painel" style="background:none;border:1px solid var(--border);color:var(--fg2);font-size:12px;border-radius:20px;padding:5px 12px;cursor:pointer">⚙️ Montar meu painel</button>
+        </div>
+
         <!-- Alerta vencidos -->
-        <div id="dhc-alerta-venc" style="display:none"></div>
+        <div data-pcard="avisos"><div id="dhc-alerta-venc" style="display:none"></div></div>
 
         <!-- Banner alertas de vencimento (próximos dias) -->
-        <div id="dash-notif-venc"></div>
+        <div id="dash-notif-venc" data-pcard="avisos"></div>
 
         <!-- Card 2: KPIs — Receita / Despesas / Dívidas -->
-        <div class="dhc-kpi-card">
+        <div class="dhc-kpi-card" data-pcard="resumo">
           <div class="dhc-kpi-item">
             <div class="dhc-kpi-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
             <div class="dhc-kpi-label">Receita</div>
@@ -3420,7 +3426,7 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
         </div>
 
         <!-- Card 3: Histórico 6 meses (colapsável) -->
-        <div class="dhc-hist-card">
+        <div class="dhc-hist-card" data-pcard="historico">
           <div class="dhc-hist-header" onclick="toggleHistorico()">
             <div class="dhc-hist-title">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><polyline points="1,10 4,6 7,8 10,3 13,5" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3434,7 +3440,7 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
         </div>
 
         <!-- Frase motivacional (compacta) -->
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;position:relative;margin-bottom:20px;display:flex;align-items:center;gap:12px">
+        <div data-pcard="frase" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;position:relative;margin-bottom:20px;display:flex;align-items:center;gap:12px">
           <span style="font-size:18px;flex-shrink:0">💡</span>
           <div style="flex:1;min-width:0">
             <div id="dash-frase" style="font-size:13px;font-style:italic;color:var(--fg1);line-height:1.4"></div>
@@ -3448,27 +3454,27 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
         </div>
 
         <!-- Alerta de contas vencidas / atrasadas -->
-        <div id="dash-atraso-card" style="margin-bottom:14px"></div>
+        <div id="dash-atraso-card" data-pcard="avisos" style="margin-bottom:14px"></div>
 
         <!-- Entrada de renda do mês -->
-        <div id="dash-renda-mes" style="margin-bottom:14px"></div>
+        <div id="dash-renda-mes" data-pcard="renda" style="margin-bottom:14px"></div>
 
         <!-- Lançamento rápido direto no Dashboard -->
-        <div id="dash-rapido" style="margin-bottom:16px"></div>
+        <div id="dash-rapido" data-pcard="rapido" style="margin-bottom:16px"></div>
 
         <!-- Alerta inteligente (semáforo) -->
         <div id="aviso-email" style="display:none;margin-bottom:16px"></div>
-        <div id="dash-alerta" style="margin-bottom:16px"></div>
+        <div id="dash-alerta" data-pcard="semaforo" style="margin-bottom:16px"></div>
         <!-- M43: aviso de dinheiro sobrando -->
-        <div id="dash-sobra" style="display:none;margin-bottom:16px"></div>
+        <div id="dash-sobra" data-pcard="sobra" style="display:none;margin-bottom:16px"></div>
         <!-- M44: jornada (sequência de dias e conquistas) -->
-        <div id="dash-jogo" style="margin-bottom:16px"></div>
+        <div id="dash-jogo" data-pcard="jornada" style="margin-bottom:16px"></div>
 
         <!-- Onboarding card (usuário novo sem lançamentos) -->
         <div id="dash-onboarding" style="display:none;margin-bottom:20px"></div>
 
         <!-- Banner de alertas de vencimento (preenchido por renderBannerVencimentos) -->
-        <div id="dash-notif-venc"></div>
+        <div id="dash-notif-venc" data-pcard="avisos"></div>
 
         <!-- M33 FIX: wrapper de 2 colunas para PC -->
         <div class="dash-pc-layout">
@@ -3477,38 +3483,41 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
           <div class="dash-col-main">
 
             <!-- KPI cards -->
-            <div class="kpi-row" id="dash-kpis"></div>
+            <div class="kpi-row" id="dash-kpis" data-pcard="indicadores"></div>
 
             <!-- Gastos por categoria -->
-            <div id="dash-categorias-wrap" style="margin-bottom:20px"></div>
+            <div id="dash-categorias-wrap" data-pcard="categorias" style="margin-bottom:20px"></div>
 
             <!-- Comprometimento -->
+            <div data-pcard="comprometimento">
             <div class="section-title" style="margin-top:20px">Comprometimento da renda</div>
             <div class="table-wrap" style="padding:16px 16px 12px" id="dash-barras"></div>
+            </div>
 
             <!-- Tendência: Previsto vs Real -->
-            <div id="dash-tendencia" style="margin-top:20px"></div>
+            <div id="dash-tendencia" data-pcard="tendencia" style="margin-top:20px"></div>
 
             <!-- Gráfico últimos 7 dias -->
-            <div id="dash-7dias-wrap" style="margin-bottom:14px"></div>
+            <div id="dash-7dias-wrap" data-pcard="dias7" style="margin-bottom:14px"></div>
 
             <!-- Resumo semanal -->
-            <div id="dash-semana-wrap" style="margin-bottom:4px"></div>
+            <div id="dash-semana-wrap" data-pcard="semana" style="margin-bottom:4px"></div>
 
             <!-- Alertas de categoria -->
-            <div id="dash-alertas-cat" style="margin-bottom:4px"></div>
+            <div id="dash-alertas-cat" data-pcard="alertascat" style="margin-bottom:4px"></div>
 
             <!-- Score de Saúde Financeira -->
-            <div id="dash-score-saude" style="margin-top:16px;margin-bottom:4px"></div>
+            <div id="dash-score-saude" data-pcard="score" style="margin-top:16px;margin-bottom:4px"></div>
 
             <!-- Botão exportar -->
-            <div style="margin-top:16px;margin-bottom:4px">
+            <div data-pcard="exportar" style="margin-top:16px;margin-bottom:4px">
               <button onclick="abrirModalExportarDash()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(79,127,255,0.08);border:1px solid rgba(79,127,255,0.2);color:var(--accent);border-radius:10px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s" onmouseover="this.style.background='rgba(79,127,255,0.15)'" onmouseout="this.style.background='rgba(79,127,255,0.08)'">
                 📤 Exportar relatório de <span id="btn-exp-label" style="text-decoration:underline;text-underline-offset:2px"></span>
               </button>
             </div>
 
             <!-- Lançamentos recentes -->
+            <div data-pcard="ultimos">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-top:20px;margin-bottom:6px">
               <div class="section-title" style="margin:0">Últimos lançamentos</div>
               <button onclick="limparHistorico()" style="background:rgba(255,80,80,0.08);border:1px solid rgba(255,80,80,0.25);color:var(--red);font-size:11px;border-radius:6px;padding:4px 10px;cursor:pointer">🗑 Limpar histórico</button>
@@ -3519,30 +3528,35 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
                 <tbody id="tbody-recentes"></tbody>
               </table>
             </div>
+            </div>
           </div><!-- /dash-col-main -->
 
           <!-- Coluna lateral (direita no PC, abaixo no mobile) -->
           <div class="dash-col-side">
 
             <!-- Saúde Financeira Familiar -->
-            <div class="fnv-so-familia" style="margin-top:0;margin-bottom:12px">
+            <div class="fnv-so-familia" data-pcard="saudefamilia" style="margin-top:0;margin-bottom:12px">
               <div class="section-title" style="margin-bottom:10px">❤️ Saúde financeira da família</div>
               <div id="dash-saude-familiar"></div>
             </div>
 
             <!-- Metas do mês -->
+            <div data-pcard="metas">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-top:20px;margin-bottom:10px">
               <div class="section-title" style="margin:0">🎯 Metas do mês</div>
               <button onclick="abrirModalMeta()" style="background:rgba(79,127,255,0.1);border:1px solid rgba(79,127,255,0.3);color:var(--accent);font-size:11px;border-radius:6px;padding:4px 10px;cursor:pointer">+ Nova meta</button>
             </div>
             <div id="dash-metas-wrap"></div>
+            </div>
 
             <!-- Termômetro de Paz Financeira -->
+            <div data-pcard="paz">
             <div style="margin-top:20px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between">
               <div class="section-title" style="margin:0">🕊️ Paz Financeira</div>
               <span id="paz-score-badge" style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;background:rgba(79,127,255,.1);color:var(--accent)">—</span>
             </div>
             <div id="dash-paz-financeira"></div>
+            </div>
 
           </div><!-- /dash-col-side -->
 
@@ -6793,7 +6807,115 @@ function renderSemaforoEKpis() {
   </div>`;
 }
 
+// ── Montar meu painel: cada pessoa liga e desliga os cards do Painel ──
+// A escolha fica em /users/{uid}/config/painel (da pessoa, mesmo dentro de uma família) e no aparelho.
+// Guarda só os cards desligados: card novo aparece ligado para todo mundo.
+const PAINEL_CARDS = [
+  { k: 'avisos',          nome: 'Avisos de contas vencidas e que vencem logo' },
+  { k: 'resumo',          nome: 'Receita, despesas e dívidas do mês' },
+  { k: 'historico',       nome: 'Saldo dos últimos 6 meses' },
+  { k: 'frase',           nome: 'Frase do dia' },
+  { k: 'renda',           nome: 'Quanto entrou esse mês' },
+  { k: 'rapido',          nome: 'Lançamento rápido' },
+  { k: 'semaforo',        nome: 'Semáforo do mês' },
+  { k: 'sobra',           nome: 'Dinheiro sobrando' },
+  { k: 'jornada',         nome: 'Jornada e conquistas' },
+  { k: 'indicadores',     nome: 'Indicadores do mês' },
+  { k: 'categorias',      nome: 'Gastos por categoria' },
+  { k: 'comprometimento', nome: 'Comprometimento da renda' },
+  { k: 'tendencia',       nome: 'Previsto e real' },
+  { k: 'dias7',           nome: 'Últimos 7 dias' },
+  { k: 'semana',          nome: 'Resumo da semana' },
+  { k: 'alertascat',      nome: 'Alertas de categoria' },
+  { k: 'score',           nome: 'Saúde financeira (nota)' },
+  { k: 'exportar',        nome: 'Botão de exportar relatório' },
+  { k: 'ultimos',         nome: 'Últimos lançamentos' },
+  { k: 'saudefamilia',    nome: 'Saúde financeira da família' },
+  { k: 'metas',           nome: 'Metas do mês' },
+  { k: 'paz',             nome: 'Paz Financeira' }
+];
+let _painelOcultos = null, _painelUid = null;
+function _painelChave() { return 'finvo_painel_' + (usuarioAtivo || 'anon'); }
+function _painelValidos(lista) {
+  const ks = PAINEL_CARDS.map(c => c.k);
+  return Array.isArray(lista) ? lista.filter(k => ks.includes(k)) : [];
+}
+function carregarPainelCards() {
+  const uid = usuarioAtivo || null;
+  if (_painelUid === uid && _painelOcultos) return;
+  _painelUid = uid;
+  _painelOcultos = [];
+  try { _painelOcultos = _painelValidos(JSON.parse(localStorage.getItem(_painelChave()) || '[]')); } catch(e) {}
+  if (!uid || typeof fbDb === 'undefined' || !fbDb) return;
+  fbDb.collection('users').doc(uid).collection('config').doc('painel').get().then(d => {
+    if (_painelUid !== uid || !d.exists) return;
+    _painelOcultos = _painelValidos((d.data() || {}).ocultos);
+    try { localStorage.setItem(_painelChave(), JSON.stringify(_painelOcultos)); } catch(e) {}
+    aplicarPainelCards(true);
+  }).catch(() => {});
+}
+function aplicarPainelCards(semCarregar) {
+  if (!semCarregar) carregarPainelCards();
+  const off = _painelOcultos || [];
+  document.querySelectorAll('#view-dashboard [data-pcard]').forEach(el => {
+    el.classList.toggle('pcard-off', off.includes(el.getAttribute('data-pcard')));
+  });
+}
+function salvarPainelCards() {
+  try { localStorage.setItem(_painelChave(), JSON.stringify(_painelOcultos || [])); } catch(e) {}
+  if (!usuarioAtivo || typeof fbDb === 'undefined' || !fbDb) return;
+  fbDb.collection('users').doc(usuarioAtivo).collection('config').doc('painel')
+    .set({ ocultos: _painelOcultos || [], atualizado: new Date().toISOString() })
+    .catch(() => { if (typeof mostrarToast === 'function') mostrarToast('Guardei neste aparelho. Salvo na conta quando a internet voltar.'); });
+}
+window.alternarCardPainel = function(k, ligado) {
+  carregarPainelCards();
+  const s = new Set(_painelOcultos || []);
+  if (ligado) s.delete(k); else s.add(k);
+  _painelOcultos = _painelValidos([...s]);
+  aplicarPainelCards(true);
+  salvarPainelCards();
+};
+window.mostrarTodosCardsPainel = function() {
+  _painelOcultos = [];
+  aplicarPainelCards(true);
+  salvarPainelCards();
+  abrirMontarPainel();
+};
+window.abrirMontarPainel = function() {
+  carregarPainelCards();
+  const off = _painelOcultos || [];
+  const emEmp = document.body.classList.contains('em-empresa');
+  let m = document.getElementById('modal-montar-painel');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'modal-montar-painel';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9500;display:flex;align-items:center;justify-content:center;padding:16px';
+    m.addEventListener('click', e => { if (e.target === m) m.style.display = 'none'; });
+    document.body.appendChild(m);
+  }
+  const linhas = PAINEL_CARDS.filter(c => !(emEmp && c.k === 'saudefamilia')).map(c => `
+    <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--border);cursor:pointer">
+      <span style="font-size:13px;color:var(--fg1)">${c.nome}</span>
+      <input type="checkbox" ${off.includes(c.k) ? '' : 'checked'} onchange="alternarCardPainel('${c.k}', this.checked)" style="width:20px;height:20px;accent-color:var(--accent);flex-shrink:0">
+    </label>`).join('');
+  m.innerHTML = `<div style="background:var(--surface);color:var(--fg1);border-radius:14px;max-width:440px;width:100%;max-height:85vh;display:flex;flex-direction:column;padding:18px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <div style="font-size:16px;font-weight:700">⚙️ Montar meu painel</div>
+      <button onclick="document.getElementById('modal-montar-painel').style.display='none'" style="background:none;border:none;color:var(--fg3);font-size:20px;cursor:pointer" aria-label="Fechar">×</button>
+    </div>
+    <div style="font-size:12px;color:var(--fg3);margin-bottom:8px">Desmarque o que não quer ver. Vale só para você e fica salvo na sua conta.</div>
+    <div style="overflow-y:auto;flex:1">${linhas}</div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn" onclick="mostrarTodosCardsPainel()" style="flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--fg2)">Mostrar tudo</button>
+      <button class="btn btn-primary" onclick="document.getElementById('modal-montar-painel').style.display='none'" style="flex:1">Pronto</button>
+    </div>
+  </div>`;
+  m.style.display = 'flex';
+};
+
 function renderDashboard() {
+  try { aplicarPainelCards(); } catch(e) {}
   // Esconder loading overlay assim que o dashboard começa a renderizar
   if (window._esconderLoadingOverlay) { window._esconderLoadingOverlay(); window._esconderLoadingOverlay = null; }
   const base = despesasEfetivas ? despesasEfetivas() : DESPESAS_BASE;
