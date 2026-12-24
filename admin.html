@@ -2389,9 +2389,10 @@ window.fnvFamiliasCarregar = async function() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.ok) { st.textContent = 'Não consegui carregar (' + (d.error || d.erro || r.status) + ').'; btn.disabled = false; return; }
     const nomePlano = { gratuito: 'Grátis', pro: 'Básico', familia: 'Família', premium: 'Premium', empresarial: 'Empresarial' };
+    const limiteMembros = { gratuito: 0, pro: 2, familia: 6, premium: 12, empresarial: 12 }; // igual ao app (LIMITES_FAMILIA)
     st.textContent = d.familias.length + ' família(s)';
     box.innerHTML = d.familias.map(f => `<div style="padding:9px 0;border-top:1px solid var(--border)">
-      <div style="font-size:13px"><strong>${esc(f.codigo)}</strong> · plano ${esc(nomePlano[f.plano] || f.plano)} · ${f.membros.length} membro(s)</div>
+      <div style="font-size:13px"><strong>${esc(f.codigo)}</strong> · plano ${esc(nomePlano[f.plano] || f.plano)} · ${f.membros.length}${limiteMembros[f.plano] != null ? ' de ' + limiteMembros[f.plano] : ''} membro(s)</div>
       ${f.membros.map(m => `<div style="font-size:12px;color:var(--fg2);margin-left:12px">${m.papel === 'titular' ? '👑' : '👤'} ${esc(m.nome)} · ${esc(m.email || 'sem e-mail')}${m.papel === 'titular' ? ' (titular)' : ''}</div>`).join('')}
     </div>`).join('') || '<div style="font-size:12px;color:var(--fg3)">Nenhuma família ainda.</div>';
   } catch (e) { st.textContent = 'Não consegui falar com o Worker.'; }
@@ -2477,7 +2478,7 @@ window.fnvVerifRodar = async function() {
   const semOrigem = us.filter(u => { const p = normPlano(u).startsWith('vitalicio') ? 'vitalicio' : planoBase(u); return (p === 'pro' || p === 'familia' || p === 'premium' || p === 'empresarial') && !u.origemPlano; });
   add(semOrigem.length ? 'aviso' : 'ok', 'Planos pagos sem origem registrada: ' + semOrigem.length, semOrigem.length ? 'São de antes da marcação. Aparecem em Teste/manual. Pessoas: ' + semOrigem.slice(0, 5).map(u => esc(u.email || u.id)).join(', ') : '');
   const estranhos = us.filter(u => u.plano && !['gratuito','free','pro','basico','familia','premium','empresarial'].includes(String(u.plano).toLowerCase()));
-  add(estranhos.length ? 'aviso' : 'ok', 'Planos com nome desconhecido: ' + estranhos.length, estranhos.length ? estranhos.slice(0, 5).map(u => esc(u.email || u.id) + ' = ' + esc(u.plano)).join(', ') : '', estranhos.length ? 'Na aba Usuários, abra a pessoa e escolha um plano válido (Gratuito, Básico, Família ou Premium).' : '');
+  add(estranhos.length ? 'aviso' : 'ok', 'Planos com nome desconhecido: ' + estranhos.length, estranhos.length ? estranhos.slice(0, 5).map(u => esc(u.email || u.id) + ' = ' + esc(u.plano)).join(', ') : '', estranhos.length ? 'Na aba Usuários, abra a pessoa e escolha um plano válido (Gratuito, Básico, Família, Premium ou Empresarial).' : '');
   const bloq = us.filter(u => u.bloqueado);
   add(bloq.length ? 'aviso' : 'ok', 'Contas bloqueadas: ' + bloq.length);
   // 4) Pendentes do Hotmart (mostra quem é e permite avisar ou zerar)
