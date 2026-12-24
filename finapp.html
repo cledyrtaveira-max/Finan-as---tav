@@ -5044,8 +5044,12 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v6.04'; // v6.04 tela de Afiliados com 6% só na 1ª venda no Família e no Premium (Básico sem afiliados) e botões de afiliação dos dois; v6.03 preços novos e plano Empresarial (tudo do Premium + espaço Empresa), pronto para o checkout da Hotmart; v6.02 espaço Empresa abre mais rápido (Gestão lê tudo de uma vez, reabre na hora, sincronização não é refeita ao abrir); campo de valor da Gestão lê 1.200 como mil e duzentos; v6.01 item fixo acrescentado (ex.: Spotify) ganha valor ao criar e botão ✏ para mudar o valor em Configurações e Lançamentos; sugestões aceitam PDF (cada página vira imagem, até 3 ao todo); v6.00 Detector de vazamentos não aponta como repetida a conta marcada Vencido (conta atrasada lançada agora); v5.99 três botões prontos no Filanzin (Destruidor de dívidas, Detector de vazamentos, Reserva no automático) com os dados do espaço aberto; IA do chat conta saída com categoria Dívida como dívida; v5.98 entradas só contam no saldo quando marcadas como Recebido; v5.97 Gráficos e conquistas sem os meses antes do primeiro lançamento; setas vs mês anterior com a mesma regra de renda; v5.96 saídas com categoria Dívida contam como dívida (Painel, Dívidas, Estratégia); alerta de vencidas sem contas apagadas; semáforo e sobra mostram o que fica se pagar tudo; setas vs mês anterior voltam; meses sem lançamento ficam sem dados; v5.95 todos os cartões benefício com valor entram como renda; Recebido do cartão vale no Painel; saldo só desconta o que está marcado Pago; filtro Vencidos e total a pagar; v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v6.04'; // v6.04 espaço Empresa: saldo em caixa hoje e previsto no fim do mês, saldo dia a dia, clientes e fornecedores, retirada do dono fora do resultado, termômetro e DAS do MEI, repetir e editar lançamento, pago e recebido no mês; tela de Afiliados com 6% só na 1ª venda no Família e no Premium (Básico sem afiliados) e botões de afiliação dos dois; v6.03 preços novos e plano Empresarial (tudo do Premium + espaço Empresa), pronto para o checkout da Hotmart; v6.02 espaço Empresa abre mais rápido (Gestão lê tudo de uma vez, reabre na hora, sincronização não é refeita ao abrir); campo de valor da Gestão lê 1.200 como mil e duzentos; v6.01 item fixo acrescentado (ex.: Spotify) ganha valor ao criar e botão ✏ para mudar o valor em Configurações e Lançamentos; sugestões aceitam PDF (cada página vira imagem, até 3 ao todo); v6.00 Detector de vazamentos não aponta como repetida a conta marcada Vencido (conta atrasada lançada agora); v5.99 três botões prontos no Filanzin (Destruidor de dívidas, Detector de vazamentos, Reserva no automático) com os dados do espaço aberto; IA do chat conta saída com categoria Dívida como dívida; v5.98 entradas só contam no saldo quando marcadas como Recebido; v5.97 Gráficos e conquistas sem os meses antes do primeiro lançamento; setas vs mês anterior com a mesma regra de renda; v5.96 saídas com categoria Dívida contam como dívida (Painel, Dívidas, Estratégia); alerta de vencidas sem contas apagadas; semáforo e sobra mostram o que fica se pagar tudo; setas vs mês anterior voltam; meses sem lançamento ficam sem dados; v5.95 todos os cartões benefício com valor entram como renda; Recebido do cartão vale no Painel; saldo só desconta o que está marcado Pago; filtro Vencidos e total a pagar; v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
+  '🏢 Empresa: o Resumo mostra quanto a empresa tem hoje e quanto vai ter no fim do mês, e avisa o dia em que o caixa ficaria negativo.',
+  '🤝 Empresa: veja quanto cada cliente ainda deve e quanto falta pagar a cada fornecedor.',
+  '🔁 Empresa: conta que se repete (aluguel, DAS, pró-labore) é lançada para vários meses de uma vez, e qualquer lançamento pode ser editado.',
+  '🧾 MEI: termômetro do faturamento do ano contra o teto e o DAS dos próximos 12 meses na agenda.',
   '💸 A tela de Afiliados mostra a comissão certa: 6% na primeira venda, no Família e no Premium.',
 ];
 
@@ -15336,13 +15340,14 @@ window.aceitarConviteFamilia = async function() {
   const PERFIL_TIPOS = [['mei', '🧾 MEI', 'Faturamento até o limite do MEI, paga o DAS todo mês'], ['autonomo', '🧑‍🔧 Autônomo', 'Trabalha por conta própria, com ou sem CNPJ'], ['empresa', '🏢 Empresa', 'ME, EPP ou maior, com sócios e equipe']];
   const PERFIL_RAMOS = [['comercio', '🛍 Comércio'], ['servicos', '💼 Serviços'], ['obra', '🏗 Obra ou indústria'], ['outro', '✨ Outro']];
   function catsPerfil(pf) {
-    if (!pf) return { rec: ['Receita'], desp: CATS_DESP };
+    if (!pf) return { rec: ['Receita'], desp: CATS_DESP.concat(['Retirada do dono']) };
     const rec = pf.ramo === 'comercio' ? ['Vendas', 'Serviços prestados', 'Outras receitas'] : pf.ramo === 'outro' ? ['Vendas', 'Serviços prestados', 'Outras receitas'] : ['Serviços prestados', 'Vendas', 'Outras receitas'];
     const d = [];
     if (pf.ramo === 'comercio' || pf.ramo === 'obra' || pf.ramo === 'outro') d.push('Fornecedores');
     if (pf.ramo === 'obra') d.push('Materiais', 'Terceiros');
     d.push('Impostos');
     if (pf.tipo !== 'autonomo') d.push('Pró-labore');
+    d.push('Retirada do dono');
     if (pf.tipo === 'empresa') d.push('Folha');
     d.push('Aluguel do ponto', 'Taxas de maquininha', 'Energia', 'Água', 'Internet e telefone');
     if (pf.ramo === 'obra' || pf.ramo === 'servicos') d.push('Combustível');
@@ -15350,7 +15355,7 @@ window.aceitarConviteFamilia = async function() {
     return { rec, desp: d.filter((x, i) => d.indexOf(x) === i) };
   }
   const rotuloCat = (c, pf) => c === 'Impostos' ? (pf && pf.tipo === 'mei' ? 'Impostos (DAS do MEI)' : pf && pf.tipo === 'autonomo' ? 'Impostos (ISS, INSS, carnê-leão)' : 'Impostos (DAS, ISS, ICMS)') : c;
-  const G = { notas: [], centros: ['Sede'], aliq: 0, perfil: null, mes: new Date().getMonth(), ano: new Date().getFullYear(), pode: false, aba: 'resumo', tipo: 'emitida', dia: '', pularPerfil: false, pf: { tipo: '', ramo: '' } };
+  const G = { notas: [], centros: ['Sede'], aliq: 0, perfil: null, mes: new Date().getMonth(), ano: new Date().getFullYear(), pode: false, aba: 'resumo', tipo: 'emitida', dia: '', pularPerfil: false, pf: { tipo: '', ramo: '' }, caixa: null, tetoMei: 81000, editId: '' };
   window._gestaoDebug = G;
 
   function somaMes(l, mes, ano) { // competência = data de emissão
@@ -15361,10 +15366,13 @@ window.aceitarConviteFamilia = async function() {
   window.gestaoCalcular = function(notas, mes, ano, hoje) {
     const m = somaMes(notas, mes, ano);
     const receitas = m.filter(ehReceita).reduce((s, n) => s + n.valor, 0);
-    const custos = m.filter(n => !ehReceita(n)).reduce((s, n) => s + n.valor, 0);
+    // v6.04 retirada do dono não é custo do negócio: sai do caixa, mas não diminui o resultado
+    const ehRetirada = n => !ehReceita(n) && n.cat === 'Retirada do dono';
+    const custos = m.filter(n => !ehReceita(n) && !ehRetirada(n)).reduce((s, n) => s + n.valor, 0);
+    const retiradas = m.filter(ehRetirada).reduce((s, n) => s + n.valor, 0);
     const impostos = m.filter(n => !ehReceita(n) && n.cat === 'Impostos').reduce((s, n) => s + n.valor, 0);
     const porCentro = {};
-    m.forEach(n => { const c = n.centro || 'Sem centro'; (porCentro[c] = porCentro[c] || { r: 0, c: 0 }); if (ehReceita(n)) porCentro[c].r += n.valor; else porCentro[c].c += n.valor; });
+    m.forEach(n => { if (ehRetirada(n)) return; const c = n.centro || 'Sem centro'; (porCentro[c] = porCentro[c] || { r: 0, c: 0 }); if (ehReceita(n)) porCentro[c].r += n.valor; else porCentro[c].c += n.valor; });
     const abertas = notas.filter(n => !n.pago);
     const h = new Date((hoje || hojeISO()) + 'T12:00:00');
     const faixa = { atrasado: [0, 0], d30: [0, 0], d60: [0, 0], d90: [0, 0] }; // [entra, sai]
@@ -15373,7 +15381,46 @@ window.aceitarConviteFamilia = async function() {
       const k = dias < 0 ? 'atrasado' : dias <= 30 ? 'd30' : dias <= 60 ? 'd60' : dias <= 90 ? 'd90' : null;
       if (k) faixa[k][ehReceita(n) ? 0 : 1] += n.valor;
     });
-    return { receitas, custos, resultado: receitas - custos, margem: receitas ? (receitas - custos) / receitas * 100 : 0, impostos, porCentro, faixa };
+    return { receitas, custos, resultado: receitas - custos, margem: receitas ? (receitas - custos) / receitas * 100 : 0, impostos, porCentro, faixa, retiradas };
+  };
+  // v6.04 dinheiro da empresa: saldo informado no fim de um dia + o que foi pago e recebido depois dele
+  window.gestaoCaixa = function(notas, caixa, hoje) {
+    if (!caixa || !caixa.data || !isFinite(Number(caixa.valor))) return null;
+    const h = hoje || hojeISO();
+    let atual = Number(caixa.valor);
+    notas.forEach(n => { if (!n.pago) return; const d = String(n.pagoEm || n.venc || n.emissao || ''); if (d > caixa.data && d <= h) atual += ehReceita(n) ? n.valor : -n.valor; });
+    const dt = new Date(h + 'T12:00:00'); const fimMes = iso(new Date(dt.getFullYear(), dt.getMonth() + 1, 0));
+    const abertas = notas.filter(n => !n.pago);
+    const dia = n => { const v = String(n.venc || n.emissao || h); return v < h ? h : v; }; // atrasada conta para hoje
+    const ate = lim => abertas.filter(n => dia(n) <= lim).reduce((t, n) => t + (ehReceita(n) ? n.valor : -n.valor), 0);
+    const previstoFimMes = atual + ate(fimMes);
+    const dias = []; let saldo = atual, negativoEm = '';
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(dt); d.setDate(d.getDate() + i); const k = iso(d);
+      const mov = abertas.filter(n => dia(n) === k).reduce((t, n) => t + (ehReceita(n) ? n.valor : -n.valor), 0);
+      saldo += mov; if (mov) dias.push({ dia: k, mov, saldo });
+      if (!negativoEm && saldo < 0) negativoEm = k;
+    }
+    return { atual, previstoFimMes, fimMes, dias, negativoEm };
+  };
+  // v6.04 por cliente e fornecedor: quanto cada um ainda deve ou recebe e o total do ano
+  window.gestaoPessoas = function(notas, ano) {
+    const por = {};
+    notas.forEach(n => {
+      const nome = String(n.parte || '').trim(); if (!nome) return;
+      const k = nome.toLowerCase(); const p = por[k] = por[k] || { nome, receber: 0, pagar: 0, anoRec: 0, anoPag: 0, qtd: 0 };
+      p.qtd++;
+      if (!n.pago) { if (ehReceita(n)) p.receber += n.valor; else p.pagar += n.valor; }
+      if (String(n.emissao || '').startsWith(ano + '-')) { if (ehReceita(n)) p.anoRec += n.valor; else p.anoPag += n.valor; }
+    });
+    return Object.values(por);
+  };
+  // v6.04 cria as cópias de um lançamento que se repete todo mês (mesmo dia; meses curtos usam o último dia)
+  window.gestaoRepetir = function(n, meses) {
+    const somaMes = (d, k) => { if (!d) return d; const [a, m, dd] = d.split('-').map(Number); const ult = new Date(a, m - 1 + k + 1, 0).getDate(); return iso(new Date(a, m - 1 + k, Math.min(dd, ult), 12)); };
+    const out = [];
+    for (let k = 0; k < Math.max(1, Math.min(24, meses | 0)); k++) out.push(Object.assign({}, n, { emissao: somaMes(n.emissao, k), venc: somaMes(n.venc, k), numero: k ? '' : n.numero }));
+    return out;
   };
   window.gestaoLerNFeXML = function(txt) {
     const d = new DOMParser().parseFromString(txt, 'text/xml');
@@ -15417,11 +15464,12 @@ window.aceitarConviteFamilia = async function() {
     if (soSe && !soSe()) return false; // algo foi salvo enquanto a leitura corria: fica o que está na tela
     try { const papel = e && e.exists && e.data().papeis ? e.data().papeis[usuarioAtivo] : null; G.pode = papel === 'dono' || papel === 'operador'; } catch (x) { G.pode = false; }
     G.notas = []; if (sn) sn.forEach(d => G.notas.push(Object.assign({ id: d.id }, d.data())));
-    try { if (c && c.exists) { const x = c.data(); G.centros = x.centros && x.centros.length ? x.centros : ['Sede']; G.aliq = Number(x.aliquota) || 0; G.perfil = x.perfil && x.perfil.tipo ? x.perfil : null; } } catch (x) {}
+    try { if (c && c.exists) { const x = c.data(); G.centros = x.centros && x.centros.length ? x.centros : ['Sede']; G.aliq = Number(x.aliquota) || 0; G.perfil = x.perfil && x.perfil.tipo ? x.perfil : null; G.caixa = x.caixa && x.caixa.data ? x.caixa : null; G.tetoMei = Number(x.tetoMei) > 0 ? Number(x.tetoMei) : 81000; } } catch (x) {}
     G.carregadoDe = emp;
     return true;
   }
-  async function salvarCfg() { G.gen = (G.gen || 0) + 1; try { const o = { centros: G.centros, aliquota: G.aliq }; if (G.perfil) o.perfil = G.perfil; await userCol('empconfig').doc('geral').set(o); } catch (x) { mostrarToast('Não consegui salvar agora.', 'error'); } }
+  function cfgObj() { const o = { centros: G.centros, aliquota: G.aliq }; if (G.perfil) o.perfil = G.perfil; if (G.caixa) o.caixa = G.caixa; if (G.tetoMei !== 81000) o.tetoMei = G.tetoMei; return o; }
+  async function salvarCfg() { G.gen = (G.gen || 0) + 1; try { await userCol('empconfig').doc('geral').set(cfgObj()); } catch (x) { mostrarToast('Não consegui salvar agora.', 'error'); } }
   async function salvarNota(n) {
     G.gen = (G.gen || 0) + 1;
     const ref = n.id ? col().doc(n.id) : col().doc(); const o = Object.assign({}, n); delete o.id;
@@ -15471,8 +15519,8 @@ window.aceitarConviteFamilia = async function() {
     const abas = [['resumo', '📊', 'Resumo'], ['contas', '📅', 'Contas'], ['notas', '➕', 'Lançar'], ['relat', '📈', 'Relatórios'], ['mais', '☰', 'Mais']];
     let h = '';
     if (!G.pode) h += '<div class="gm-sub" style="margin-bottom:6px">Você tem acesso de consulta: pode ver tudo, mas não alterar.</div>';
-    h += guia || G.aba === 'perfil' ? vPerfil() : G.aba === 'resumo' ? vResumo() : G.aba === 'contas' ? vContas() : G.aba === 'notas' ? vNotas() : G.aba === 'relat' ? vRelat() : G.aba === 'centros' ? vCentros() : vMais();
-    if (!guia) h += '<nav class="gm-bar">' + abas.map(a => '<button class="gm-bi' + (G.aba === a[0] || (a[0] === 'mais' && (G.aba === 'centros' || G.aba === 'perfil')) ? ' on' : '') + '" data-aba="' + a[0] + '"><span>' + a[1] + '</span>' + a[2] + '</button>').join('') + '</nav>';
+    h += guia || G.aba === 'perfil' ? vPerfil() : G.aba === 'resumo' ? vResumo() : G.aba === 'contas' ? vContas() : G.aba === 'notas' ? vNotas() : G.aba === 'relat' ? vRelat() : G.aba === 'centros' ? vCentros() : G.aba === 'pessoas' ? vPessoas() : vMais();
+    if (!guia) h += '<nav class="gm-bar">' + abas.map(a => '<button class="gm-bi' + (G.aba === a[0] || (a[0] === 'mais' && (G.aba === 'centros' || G.aba === 'perfil' || G.aba === 'pessoas')) ? ' on' : '') + '" data-aba="' + a[0] + '"><span>' + a[1] + '</span>' + a[2] + '</button>').join('') + '</nav>';
     c.innerHTML = h; c.style.color = 'var(--fg1)';
     c.querySelectorAll('[data-aba]').forEach(b => b.addEventListener('click', () => { G.aba = b.getAttribute('data-aba'); G.dia = ''; desenhar(); const bx = c.closest('.gm-box'); if (bx) bx.scrollTop = 0; }));
     ligar(c);
@@ -15489,6 +15537,8 @@ window.aceitarConviteFamilia = async function() {
   function vMais() {
     let h = '<div class="gm-h" style="margin-top:4px">Mais opções</div>';
     const it = (id, ico, t, sub) => '<button class="gm-row" id="' + id + '" style="width:100%;background:transparent;border:0;border-bottom:1px solid var(--border);color:var(--fg1);cursor:pointer;text-align:left;font:inherit"><span>' + ico + ' <b>' + t + '</b><br><span class="gm-sub">' + sub + '</span></span><span>›</span></button>';
+    h += it('gm-m-pessoas', '🤝', 'Clientes e fornecedores', 'Quem ainda deve para a empresa e a quem ela deve');
+    h += it('gm-m-caixa', '💰', 'Saldo em caixa e bancos', G.caixa ? 'Informado em ' + G.caixa.data.split('-').reverse().join('/') : 'Informe quanto a empresa tem hoje');
     h += it('gm-m-centros', '🏗', 'Centros de custo', 'Separe o resultado por obra, loja, veículo ou setor');
     if (G.pode) h += it('gm-m-perfil', '🧭', 'Tipo do negócio', G.perfil ? (PERFIL_TIPOS.find(t => t[0] === G.perfil.tipo) || ['', ''])[1] + ' · ' + (PERFIL_RAMOS.find(t => t[0] === G.perfil.ramo) || ['', ''])[1] : 'Escolha MEI, autônomo ou empresa');
     h += it('gm-m-planilha', '📋', 'Planilha completa', 'Lançamentos, mês a mês e gráficos da empresa');
@@ -15518,9 +15568,34 @@ window.aceitarConviteFamilia = async function() {
     return h;
   }
   function nav() { return '<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><button class="btn btn-ghost" data-mes="-1">◀</button><b style="flex:1;text-align:center">' + MESES_G[G.mes] + ' de ' + G.ano + '</b><button class="btn btn-ghost" data-mes="1">▶</button></div>'; }
+  function blocoCaixa() {
+    const cx = G.caixaEditar ? null : gestaoCaixa(G.notas, G.caixa);
+    if (!cx) return '<div class="gm-kpi" style="margin:4px 0 10px;padding:12px"><b>💰 Quanto a empresa tem hoje?</b><div class="gm-sub" style="margin:4px 0 8px">Informe o total em caixa e nos bancos. Daí em diante o app soma o que você marca como recebido e pago e mostra o saldo previsto até o fim do mês.</div>' +
+      (G.pode ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><input class="gm-in" id="gm-cx-val" inputmode="decimal" placeholder="Ex.: 3.500,00" value="' + (G.caixaEditar && G.caixa ? String(gestaoCaixa(G.notas, G.caixa).atual.toFixed(2)).replace('.', ',') : '') + '" style="flex:1"><button class="btn btn-primary" id="gm-cx-ok">Salvar</button>' + (G.caixaEditar ? '<button class="btn btn-ghost" id="gm-cx-x">Cancelar</button>' : '') + '</div><div class="gm-sub" style="margin-top:4px">Some o dinheiro do caixa, das contas do banco e o que já caiu da maquininha, no fim de hoje.</div>' : '<div class="gm-sub">Peça para um sócio informar.</div>') + '</div>';
+    const fm = cx.fimMes.split('-').reverse().slice(0, 2).join('/');
+    let h = '<div class="gm-tot"><div class="gm-kpi"><span class="gm-sub">💰 Em caixa e bancos hoje</span><b style="color:' + (cx.atual < 0 ? '#ef4444' : 'var(--fg1)') + '">' + brl(cx.atual) + '</b></div><div class="gm-kpi"><span class="gm-sub">Previsto em ' + fm + ' (fim do mês)</span><b style="color:' + (cx.previstoFimMes < 0 ? '#ef4444' : '#22c55e') + '">' + brl(cx.previstoFimMes) + '</b></div></div>';
+    if (G.pode) h += '<div style="text-align:right;margin:-4px 0 4px"><a href="#" id="gm-cx-edit" class="gm-sub" style="color:var(--accent)">Corrigir o saldo de hoje</a></div>';
+    h += cx.negativoEm ? '<div class="gm-row" style="color:#ef4444"><span>⚠️ Com as contas em aberto, o caixa fica negativo em <b>' + cx.negativoEm.split('-').reverse().join('/') + '</b>.</span></div>' : '<div class="gm-sub" style="margin-bottom:6px">Nos próximos 30 dias o caixa não fica negativo com as contas lançadas.</div>';
+    if (cx.dias.length) h += '<details style="margin:0 0 8px"><summary class="gm-sub" style="cursor:pointer">Saldo dia a dia (próximos 30 dias)</summary>' + cx.dias.map(d => '<div class="gm-row"><span>' + d.dia.split('-').reverse().slice(0, 2).join('/') + ' <span class="gm-sub">' + (d.mov > 0 ? '+ ' : '− ') + brl(Math.abs(d.mov)) + '</span></span><b style="color:' + (d.saldo < 0 ? '#ef4444' : 'var(--fg1)') + '">' + brl(d.saldo) + '</b></div>').join('') + '</details>';
+    return h;
+  }
+  function blocoMei() {
+    if (!G.perfil || G.perfil.tipo !== 'mei') return '';
+    const ano = new Date().getFullYear(); const fat = G.notas.filter(n => ehReceita(n) && String(n.emissao || '').startsWith(ano + '-')).reduce((t, n) => t + n.valor, 0);
+    const pc = G.tetoMei ? fat / G.tetoMei * 100 : 0; const cor = pc >= 100 ? '#ef4444' : pc >= 80 ? '#f59e0b' : '#22c55e';
+    let h = '<div class="gm-h">Termômetro do MEI em ' + ano + '</div><div class="gm-row" style="flex-wrap:nowrap"><span style="flex:1;min-width:0">Faturado ' + brl(fat) + ' de ' + brl(G.tetoMei) + '<div style="height:7px;border-radius:4px;background:var(--surface2);margin-top:5px"><div style="height:7px;border-radius:4px;background:' + cor + ';width:' + Math.min(100, Math.round(pc)) + '%"></div></div></span><b style="color:' + cor + '">' + Math.round(pc) + '%</b></div>';
+    if (pc >= 100) h += '<div class="gm-sub" style="color:#ef4444">Passou do teto do MEI. Fale com o contador sobre o desenquadramento.</div>';
+    else if (pc >= 80) h += '<div class="gm-sub" style="color:#f59e0b">Já passou de 80% do teto. Vale conversar com o contador antes de chegar a 100%.</div>';
+    if (G.pode) h += '<div class="gm-sub" style="margin-top:4px">Teto usado: <input class="gm-in" id="gm-teto" inputmode="decimal" value="' + String(G.tetoMei).replace('.', ',') + '" style="width:110px"> (R$ 81.000 hoje; se a lei mudar, troque aqui)</div>';
+    const mesAtual = hojeISO().slice(0, 7); const temDas = G.notas.some(n => !ehReceita(n) && n.cat === 'Impostos' && String(n.venc || n.emissao || '').startsWith(mesAtual));
+    if (!temDas) h += '<div class="gm-kpi" style="margin-top:8px;padding:10px"><b>🧾 DAS deste mês ainda não lançado</b><div class="gm-sub" style="margin:3px 0 6px">O DAS do MEI vence todo dia 20. Lance os próximos 12 meses e eles aparecem na agenda de Contas.</div>' + (G.pode ? '<div style="display:flex;gap:8px"><input class="gm-in" id="gm-das-val" inputmode="decimal" placeholder="Valor do DAS (R$)" style="flex:1"><button class="btn btn-primary" id="gm-das-ok">Lançar 12 meses</button></div>' : '') + '</div>';
+    return h;
+  }
   function vResumo() {
     const r = gestaoCalcular(G.notas, G.mes, G.ano); const f = r.faixa; const est = r.receitas * G.aliq / 100;
-    let h = nav() + '<div class="gm-kpis"><div class="gm-kpi"><span class="gm-sub">Receitas (notas emitidas)</span><b style="color:#22c55e">' + brl(r.receitas) + '</b></div><div class="gm-kpi"><span class="gm-sub">Custos e despesas</span><b style="color:#ef4444">' + brl(r.custos) + '</b></div><div class="gm-kpi"><span class="gm-sub">Resultado do mês</span><b style="color:' + (r.resultado >= 0 ? '#22c55e' : '#ef4444') + '">' + brl(r.resultado) + '</b><span class="gm-sub">margem ' + r.margem.toFixed(1).replace('.', ',') + '%</span></div></div>';
+    let h = blocoCaixa() + nav() + '<div class="gm-kpis"><div class="gm-kpi"><span class="gm-sub">Receitas (notas emitidas)</span><b style="color:#22c55e">' + brl(r.receitas) + '</b></div><div class="gm-kpi"><span class="gm-sub">Custos e despesas</span><b style="color:#ef4444">' + brl(r.custos) + '</b></div><div class="gm-kpi"><span class="gm-sub">Resultado do mês</span><b style="color:' + (r.resultado >= 0 ? '#22c55e' : '#ef4444') + '">' + brl(r.resultado) + '</b><span class="gm-sub">margem ' + r.margem.toFixed(1).replace('.', ',') + '%</span></div></div>';
+    if (r.retiradas) h += '<div class="gm-row"><span>Retiradas do dono no mês <span class="gm-sub">(saem do caixa, não do resultado)</span></span><b>' + brl(r.retiradas) + '</b></div>';
+    h += blocoMei();
     h += '<div class="gm-h">Fluxo de caixa (o que ainda vai entrar e sair)</div>';
     [['atrasado', 'Atrasado'], ['d30', 'Próximos 30 dias'], ['d60', '31 a 60 dias'], ['d90', '61 a 90 dias']].forEach(x => {
       const e = f[x[0]][0], sd = f[x[0]][1];
@@ -15532,7 +15607,7 @@ window.aceitarConviteFamilia = async function() {
     const ks = Object.keys(r.porCentro);
     h += ks.length ? ks.map(k => '<div class="gm-row"><span>' + esc(k) + '</span><span><span style="color:#22c55e">' + brl(r.porCentro[k].r) + '</span> / <span style="color:#ef4444">' + brl(r.porCentro[k].c) + '</span> = <b>' + brl(r.porCentro[k].r - r.porCentro[k].c) + '</b></span></div>').join('') : '<div class="gm-sub">Sem lançamentos neste mês.</div>';
     h += '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" id="gm-socio">💬 Resumo para o sócio</button><button class="btn btn-ghost" id="gm-csv">📤 Para o contador (CSV)</button></div>';
-    if (!G.notas.length) h = '<div class="gm-kpi" style="margin:4px 0 10px;padding:14px"><b style="font-size:15px">Comece pelo primeiro lançamento</b><div class="gm-sub" style="margin:4px 0 10px">Aqui aparecem as receitas, os custos e o resultado do mês. Lance uma nota emitida, uma nota de fornecedor ou uma despesa, ou escreva uma frase como "fornecedor sexta 500".</div>' + (G.pode ? '<button class="btn btn-primary" data-aba="notas">➕ Lançar agora</button>' : '') + '</div>' + h;
+    if (!G.notas.length) h = blocoCaixa() + blocoMei() + '<div class="gm-kpi" style="margin:4px 0 10px;padding:14px"><b style="font-size:15px">Comece pelo primeiro lançamento</b><div class="gm-sub" style="margin:4px 0 10px">Aqui aparecem as receitas, os custos e o resultado do mês. Lance uma nota emitida, uma nota de fornecedor ou uma despesa, ou escreva uma frase como "fornecedor sexta 500".</div>' + (G.pode ? '<button class="btn btn-primary" data-aba="notas">➕ Lançar agora</button>' : '') + '</div>' + h;
     return h;
   }
   // v5.86 resumo do mês em texto, para mandar ao sócio ou ao contador (só lê os números que já aparecem na tela)
@@ -15544,7 +15619,8 @@ window.aceitarConviteFamilia = async function() {
     const top = Object.keys(porCat).sort((a, b) => porCat[b] - porCat[a]).slice(0, 3);
     const nome = (window.__ESPACO && window.__ESPACO.nome) || 'Empresa';
     let t = '📊 ' + nome + ' · ' + MESES_G[G.mes] + ' de ' + G.ano + '\n\n';
-    t += 'Receitas: ' + brl(r.receitas) + '\nCustos e despesas: ' + brl(r.custos) + '\nResultado: ' + brl(r.resultado) + (r.receitas ? ' (margem ' + r.margem.toFixed(1).replace('.', ',') + '%)' : '') + '\n\n';
+    t += 'Receitas: ' + brl(r.receitas) + '\nCustos e despesas: ' + brl(r.custos) + '\nResultado: ' + brl(r.resultado) + (r.receitas ? ' (margem ' + r.margem.toFixed(1).replace('.', ',') + '%)' : '') + '\n' + (r.retiradas ? 'Retiradas do dono: ' + brl(r.retiradas) + '\n' : '') + '\n';
+    const cx = gestaoCaixa(G.notas, G.caixa); if (cx) t += 'Em caixa hoje: ' + brl(cx.atual) + '\nPrevisto no fim do mês: ' + brl(cx.previstoFimMes) + '\n\n';
     t += 'Falta receber no mês: ' + brl(fr) + '\nFalta pagar no mês: ' + brl(fp) + '\n';
     if (r.faixa.atrasado[0] || r.faixa.atrasado[1]) t += 'Em atraso: entra ' + brl(r.faixa.atrasado[0]) + ', sai ' + brl(r.faixa.atrasado[1]) + '\n';
     if (top.length) t += '\nMaiores gastos: ' + top.map(c => c + ' ' + brl(porCat[c])).join(', ') + '\n';
@@ -15559,7 +15635,7 @@ window.aceitarConviteFamilia = async function() {
   function linhaConta(n) {
     const rec = ehReceita(n); const atras = !n.pago && (n.venc || n.emissao) < hojeISO();
     return '<div class="gm-row"><span style="min-width:0"><b>' + (rec ? '⬆ ' : '⬇ ') + esc(n.parte || n.cat || 'Sem nome') + '</b> <span class="gm-sub">' + (n.numero ? 'NF ' + esc(n.numero) + ' · ' : '') + 'vence ' + esc((n.venc || n.emissao || '').split('-').reverse().join('/')) + (n.centro ? ' · ' + esc(n.centro) : '') + (atras ? ' · <b style="color:#ef4444">atrasada</b>' : '') + '</span></span><span><b style="color:' + (rec ? '#22c55e' : '#ef4444') + '">' + brl(n.valor) + '</b> ' +
-      (G.pode ? '<button class="btn btn-ghost" data-pago="' + esc(n.id) + '">' + (n.pago ? 'Reabrir' : (rec ? 'Recebi' : 'Paguei')) + '</button><button class="btn btn-ghost" data-del="' + esc(n.id) + '" style="color:#ef4444">✕</button>' : '') + '</span></div>';
+      (G.pode ? '<button class="btn btn-ghost" data-pago="' + esc(n.id) + '">' + (n.pago ? 'Reabrir' : (rec ? 'Recebi' : 'Paguei')) + '</button><button class="btn btn-ghost" data-edit="' + esc(n.id) + '" title="Editar">✏</button><button class="btn btn-ghost" data-del="' + esc(n.id) + '" style="color:#ef4444">✕</button>' : '') + '</span></div>';
   }
   function vContas() {
     // v5.85 agenda do mês: em cima, quanto falta pagar e receber no mês; no calendário, o que vence em cada dia
@@ -15593,27 +15669,47 @@ window.aceitarConviteFamilia = async function() {
     const rec = ab.filter(ehReceita), pag = ab.filter(n => !ehReceita(n));
     const tot = l => brl(l.reduce((s, n) => s + n.valor, 0));
     const vazio = '<div class="gm-sub">Nada em aberto.' + (G.pode ? ' <a href="#" data-aba="notas" style="color:var(--accent)">Lançar uma conta</a>' : '') + '</div>';
+    const pre = G.ano + '-' + String(G.mes + 1).padStart(2, '0');
+    const feitos = G.notas.filter(n => n.pago && String(n.pagoEm || n.venc || n.emissao || '').startsWith(pre));
     return '<div class="gm-h">A receber · ' + tot(rec) + '</div>' + (rec.map(linhaConta).join('') || vazio) +
-      '<div class="gm-h">A pagar · ' + tot(pag) + '</div>' + (pag.map(linhaConta).join('') || vazio);
+      '<div class="gm-h">A pagar · ' + tot(pag) + '</div>' + (pag.map(linhaConta).join('') || vazio) +
+      '<div class="gm-h">Já recebido e pago em ' + MESES_G[G.mes] + '</div>' + (feitos.length ? '<div class="gm-sub">Recebido ' + tot(feitos.filter(ehReceita)) + ' · pago ' + tot(feitos.filter(n => !ehReceita(n))) + '</div>' + feitos.map(linhaConta).join('') : '<div class="gm-sub">Nada marcado como recebido ou pago neste mês.</div>') +
+      '<div style="margin-top:10px"><a href="#" data-aba="pessoas" style="color:var(--accent)">🤝 Ver por cliente e fornecedor</a></div>';
   }
   function vNotas() {
     if (!G.pode) return '<div class="gm-sub">Só sócios e financeiro podem lançar.</div>';
     const cs = G.centros.map(x => '<option>' + esc(x) + '</option>').join('');
+    if (G.editId) return '<div class="gm-h" style="margin-top:4px">✏ Editar lançamento</div>' + vNotasForm();
     return '<div class="gm-h" style="margin-top:4px">⚡ Lançar por frase</div><div style="display:flex;gap:8px"><input class="gm-in" id="gm-frase" placeholder="Ex.: fornecedor sexta 500" style="flex:1"><button class="btn btn-ghost" id="gm-frase-ok">Preencher</button></div><div class="gm-sub" id="gm-frase-msg" style="margin:4px 0 6px">Escreva quem, quando e quanto. O app preenche o formulário e você confere antes de salvar.</div>' +
-      '<div class="gm-g"><select class="gm-in" id="gm-tipo"><option value="emitida">Nota emitida (a receber)</option><option value="recebida">Nota recebida (a pagar)</option><option value="despesa">Despesa sem nota (combustível, luz...)</option></select>' +
-      '<input class="gm-in" id="gm-parte" placeholder="Cliente ou fornecedor"><input class="gm-in" id="gm-num" placeholder="Número da nota"><input class="gm-in" id="gm-val" inputmode="decimal" placeholder="Valor (R$)">' +
-      '<label class="gm-sub">Emissão<input class="gm-in" id="gm-em" type="date" value="' + hojeISO() + '" style="width:100%"></label><label class="gm-sub">Vencimento<input class="gm-in" id="gm-ve" type="date" value="' + hojeISO() + '" style="width:100%"></label>' +
-      '<select class="gm-in" id="gm-cat">' + optsCat('emitida') + '</select><select class="gm-in" id="gm-cen">' + cs + '</select></div>' +
-      '<button class="btn btn-primary" id="gm-add">Salvar lançamento</button> <span id="gm-msg" class="gm-sub"></span>' +
+      vNotasForm() +
       '<div class="gm-h">Importar nota fiscal (XML)</div><div class="gm-sub" style="margin-bottom:6px">Escolha se a nota é sua (emitida) ou de um fornecedor (recebida) e envie o arquivo XML. As parcelas viram contas automaticamente.</div>' +
       '<select class="gm-in" id="gm-xt"><option value="emitida">É uma nota que eu emiti</option><option value="recebida">É uma nota que recebi</option></select> <input type="file" id="gm-xml" accept=".xml,text/xml" class="gm-in" multiple>' +
       '<div class="gm-h">📷 Ler pelo QR da nota (foto)</div><div class="gm-sub" style="margin-bottom:6px">Tire uma foto do QR code da nota (NFC-e/cupom). O app lê o código, preenche número, CNPJ e mês, e você confere antes de salvar. A foto não é guardada.</div>' +
       '<input type="file" id="gm-qr" accept="image/*" capture="environment" class="gm-in"> <span id="gm-qrmsg" class="gm-sub"></span>' +
       '<div class="gm-sub" style="margin-top:6px">PDF de nota: em breve.</div>';
   }
+  function vNotasForm() {
+    const cs = G.centros.map(x => '<option>' + esc(x) + '</option>').join('');
+    return '<div class="gm-g"><select class="gm-in" id="gm-tipo"><option value="emitida">Nota emitida (a receber)</option><option value="recebida">Nota recebida (a pagar)</option><option value="despesa">Despesa sem nota (combustível, luz...)</option></select>' +
+      '<input class="gm-in" id="gm-parte" placeholder="Cliente ou fornecedor"><input class="gm-in" id="gm-num" placeholder="Número da nota"><input class="gm-in" id="gm-val" inputmode="decimal" placeholder="Valor (R$)">' +
+      '<label class="gm-sub">Emissão<input class="gm-in" id="gm-em" type="date" value="' + hojeISO() + '" style="width:100%"></label><label class="gm-sub">Vencimento<input class="gm-in" id="gm-ve" type="date" value="' + hojeISO() + '" style="width:100%"></label>' +
+      '<select class="gm-in" id="gm-cat">' + optsCat('emitida') + '</select><select class="gm-in" id="gm-cen">' + cs + '</select>' +
+      (G.editId ? '' : '<select class="gm-in" id="gm-rep"><option value="1">Não se repete</option><option value="3">Repete todo mês, 3 meses</option><option value="6">Repete todo mês, 6 meses</option><option value="12">Repete todo mês, 12 meses</option></select>') + '</div>' +
+      '<button class="btn btn-primary" id="gm-add">' + (G.editId ? 'Salvar alterações' : 'Salvar lançamento') + '</button>' + (G.editId ? ' <button class="btn btn-ghost" id="gm-edit-x">Cancelar</button>' : '') + ' <span id="gm-msg" class="gm-sub"></span>';
+  }
   function optsCat(tipo) {
     const k = catsPerfil(G.perfil); const l = tipo === 'emitida' ? k.rec : k.desp;
     return l.map(x => '<option value="' + esc(x) + '">' + esc(rotuloCat(x, G.perfil)) + '</option>').join('');
+  }
+  function vPessoas() {
+    const l = gestaoPessoas(G.notas, G.ano);
+    const cli = l.filter(p => p.receber > 0 || p.anoRec > 0).sort((a, b) => b.receber - a.receber || b.anoRec - a.anoRec);
+    const forn = l.filter(p => p.pagar > 0 || p.anoPag > 0).sort((a, b) => b.pagar - a.pagar || b.anoPag - a.anoPag);
+    const linha = (p, aberto, anoV, cor, rotulo) => '<div class="gm-row"><span style="min-width:0"><b>' + esc(p.nome) + '</b><br><span class="gm-sub">' + brl(anoV) + ' em ' + G.ano + '</span></span><span>' + (aberto ? '<b style="color:' + cor + '">' + brl(aberto) + '</b> <span class="gm-sub">' + rotulo + '</span>' : '<span class="gm-sub">em dia</span>') + '</span></div>';
+    let h = '<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><button class="btn btn-ghost" data-ano="-1">◀</button><b style="flex:1;text-align:center">Clientes e fornecedores · ' + G.ano + '</b><button class="btn btn-ghost" data-ano="1">▶</button></div>';
+    h += '<div class="gm-h">Clientes · falta receber ' + brl(cli.reduce((t, p) => t + p.receber, 0)) + '</div>' + (cli.map(p => linha(p, p.receber, p.anoRec, '#22c55e', 'a receber')).join('') || '<div class="gm-sub">Nenhum cliente com nota lançada.</div>');
+    h += '<div class="gm-h">Fornecedores · falta pagar ' + brl(forn.reduce((t, p) => t + p.pagar, 0)) + '</div>' + (forn.map(p => linha(p, p.pagar, p.anoPag, '#ef4444', 'a pagar')).join('') || '<div class="gm-sub">Nenhum fornecedor com conta lançada.</div>');
+    return h + '<div class="gm-sub" style="margin-top:8px">Agrupado pelo nome escrito em "Cliente ou fornecedor". Escreva sempre do mesmo jeito para somar junto.</div>';
   }
   function vCentros() {
     return '<div class="gm-sub" style="margin-bottom:6px">Centros de custo separam o resultado por obra, local físico, veículo ou setor.</div>' + G.centros.map(x => '<div class="gm-row"><span>' + esc(x) + '</span>' + (G.pode && G.centros.length > 1 ? '<button class="btn btn-ghost" data-rc="' + esc(x) + '" style="color:#ef4444">✕</button>' : '') + '</div>').join('') +
@@ -15661,7 +15757,7 @@ window.aceitarConviteFamilia = async function() {
     const pok = c.querySelector('#gm-pf-ok'); if (pok) pok.addEventListener('click', async () => {
       const pf = G.pf.tipo ? G.pf : G.perfil; if (!pf || !pf.tipo || !pf.ramo) return;
       const antes = G.perfil; G.perfil = { tipo: pf.tipo, ramo: pf.ramo, em: hojeISO() }; G.pf = { tipo: '', ramo: '' };
-      G.gen = (G.gen || 0) + 1; try { await userCol('empconfig').doc('geral').set({ centros: G.centros, aliquota: G.aliq, perfil: G.perfil }); mostrarToast('Pronto! As categorias já estão no Lançar.', 'success'); G.aba = 'notas'; }
+      G.gen = (G.gen || 0) + 1; try { await userCol('empconfig').doc('geral').set(cfgObj()); mostrarToast('Pronto! As categorias já estão no Lançar.', 'success'); G.aba = 'notas'; }
       catch (e) { G.perfil = antes; mostrarToast('Não consegui salvar agora.', 'error'); }
       desenhar();
     });
@@ -15697,7 +15793,55 @@ window.aceitarConviteFamilia = async function() {
       if (!(valor > 0)) { msg.textContent = 'Informe o valor.'; return; }
       if (!g('gm-em')) { msg.textContent = 'Informe a data de emissão.'; return; }
       const n = { tipo, parte: g('gm-parte').trim().slice(0, 80), numero: g('gm-num').trim().slice(0, 30), valor, emissao: g('gm-em'), venc: g('gm-ve') || g('gm-em'), centro: g('gm-cen'), cat: g('gm-cat') || (tipo === 'emitida' ? 'Receita' : 'Outros'), pago: false, criadoEm: new Date().toISOString() };
-      try { await salvarNota(n); msg.textContent = '✓ Salvo.'; ['gm-parte', 'gm-num', 'gm-val'].forEach(i => c.querySelector('#' + i).value = ''); } catch (e) { msg.textContent = 'Não consegui salvar agora.'; }
+      // v6.04 editar: mantém o que já estava (pago, quando foi pago, criado em) e troca só os campos do formulário
+      if (G.editId) {
+        const orig = G.notas.find(x => x.id === G.editId);
+        if (orig) {
+          const novo = Object.assign({}, orig, n, { pago: orig.pago, pagoEm: orig.pagoEm || '', criadoEm: orig.criadoEm || n.criadoEm });
+          if (!novo.pagoEm) delete novo.pagoEm;
+          try { await salvarNota(novo); Object.assign(orig, novo); G.editId = ''; G.aba = 'contas'; mostrarToast('Lançamento alterado.', 'success'); desenhar(); } catch (e) { msg.textContent = 'Não consegui salvar agora.'; }
+          return;
+        }
+        G.editId = '';
+      }
+      const rp = c.querySelector('#gm-rep'); const meses = rp ? Number(rp.value) || 1 : 1;
+      const lista = meses > 1 ? gestaoRepetir(n, meses) : [n];
+      let ok = 0; for (const x of lista) { try { await salvarNota(x); ok++; } catch (e) { break; } }
+      if (ok === lista.length) { msg.textContent = ok > 1 ? '✓ Salvo ' + ok + ' meses.' : '✓ Salvo.'; ['gm-parte', 'gm-num', 'gm-val'].forEach(i => c.querySelector('#' + i).value = ''); if (rp) rp.value = '1'; }
+      else msg.textContent = ok ? 'Salvei ' + ok + ' de ' + lista.length + ' meses. Confira em Contas.' : 'Não consegui salvar agora.';
+    });
+    // v6.04 formulário de edição já preenchido
+    if (G.editId) {
+      const e = G.notas.find(x => x.id === G.editId);
+      if (e) {
+        const st = (id, v) => { const el = c.querySelector('#' + id); if (el && v !== undefined && v !== null) el.value = v; };
+        st('gm-tipo', e.tipo); const cs = c.querySelector('#gm-cat'); if (cs) { cs.innerHTML = optsCat(e.tipo); if (e.cat && !Array.from(cs.options).some(o => o.value === e.cat)) cs.insertAdjacentHTML('beforeend', '<option value="' + esc(e.cat) + '">' + esc(e.cat) + '</option>'); }
+        st('gm-cat', e.cat); st('gm-parte', e.parte || ''); st('gm-num', e.numero || ''); st('gm-val', String(Number(e.valor || 0).toFixed(2)).replace('.', ','));
+        st('gm-em', e.emissao || ''); st('gm-ve', e.venc || e.emissao || '');
+        const cen = c.querySelector('#gm-cen'); if (cen && e.centro && !Array.from(cen.options).some(o => o.value === e.centro)) cen.insertAdjacentHTML('beforeend', '<option>' + esc(e.centro) + '</option>'); st('gm-cen', e.centro);
+      }
+    }
+    const ex = c.querySelector('#gm-edit-x'); if (ex) ex.addEventListener('click', () => { G.editId = ''; G.aba = 'contas'; desenhar(); });
+    c.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => { G.editId = b.getAttribute('data-edit'); G.aba = 'notas'; desenhar(); const bx = c.closest('.gm-box'); if (bx) bx.scrollTop = 0; }));
+    // v6.04 saldo em caixa e bancos
+    const cxOk = c.querySelector('#gm-cx-ok'); if (cxOk) cxOk.addEventListener('click', async () => {
+      const v = numBR(c.querySelector('#gm-cx-val').value); const txt = c.querySelector('#gm-cx-val').value.trim();
+      if (!txt) { mostrarToast('Escreva o valor (pode ser 0).', 'error'); return; }
+      const antes = G.caixa; G.caixa = { valor: v, data: hojeISO(), em: new Date().toISOString() }; G.caixaEditar = false;
+      await salvarCfg(); if (!antes || antes !== G.caixa) desenhar();
+    });
+    const cxX = c.querySelector('#gm-cx-x'); if (cxX) cxX.addEventListener('click', () => { G.caixaEditar = false; desenhar(); });
+    const cxE = c.querySelector('#gm-cx-edit'); if (cxE) cxE.addEventListener('click', e => { e.preventDefault(); G.caixaEditar = true; desenhar(); });
+    mm('gm-m-caixa', () => { G.caixaEditar = !!G.caixa; G.aba = 'resumo'; desenhar(); });
+    mm('gm-m-pessoas', () => { G.aba = 'pessoas'; desenhar(); });
+    // v6.04 MEI: teto e DAS
+    const teto = c.querySelector('#gm-teto'); if (teto) teto.addEventListener('change', async () => { const v = numBR(teto.value); if (v > 0) { G.tetoMei = v; await salvarCfg(); desenhar(); } });
+    const dasOk = c.querySelector('#gm-das-ok'); if (dasOk) dasOk.addEventListener('click', async () => {
+      const v = numBR(c.querySelector('#gm-das-val').value); if (!(v > 0)) { mostrarToast('Escreva o valor do DAS.', 'error'); return; }
+      const h = new Date(); const ini = new Date(h.getFullYear(), h.getMonth() + (h.getDate() > 20 ? 1 : 0), 20, 12); const d = iso(ini);
+      const base = { tipo: 'despesa', parte: 'DAS do MEI', numero: '', valor: v, emissao: d, venc: d, centro: G.centros[0] || 'Sede', cat: 'Impostos', pago: false, criadoEm: new Date().toISOString() };
+      dasOk.disabled = true; let ok = 0; for (const x of gestaoRepetir(base, 12)) { try { await salvarNota(x); ok++; } catch (e) { break; } }
+      mostrarToast(ok === 12 ? 'DAS lançado para os próximos 12 meses.' : 'Lancei ' + ok + ' de 12. Tente de novo mais tarde.', ok === 12 ? 'success' : 'error'); desenhar();
     });
     const xf = c.querySelector('#gm-xml'); if (xf) xf.addEventListener('change', async () => {
       const msg = c.querySelector('#gm-msg') || xf; let ok = 0, erro = '';
