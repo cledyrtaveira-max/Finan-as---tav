@@ -5042,10 +5042,9 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v6.02'; // v6.02 espaço Empresa abre mais rápido (Gestão lê tudo de uma vez, reabre na hora, sincronização não é refeita ao abrir); campo de valor da Gestão lê 1.200 como mil e duzentos; v6.01 item fixo acrescentado (ex.: Spotify) ganha valor ao criar e botão ✏ para mudar o valor em Configurações e Lançamentos; sugestões aceitam PDF (cada página vira imagem, até 3 ao todo); v6.00 Detector de vazamentos não aponta como repetida a conta marcada Vencido (conta atrasada lançada agora); v5.99 três botões prontos no Filanzin (Destruidor de dívidas, Detector de vazamentos, Reserva no automático) com os dados do espaço aberto; IA do chat conta saída com categoria Dívida como dívida; v5.98 entradas só contam no saldo quando marcadas como Recebido; v5.97 Gráficos e conquistas sem os meses antes do primeiro lançamento; setas vs mês anterior com a mesma regra de renda; v5.96 saídas com categoria Dívida contam como dívida (Painel, Dívidas, Estratégia); alerta de vencidas sem contas apagadas; semáforo e sobra mostram o que fica se pagar tudo; setas vs mês anterior voltam; meses sem lançamento ficam sem dados; v5.95 todos os cartões benefício com valor entram como renda; Recebido do cartão vale no Painel; saldo só desconta o que está marcado Pago; filtro Vencidos e total a pagar; v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v6.03'; // v6.03 preços novos e plano Empresarial (tudo do Premium + espaço Empresa), pronto para o checkout da Hotmart; v6.02 espaço Empresa abre mais rápido (Gestão lê tudo de uma vez, reabre na hora, sincronização não é refeita ao abrir); campo de valor da Gestão lê 1.200 como mil e duzentos; v6.01 item fixo acrescentado (ex.: Spotify) ganha valor ao criar e botão ✏ para mudar o valor em Configurações e Lançamentos; sugestões aceitam PDF (cada página vira imagem, até 3 ao todo); v6.00 Detector de vazamentos não aponta como repetida a conta marcada Vencido (conta atrasada lançada agora); v5.99 três botões prontos no Filanzin (Destruidor de dívidas, Detector de vazamentos, Reserva no automático) com os dados do espaço aberto; IA do chat conta saída com categoria Dívida como dívida; v5.98 entradas só contam no saldo quando marcadas como Recebido; v5.97 Gráficos e conquistas sem os meses antes do primeiro lançamento; setas vs mês anterior com a mesma regra de renda; v5.96 saídas com categoria Dívida contam como dívida (Painel, Dívidas, Estratégia); alerta de vencidas sem contas apagadas; semáforo e sobra mostram o que fica se pagar tudo; setas vs mês anterior voltam; meses sem lançamento ficam sem dados; v5.95 todos os cartões benefício com valor entram como renda; Recebido do cartão vale no Painel; saldo só desconta o que está marcado Pago; filtro Vencidos e total a pagar; v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
-  '⚡ O espaço Empresa abre mais rápido, e a Gestão reabre na hora.',
-  '🔢 Na Gestão da empresa, valor escrito como 1.200 agora é mil e duzentos reais (antes virava R$ 1,20).',
+  '🧾 A tabela de planos foi atualizada no app e no site, com os valores do mensal e do anual.',
 ];
 
 function verificarVersaoApp(uid) {
@@ -5167,7 +5166,7 @@ fbAuth.onAuthStateChanged(async function(user) {
       const planoNovo = window._perfil.plano || 'free';
       // Detectar upgrade de plano (webhook ativou o plano)
       if (_planoAnterior !== null && _planoAnterior !== planoNovo && planoNovo !== 'free') {
-        const nomes = { basico: 'Básico', familia: 'Família', premium: 'Premium' };
+        const nomes = { basico: 'Básico', pro: 'Básico', familia: 'Família', premium: 'Premium', empresarial: 'Empresarial' };
         const nomePlano = nomes[planoNovo] || planoNovo;
         // Toast de boas-vindas ao novo plano
         mostrarToast && mostrarToast('🎉 Plano ' + nomePlano + ' ativado! Seja bem-vindo!', 'success');
@@ -5502,7 +5501,7 @@ const USERS = new Proxy({}, {
     const cor = cores[(u.uid.charCodeAt(0)||0) % cores.length];
     // Usa getPlanoAtual() para obter plano real do usuário
     const planoId = (typeof getPlanoAtual === 'function') ? getPlanoAtual() : (appCfg?.plano || 'gratuito');
-    const nomesPlano = { gratuito:'Gratuito', pro:'Básico', familia:'Família', premium:'Premium' };
+    const nomesPlano = { gratuito:'Gratuito', pro:'Básico', familia:'Família', premium:'Premium', empresarial:'Empresarial' };
     return { name: nome, role: 'Usuário', initials: iniciais, color: cor, plano: planoId, planoLabel: nomesPlano[planoId] || planoId, planoValidade:null };
   }
 });
@@ -13840,7 +13839,7 @@ async function verificarPlanoPendente(email) {
     const data = snap.data();
     if (!data || !data.plano || data.plano === 'gratuito') return;
 
-    const nomesPlanos = { pro: 'Finanvô Básico', familia: 'Finanvô Família', premium: 'Finanvô Premium' };
+    const nomesPlanos = { pro: 'Finanvô Básico', familia: 'Finanvô Família', premium: 'Finanvô Premium', empresarial: 'Finanvô Empresarial' };
     const nomeExibicao = nomesPlanos[data.plano] || data.plano;
 
     // Verificar se o plano já foi ativado
@@ -14354,8 +14353,8 @@ window.entrarFamilia = async function() {
     if (!membros.includes(usuarioAtivo)) {
       // Verificar limite pelo plano armazenado no doc da família (planoDono salvo pelo Worker)
       // O convidado não tem permissão de ler users/{donoUid}, então usamos planoDono do próprio doc
-      const LIMITES_FAMILIA = { gratuito: 0, pro: 2, familia: 6, premium: 12 };
-      const NOMES_PLANOS = { gratuito: 'Gratuito', pro: 'Finanvô Básico', familia: 'Finanvô Família', premium: 'Finanvô Premium' };
+      const LIMITES_FAMILIA = { gratuito: 0, pro: 2, familia: 6, premium: 12, empresarial: 12 };
+      const NOMES_PLANOS = { gratuito: 'Gratuito', pro: 'Finanvô Básico', familia: 'Finanvô Família', premium: 'Finanvô Premium', empresarial: 'Finanvô Empresarial' };
       // planoDono fica salvo no doc da família pelo Worker quando o dono cria/atualiza
       const planoDono = data.planoDono || 'pro';
       const nomePlanoDono = NOMES_PLANOS[planoDono] || 'Finanvô Básico';
@@ -14590,7 +14589,7 @@ window.aceitarConviteFamilia = async function() {
 
     if (!membros.includes(usuarioAtivo)) {
       // Mesmo limite de membros por plano da entrada por código.
-      const LIMITES = { gratuito: 0, pro: 2, familia: 6, premium: 12 };
+      const LIMITES = { gratuito: 0, pro: 2, familia: 6, premium: 12, empresarial: 12 };
       const lim = LIMITES[data.planoDono || 'pro'] ?? 2;
       if (membros.length >= lim) {
         falhar('❌ Esta família atingiu o limite de <strong>' + lim + ' membros</strong>. Quem convidou precisa fazer upgrade do plano para adicionar mais pessoas.');
@@ -15074,7 +15073,9 @@ window.aceitarConviteFamilia = async function() {
 // ── Espaço Empresa: trocar entre Pessoal e Empresa, criar empresa ───────────
 // Por enquanto só aparece para quem ligou com ?empresa=1 no endereço (teste).
 (function() {
-  function ligado() { try { return localStorage.getItem('finvo_empresa_on') === '1' || !!window.__ESPACO; } catch (e) { return false; } }
+  // v6.03: quem assina o Empresarial tem o espaço Empresa ligado (o plano chega depois do login, por isso é conferido sempre)
+  function temPlanoEmpresarial() { try { const pl = window.getPlanoAtual && window.getPlanoAtual(); return !!(pl && typeof PLANOS !== 'undefined' && PLANOS[pl] && PLANOS[pl].espacoEmpresa); } catch (e) { return false; } }
+  function ligado() { try { return localStorage.getItem('finvo_empresa_on') === '1' || !!window.__ESPACO || temPlanoEmpresarial(); } catch (e) { return false; } }
   function esc2(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function trocar(esp) {
     try {
@@ -15846,7 +15847,7 @@ function renderCfgFamilia() {
   const temCasal = window.temFeature ? window.temFeature('contaCasal') : false;
   const limMembros = window.getLimit ? window.getLimit('membrosFamilia') : 2;
   const plano = window.getPlanoAtual ? window.getPlanoAtual() : 'gratuito';
-  const nomesPlanos = { gratuito: 'Gratuito', pro: 'Finanvô Básico', familia: 'Finanvô Família', premium: 'Finanvô Premium' };
+  const nomesPlanos = { gratuito: 'Gratuito', pro: 'Finanvô Básico', familia: 'Finanvô Família', premium: 'Finanvô Premium', empresarial: 'Finanvô Empresarial' };
 
   if (fam) {
     // Está em família — mostrar painel com info de membros
@@ -16029,9 +16030,9 @@ const PLANOS = {
     nome: 'Finanvô Básico',
     cor: '#3b82f6',
     emoji: '⚡',
-    preco: 'R$ 12,99/mês',
-    precoAnual: 'R$ 149,00/ano',       // TODO: ajustar se houver promo fim de ano
-    precoAnualMes: 'R$ 12,40/mês',     // 149/12 ≈ 12,40
+    preco: 'R$ 16,90/mês',
+    precoAnual: 'R$ 149,90/ano',
+    precoAnualMes: 'R$ 12,49/mês',     // 149,90/12 ≈ 12,49
     hotmartUrl: 'https://pay.hotmart.com/U108262502C',
     hotmartOfferKeyAnual: '6r8tfqrt', // M7 FIX: offer_hash anual Básico (Hotmart Precificação)
     limites: {
@@ -16056,9 +16057,9 @@ const PLANOS = {
     nome: 'Finanvô Família',
     cor: '#8b5cf6',
     emoji: '👨‍👩‍👧',
-    preco: 'R$ 22,99/mês',
-    precoAnual: 'R$ 249,00/ano',       // TODO: ajustar se houver promo fim de ano
-    precoAnualMes: 'R$ 20,75/mês',     // 249/12 ≈ 20,75
+    preco: 'R$ 29,90/mês',
+    precoAnual: 'R$ 249,90/ano',
+    precoAnualMes: 'R$ 20,82/mês',     // 249,90/12 ≈ 20,82
     hotmartUrl: 'https://pay.hotmart.com/U108265754P',
     hotmartOfferKeyAnual: '3ywhnhdz', // M7 FIX: offer_hash anual Família (Hotmart Precificação)
     limites: {
@@ -16083,9 +16084,9 @@ const PLANOS = {
     nome: 'Finanvô Premium',
     cor: '#f59e0b',
     emoji: '👑',
-    preco: 'R$ 32,99/mês',
-    precoAnual: 'R$ 349,00/ano',       // TODO: ajustar se houver promo fim de ano
-    precoAnualMes: 'R$ 29,00/mês',     // 349/12 ≈ 29,08
+    preco: 'R$ 44,90/mês',
+    precoAnual: 'R$ 399,90/ano',
+    precoAnualMes: 'R$ 33,32/mês',     // 399,90/12 ≈ 33,32
     hotmartUrl: 'https://pay.hotmart.com/A108265910E',
     hotmartOfferKeyAnual: 'p1tt51nh', // M7 FIX: offer_hash anual Premium (Hotmart Precificação)
     limites: {
@@ -16105,11 +16106,45 @@ const PLANOS = {
       projecoes: true,
       relatorioEmail: true
     }
+  },
+  // Empresarial: tudo do Premium + o espaço Empresa (Gestão: notas, contas a pagar e receber, fluxo de caixa,
+  // resultado por centro, equipe com papéis, relatórios e CSV do ano para o contador).
+  // HOTMART: quando o produto existir, ponha o link do checkout em hotmartUrl e o código da oferta anual em
+  // hotmartOfferKeyAnual (e o código do produto no MAPA_PRODUTO do hotmart-webhook/worker.js).
+  empresarial: {
+    nome: 'Finanvô Empresarial',
+    cor: '#14b8a6',
+    emoji: '🏢',
+    preco: 'R$ 89,90/mês',
+    precoAnual: 'R$ 799,90/ano',
+    precoAnualMes: 'R$ 66,66/mês',     // 799,90/12 ≈ 66,66
+    hotmartUrl: '',                    // HOTMART: link do checkout do Empresarial
+    hotmartOfferKeyAnual: '',          // HOTMART: offer_hash da oferta anual
+    espacoEmpresa: true,
+    limites: {
+      despesasFixas: null,
+      lancamentosMes: null,
+      historicoMeses: null,
+      categorias: null,
+      membrosFamilia: 12
+    },
+    features: {
+      graficosAnual: true,
+      radarMetas: true,
+      statusPagamento: true,
+      exportarPDF: true,
+      contaCasal: true,
+      alertasVencimento: true,
+      projecoes: true,
+      relatorioEmail: true
+    }
   }
 };
 
 // Ordem hierárquica de planos
-const ORDEM_PLANOS = ['gratuito', 'pro', 'familia', 'premium'];
+const ORDEM_PLANOS = ['gratuito', 'pro', 'familia', 'premium', 'empresarial'];
+// Sugestão de upgrade segue a vida pessoal; o Empresarial é oferecido à parte (quem tem empresa)
+const ORDEM_UPGRADE = ['gratuito', 'pro', 'familia', 'premium'];
 
 // ── Link de afiliados na Hotmart ─────────────────────────────────
 // TODO: Substitua '#' pelo link real de cadastro de afiliados
@@ -16279,6 +16314,7 @@ window.getLimit = function(campo) {
 // O offerKey é obtido em: Hotmart > Produtor > Produto > Ofertas > copiar "offer_hash".
 // Enquanto o offerKey não for configurado, o link abre a página padrão do produto.
 function hotmartUrl(baseUrl, offKey) {
+  if (!baseUrl) return 'index.html#planos'; // v6.03: plano ainda sem checkout na Hotmart (Empresarial)
   const params = new URLSearchParams();
   // off=<offerKey> seleciona a oferta anual (configurar com o hash correto da Hotmart)
   if (offKey && offKey !== 'anual') params.set('off', offKey);
@@ -16340,8 +16376,8 @@ window.mostrarModalUpgrade = function(feature, planoNecessario) {
       <div style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.25);border-radius:10px;padding:10px 14px;margin-bottom:12px;text-align:left">
         <div style="font-size:11px;color:#16a34a;font-weight:700;margin-bottom:2px">💰 Economize no plano anual</div>
         <div style="font-size:12px;color:var(--fg2)">
-          <span style="font-weight:700;color:var(--fg1)">${plano.precoAnual}/ano</span>
-          <span style="color:var(--fg3)"> · equivale a ${plano.precoAnualMes}/mês</span>
+          <span style="font-weight:700;color:var(--fg1)">${plano.precoAnual}</span>
+          <span style="color:var(--fg3)"> · equivale a ${plano.precoAnualMes}</span>
         </div>
       </div>` : ''}
       <div style="background:linear-gradient(90deg,#f97316,#ef4444);border-radius:8px;padding:7px 12px;margin-bottom:10px;text-align:center">
@@ -16353,7 +16389,7 @@ window.mostrarModalUpgrade = function(feature, planoNecessario) {
       </a>
       <a href="${hotmartUrl(plano.hotmartUrl, plano.hotmartOfferKeyAnual)}" target="_blank" rel="noopener"
          style="display:block;background:transparent;color:${plano.cor};border:1.5px solid ${plano.cor};border-radius:10px;padding:10px;font-weight:600;font-size:13px;text-decoration:none;margin-bottom:10px">
-        📅 Ver plano anual (economize até 20%)
+        📅 Ver plano anual (economize até 30%)
       </a>
       <button class="btn btn-ghost" onclick="document.getElementById('modal-upgrade').remove()" style="width:100%;font-size:13px">
         Agora não
@@ -17804,8 +17840,8 @@ window.renderBadgePlano = function() {
         }
         return '';
       })()}
-      ${planoId !== 'premium' ? `<span style="font-size:11px;color:var(--fg3)">·</span>
-      <span onclick="mostrarModalUpgrade('upgrade','${ORDEM_PLANOS[ORDEM_PLANOS.indexOf(planoId)+1]}')"
+      ${ORDEM_UPGRADE.indexOf(planoId) >= 0 && planoId !== 'premium' ? `<span style="font-size:11px;color:var(--fg3)">·</span>
+      <span onclick="mostrarModalUpgrade('upgrade','${ORDEM_UPGRADE[ORDEM_UPGRADE.indexOf(planoId)+1]}')"
             style="font-size:11px;color:${plano.cor};cursor:pointer;text-decoration:underline">Fazer upgrade</span>` : ''}
     </div>`;
 };
@@ -17875,7 +17911,7 @@ window.renderCfgPlano = function() {
   const planoId = getPlanoAtual();
   const plano = PLANOS[planoId];
 
-  const proxPlanoId = ORDEM_PLANOS[ORDEM_PLANOS.indexOf(planoId)+1];
+  const _iu = ORDEM_UPGRADE.indexOf(planoId); const proxPlanoId = _iu >= 0 ? ORDEM_UPGRADE[_iu+1] : undefined;
   const proxPlano   = proxPlanoId ? PLANOS[proxPlanoId] : null;
 
   el.innerHTML = `
@@ -17901,7 +17937,7 @@ window.renderCfgPlano = function() {
           ['Despesas fixas', 'despesasFixas', planoId === 'gratuito' ? '6 itens' : planoId === 'pro' ? 'Até 16' : planoId === 'familia' ? 'Até 30' : 'Ilimitado'],
           ['Lançamentos', 'lancamentosMes', planoId === 'gratuito' ? '6/mês' : planoId === 'pro' ? '20/mês' : planoId === 'familia' ? '30/mês' : 'Ilimitado'],
           ['Histórico', 'historicoMeses', planoId === 'gratuito' ? '2 meses' : planoId === 'pro' ? '12 meses' : planoId === 'familia' ? '24 meses' : 'Ilimitado'],
-          ['Conta casal', 'contaCasal', plano.features.contaCasal ? (planoId === 'premium' ? 'Até 12 membros' : planoId === 'familia' ? 'Até 6 membros' : '2 membros') : null],
+          ['Conta casal', 'contaCasal', plano.features.contaCasal ? (planoId === 'premium' || planoId === 'empresarial' ? 'Até 12 membros' : planoId === 'familia' ? 'Até 6 membros' : '2 membros') : null],
           ['Alertas', 'alertasVencimento', plano.features.alertasVencimento ? '✅' : null],
           ['Exportar PDF', 'exportarPDF', plano.features.exportarPDF ? '✅' : null],
         ].map(([label, feat, val]) => val ? `
@@ -17915,7 +17951,7 @@ window.renderCfgPlano = function() {
       <div style="margin-top:14px;padding:14px;background:${PLANOS.pro.cor}11;border:1px solid ${PLANOS.pro.cor}33;border-radius:10px">
         <div style="font-size:13px;font-weight:700;color:${PLANOS.pro.cor};margin-bottom:6px">⚡ Desbloqueie o controle total</div>
         <div style="font-size:12px;color:var(--fg2);margin-bottom:10px">
-          Finanvô Básico por apenas <strong>R$12,99/mês</strong> (ou R$149/ano — economize 2 meses).<br>
+          Finanvô Básico por apenas <strong>R$16,90/mês</strong> (ou R$149,90/ano, economize 3 meses).<br>
           Lançamentos ilimitados, gráfico anual, alertas de vencimento e muito mais.
         </div>
         <button class="btn btn-primary" style="margin-top:4px;width:100%;background:${PLANOS.pro.cor};font-size:14px;padding:12px"
@@ -21177,7 +21213,7 @@ window._crispCarregado = false;
 window.initCrispSeElegivel = function() {
   if (window._crispCarregado) return; // já carregado
   const plano = (typeof window.getPlanoAtual === 'function') ? window.getPlanoAtual() : 'gratuito';
-  const planosElegiveis = ['pro', 'familia', 'premium'];
+  const planosElegiveis = ['pro', 'familia', 'premium', 'empresarial'];
   if (!planosElegiveis.includes(plano)) return; // gratuito: não carrega Crisp
 
   window._crispCarregado = true;
@@ -21734,13 +21770,13 @@ body:has(#login-screen:not(.hidden)) #fnv-chat-bubble { display: none !important
   function podeUsarIA() {
     try {
       const p = (typeof getPlanoAtual === 'function') ? getPlanoAtual() : 'gratuito';
-      if (p === 'familia' || p === 'premium') return true;
+      if (p === 'familia' || p === 'premium' || p === 'empresarial') return true;
       if (p === 'gratuito' && typeof testeAtivo === 'function' && testeAtivo()) return true;
     } catch (e) { return true; }
     return false;
   }
   function semPlano() {
-    chat().addMsg('bot', 'Esse botão faz parte da IA do Filanzin, que vem nos planos Família e Premium.<br><br><button type="button" class="fnv-pr-btn" onclick="window.mostrarModalUpgrade && window.mostrarModalUpgrade(\'ia\',\'familia\')">Ver planos</button>');
+    chat().addMsg('bot', 'Esse botão faz parte da IA do Filanzin, que vem nos planos Família, Premium e Empresarial.<br><br><button type="button" class="fnv-pr-btn" onclick="window.mostrarModalUpgrade && window.mostrarModalUpgrade(\'ia\',\'familia\')">Ver planos</button>');
   }
   function enviarIA(pedido) {
     if (typeof window.fnvEnviar === 'function') window.fnvEnviar(pedido, { semBolha: true });
@@ -22175,7 +22211,7 @@ body:has(#login-screen:not(.hidden)) #fnv-chat-bubble { display: none !important
       if (!(window.usuarioEmail && ADMINS_VITALICIOS.includes(window.usuarioEmail.toLowerCase()))) return;
       const el = document.getElementById('cfg-plano-section'); if (!el) return;
       const atual = sessionStorage.getItem('finvo_ver_como') || '';
-      const nomes = { '': 'Meu plano (dono)', gratuito: 'Gratuito', pro: 'Básico', familia: 'Família', premium: 'Premium' };
+      const nomes = { '': 'Meu plano (dono)', gratuito: 'Gratuito', pro: 'Básico', familia: 'Família', premium: 'Premium', empresarial: 'Empresarial' };
       const box = document.createElement('div');
       box.style.cssText = 'margin-top:12px;padding:12px;border:1px dashed var(--border);border-radius:12px;font-size:12px;color:var(--fg2)';
       box.innerHTML = '<div style="font-weight:700;margin-bottom:6px">👁️ Ver o app como outro plano (só você)</div>' +

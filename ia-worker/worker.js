@@ -129,9 +129,9 @@ export default {
 Responda perguntas sobre o app de forma simpática, direta e em português brasileiro informal.
 Informações do app:
 - Plano Grátis: dashboard, despesas fixas, login, PWA — R$0
-- Plano Básico: + metas, PDF, gráficos — R$12,99/mês ou R$149/ano
-- Plano Família: + multi-usuário (6 pessoas), lembretes, WhatsApp — R$22,99/mês ou R$249/ano
-- Plano Premium: + IA, projeções, VIP — R$32,99/mês ou R$349/ano
+- Plano Básico: + metas, PDF, gráficos — R$16,90/mês ou R$149,90/ano
+- Plano Família: + multi-usuário (6 pessoas), lembretes, WhatsApp — R$29,90/mês ou R$249,90/ano
+- Plano Premium: + IA, projeções, VIP — R$44,90/mês ou R$399,90/ano
 - Teste grátis: 7 dias em qualquer plano pago
 - Pagamento: Hotmart (cartão, boleto, Pix)
 - Cancelamento: a qualquer momento, sem multa
@@ -401,7 +401,7 @@ async function getGoogleAccessToken(sa) {
 function respostaFallback(pergunta) {
   const p = (pergunta || '').toLowerCase();
   if (p.includes('plano') || p.includes('preço') || p.includes('preco') || p.includes('valor') || p.includes('custa')) {
-    return 'Temos 4 planos: Grátis (R$0), Básico (R$12,99/mês), Família (R$22,99/mês) e Premium (R$32,99/mês). Todos com 7 dias de teste grátis! 😊';
+    return 'Temos 4 planos: Grátis (R$0), Básico (R$16,90/mês), Família (R$29,90/mês) e Premium (R$44,90/mês). Todos com 7 dias de teste grátis! 😊';
   }
   if (p.includes('cancel') || p.includes('suspender')) {
     return 'Você pode cancelar a qualquer momento, sem multa. Basta acessar suas configurações de pagamento na Hotmart.';

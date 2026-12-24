@@ -683,7 +683,7 @@ function fnvFiltroRec(cat, btn) {
           <span class="toggle-slider"></span>
         </label>
         <span id="lbl-anual">Anual</span>
-        <span class="desconto-badge">até 11% off</span>
+        <span class="desconto-badge">até 30% off</span>
       </div>
 
       <!-- Box integrado: cards + tabela -->
@@ -705,8 +705,8 @@ function fnvFiltroRec(cat, btn) {
           <div class="fnv-card">
             <div class="plano-nome" style="color:#818cf8">Básico</div>
             <div class="plano-preco-riscado" id="riscado-basico">&nbsp;</div>
-            <div class="plano-preco"><div class="val" id="val-basico">R$12,99</div><div class="period">/mês</div></div>
-            <div class="plano-preco-anual" id="anual-basico">ou R$149/ano</div>
+            <div class="plano-preco"><div class="val" id="val-basico">R$16,90</div><div class="period">/mês</div></div>
+            <div class="plano-preco-anual" id="anual-basico">ou R$149,90/ano</div>
             <a href="https://go.hotmart.com/U108262502C" target="_blank" class="plano-cta azul">Testar 7 dias grátis</a>
             <div class="plano-icons"><div class="plano-icon-pill">Gráficos</div><div class="plano-icon-pill">Metas</div><div class="plano-icon-pill">PDF</div></div>
           </div>
@@ -716,8 +716,8 @@ function fnvFiltroRec(cat, btn) {
             <div class="fnv-badge-pop">⭐ Mais popular</div>
             <div class="plano-nome" style="color:#f97316">Família</div>
             <div class="plano-preco-riscado" id="riscado-familia">&nbsp;</div>
-            <div class="plano-preco"><div class="val" id="val-familia">R$22,99</div><div class="period">/mês</div></div>
-            <div class="plano-preco-anual" id="anual-familia">ou R$249/ano</div>
+            <div class="plano-preco"><div class="val" id="val-familia">R$29,90</div><div class="period">/mês</div></div>
+            <div class="plano-preco-anual" id="anual-familia">ou R$249,90/ano</div>
             <a href="https://go.hotmart.com/U108265754P" target="_blank" class="plano-cta laranja">Testar 7 dias grátis</a>
             <div class="plano-icons"><div class="plano-icon-pill">6 usuários</div><div class="plano-icon-pill">Lembretes</div><div class="plano-icon-pill">WhatsApp</div></div>
           </div>
@@ -726,8 +726,8 @@ function fnvFiltroRec(cat, btn) {
           <div class="fnv-card fnv-premium">
             <div class="plano-nome" style="color:#a78bfa">Premium</div>
             <div class="plano-preco-riscado" id="riscado-premium">&nbsp;</div>
-            <div class="plano-preco"><div class="val" id="val-premium">R$32,99</div><div class="period">/mês</div></div>
-            <div class="plano-preco-anual" id="anual-premium">ou R$349/ano</div>
+            <div class="plano-preco"><div class="val" id="val-premium">R$44,90</div><div class="period">/mês</div></div>
+            <div class="plano-preco-anual" id="anual-premium">ou R$399,90/ano</div>
             <a href="https://go.hotmart.com/A108265910E" target="_blank" class="plano-cta roxo">Testar 7 dias grátis</a>
             <div class="plano-icons"><div class="plano-icon-pill">IA</div><div class="plano-icon-pill">Projeções</div><div class="plano-icon-pill">OFX/CSV</div></div>
           </div>
@@ -764,6 +764,29 @@ function fnvFiltroRec(cat, btn) {
             <tr><td class="fnv-feat">Suporte VIP com resposta prioritária</td><td class="fnv-chk n">–</td><td class="fnv-chk n">–</td><td class="fnv-chk n">–</td><td class="fnv-chk y">✓</td></tr>
           </tbody>
         </table>
+      </div>
+
+      <!-- Empresarial: aparece sozinho quando o link do checkout for posto em EMPRESARIAL_CHECKOUT (script no fim da página) -->
+      <div id="fnv-empresarial" style="display:none;margin-top:14px;padding:22px 20px;border:1px solid rgba(20,184,166,.35);border-radius:18px;background:linear-gradient(135deg,rgba(20,184,166,.10),rgba(14,116,144,.06))">
+        <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between">
+          <div style="flex:1 1 320px;min-width:0">
+            <div class="plano-nome" style="color:#2dd4bf">🏢 Empresarial · para MEI, autônomo e empresa</div>
+            <div style="font-size:14px;color:var(--fg2);margin:6px 0 10px">Tudo do Premium e mais o espaço Empresa, separado das suas contas pessoais.</div>
+            <ul class="plano-feats" style="margin:0">
+              <li>✓ Notas fiscais emitidas e recebidas, com leitura do QR da nota e do XML</li>
+              <li>✓ Contas a pagar e a receber, com agenda e aviso dos próximos 7 dias</li>
+              <li>✓ Fluxo de caixa, resultado do mês e resultado por centro de custo</li>
+              <li>✓ Equipe com papéis (Sócio, Financeiro e Consulta) e resumo para o sócio</li>
+              <li>✓ Relatórios do ano e planilha (CSV) para o contador</li>
+            </ul>
+          </div>
+          <div style="flex:0 0 220px;text-align:center">
+            <div class="plano-preco-riscado" id="riscado-empresarial">&nbsp;</div>
+            <div class="plano-preco" style="justify-content:center"><div class="val" id="val-empresarial">R$89,90</div><div class="period">/mês</div></div>
+            <div class="plano-preco-anual" id="anual-empresarial">ou R$799,90/ano</div>
+            <a href="#" id="cta-empresarial" target="_blank" rel="noopener" class="plano-cta" style="background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff">Assinar o Empresarial</a>
+          </div>
+        </div>
       </div>
 
       <!-- Gratuito -->
@@ -904,17 +927,26 @@ function fnvFiltroRec(cat, btn) {
 // Toggle planos mensal/anual
 (function(){
   const planos = {
-    basico:  { mensal: 12.99, anual: 149 },
-    familia: { mensal: 22.99, anual: 249 },
-    premium: { mensal: 32.99, anual: 349 },
+    basico:  { mensal: 16.90, anual: 149.90 },
+    familia: { mensal: 29.90, anual: 249.90 },
+    premium: { mensal: 44.90, anual: 399.90 },
+    empresarial: { mensal: 89.90, anual: 799.90 },
   };
+  // HOTMART: ponha aqui o link do checkout do Empresarial (ex.: 'https://go.hotmart.com/XXXXXXXX').
+  // Com o link vazio, o quadro do Empresarial fica escondido.
+  const EMPRESARIAL_CHECKOUT = '';
+  if (EMPRESARIAL_CHECKOUT) {
+    const box = document.getElementById('fnv-empresarial'), cta = document.getElementById('cta-empresarial');
+    if (box && cta) { cta.href = EMPRESARIAL_CHECKOUT; box.style.display = ''; }
+  }
   window.fnvToggleAnual = function(anual) {
     document.getElementById('lbl-mensal').classList.toggle('ativo', !anual);
     document.getElementById('lbl-anual').classList.toggle('ativo', anual);
     Object.entries(planos).forEach(([k, v]) => {
       const mensal = anual ? (v.anual / 12) : v.mensal;
       const riscado = anual ? `R$${v.mensal.toFixed(2).replace('.',',')}` : '';
-      const anualText = anual ? `R$${v.anual}/ano` : `ou R$${v.anual}/ano`;
+      const anualFmt = v.anual.toFixed(2).replace('.',',');
+      const anualText = anual ? `R$${anualFmt}/ano` : `ou R$${anualFmt}/ano`;
       const el = document.getElementById('val-' + k);
       if (el) el.textContent = `R$${mensal.toFixed(2).replace('.',',')}`;
       const ris = document.getElementById('riscado-' + k);
