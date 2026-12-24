@@ -5042,10 +5042,10 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v6.01'; // v6.01 item fixo acrescentado (ex.: Spotify) ganha valor ao criar e botão ✏ para mudar o valor em Configurações e Lançamentos; sugestões aceitam PDF (cada página vira imagem, até 3 ao todo); v6.00 Detector de vazamentos não aponta como repetida a conta marcada Vencido (conta atrasada lançada agora); v5.99 três botões prontos no Filanzin (Destruidor de dívidas, Detector de vazamentos, Reserva no automático) com os dados do espaço aberto; IA do chat conta saída com categoria Dívida como dívida; v5.98 entradas só contam no saldo quando marcadas como Recebido; v5.97 Gráficos e conquistas sem os meses antes do primeiro lançamento; setas vs mês anterior com a mesma regra de renda; v5.96 saídas com categoria Dívida contam como dívida (Painel, Dívidas, Estratégia); alerta de vencidas sem contas apagadas; semáforo e sobra mostram o que fica se pagar tudo; setas vs mês anterior voltam; meses sem lançamento ficam sem dados; v5.95 todos os cartões benefício com valor entram como renda; Recebido do cartão vale no Painel; saldo só desconta o que está marcado Pago; filtro Vencidos e total a pagar; v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v6.02'; // v6.02 espaço Empresa abre mais rápido (Gestão lê tudo de uma vez, reabre na hora, sincronização não é refeita ao abrir); campo de valor da Gestão lê 1.200 como mil e duzentos; v6.01 item fixo acrescentado (ex.: Spotify) ganha valor ao criar e botão ✏ para mudar o valor em Configurações e Lançamentos; sugestões aceitam PDF (cada página vira imagem, até 3 ao todo); v6.00 Detector de vazamentos não aponta como repetida a conta marcada Vencido (conta atrasada lançada agora); v5.99 três botões prontos no Filanzin (Destruidor de dívidas, Detector de vazamentos, Reserva no automático) com os dados do espaço aberto; IA do chat conta saída com categoria Dívida como dívida; v5.98 entradas só contam no saldo quando marcadas como Recebido; v5.97 Gráficos e conquistas sem os meses antes do primeiro lançamento; setas vs mês anterior com a mesma regra de renda; v5.96 saídas com categoria Dívida contam como dívida (Painel, Dívidas, Estratégia); alerta de vencidas sem contas apagadas; semáforo e sobra mostram o que fica se pagar tudo; setas vs mês anterior voltam; meses sem lançamento ficam sem dados; v5.95 todos os cartões benefício com valor entram como renda; Recebido do cartão vale no Painel; saldo só desconta o que está marcado Pago; filtro Vencidos e total a pagar; v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
-  '✏️ Conta fixa que você acrescentou (como Spotify ou Netflix) agora tem valor: escreva ao criar ou toque no ✏ ao lado dela em Configurações ou Lançamentos.',
-  '📎 Na caixa de sugestão dá para anexar PDF, além de prints. Cada página vira uma imagem e também pode ser marcada.',
+  '⚡ O espaço Empresa abre mais rápido, e a Gestão reabre na hora.',
+  '🔢 Na Gestão da empresa, valor escrito como 1.200 agora é mil e duzentos reais (antes virava R$ 1,20).',
 ];
 
 function verificarVersaoApp(uid) {
@@ -15403,21 +15403,24 @@ window.aceitarConviteFamilia = async function() {
   };
 
   function col() { return userCol('empnotas'); }
-  async function carregar() {
-    const emp = getEmpresaAtiva(); if (!emp) return;
-    try {
-      const e = await fbDb.collection('empresas').doc(emp).get();
-      const papel = e.exists && e.data().papeis ? e.data().papeis[usuarioAtivo] : null;
-      G.pode = papel === 'dono' || papel === 'operador';
-    } catch (x) { G.pode = false; }
-    try { const sn = await col().limit(2000).get(); G.notas = []; sn.forEach(d => G.notas.push(Object.assign({ id: d.id }, d.data()))); } catch (x) { G.notas = []; }
-    try {
-      const c = await userCol('empconfig').doc('geral').get();
-      if (c.exists) { const x = c.data(); G.centros = x.centros && x.centros.length ? x.centros : ['Sede']; G.aliq = Number(x.aliquota) || 0; G.perfil = x.perfil && x.perfil.tipo ? x.perfil : null; }
-    } catch (x) {}
+  // v6.02 as 3 leituras saem juntas (antes uma esperava a outra: 3 idas ao servidor em fila)
+  async function carregar(soSe) {
+    const emp = getEmpresaAtiva(); if (!emp) return false;
+    const [e, sn, c] = await Promise.all([
+      fbDb.collection('empresas').doc(emp).get().catch(() => null),
+      col().limit(2000).get().catch(() => null),
+      userCol('empconfig').doc('geral').get().catch(() => null)
+    ]);
+    if (soSe && !soSe()) return false; // algo foi salvo enquanto a leitura corria: fica o que está na tela
+    try { const papel = e && e.exists && e.data().papeis ? e.data().papeis[usuarioAtivo] : null; G.pode = papel === 'dono' || papel === 'operador'; } catch (x) { G.pode = false; }
+    G.notas = []; if (sn) sn.forEach(d => G.notas.push(Object.assign({ id: d.id }, d.data())));
+    try { if (c && c.exists) { const x = c.data(); G.centros = x.centros && x.centros.length ? x.centros : ['Sede']; G.aliq = Number(x.aliquota) || 0; G.perfil = x.perfil && x.perfil.tipo ? x.perfil : null; } } catch (x) {}
+    G.carregadoDe = emp;
+    return true;
   }
-  async function salvarCfg() { try { const o = { centros: G.centros, aliquota: G.aliq }; if (G.perfil) o.perfil = G.perfil; await userCol('empconfig').doc('geral').set(o); } catch (x) { mostrarToast('Não consegui salvar agora.', 'error'); } }
+  async function salvarCfg() { G.gen = (G.gen || 0) + 1; try { const o = { centros: G.centros, aliquota: G.aliq }; if (G.perfil) o.perfil = G.perfil; await userCol('empconfig').doc('geral').set(o); } catch (x) { mostrarToast('Não consegui salvar agora.', 'error'); } }
   async function salvarNota(n) {
+    G.gen = (G.gen || 0) + 1;
     const ref = n.id ? col().doc(n.id) : col().doc(); const o = Object.assign({}, n); delete o.id;
     await ref.set(o); n.id = ref.id; if (!G.notas.find(x => x.id === n.id)) G.notas.push(n);
   }
@@ -15446,6 +15449,17 @@ window.aceitarConviteFamilia = async function() {
     const m = document.createElement('div'); m.id = 'fnv-gm-modal'; m.className = 'modal-overlay'; m.style.zIndex = '1320';
     m.innerHTML = '<div class="gm-box"><div style="display:flex;justify-content:space-between;align-items:center"><div class="modal-title" style="font-size:17px;margin:0">📒 Gestão da empresa</div><button class="btn btn-ghost" id="gm-x">📋 Planilha</button></div><div id="gm-c" style="font-size:13px;color:var(--fg3);margin-top:10px">Carregando...</div></div>';
     document.body.appendChild(m); m.addEventListener('click', e => { if (e.target === m) fechar(); }); document.getElementById('gm-x').addEventListener('click', fechar);
+    // v6.02 ao reabrir, mostra na hora o que já veio e confere com o servidor por trás
+    if (G.carregadoDe === getEmpresaAtiva()) {
+      desenhar();
+      const antes = JSON.stringify(G.notas), g0 = G.gen || 0;
+      carregar(() => (G.gen || 0) === g0).then(ok => {
+        const box = document.getElementById('fnv-gm-modal'); if (!ok || !box || JSON.stringify(G.notas) === antes) return;
+        const foco = document.activeElement; if (foco && box.contains(foco) && /INPUT|SELECT|TEXTAREA/.test(foco.tagName)) return; // não apaga o que a pessoa está digitando
+        desenhar();
+      }).catch(() => {});
+      return;
+    }
     await carregar(); desenhar();
   }
   function desenhar() {
@@ -15633,7 +15647,8 @@ window.aceitarConviteFamilia = async function() {
     if (parte) parte = parte.charAt(0).toUpperCase() + parte.slice(1);
     return { tipo, parte: parte.slice(0, 80), valor, venc: data, cat };
   };
-  function numBR(t) { const x = String(t || '').replace(/[^\d,.-]/g, ''); return parseFloat(x.includes(',') ? x.replace(/\./g, '').replace(',', '.') : x) || 0; }
+  // Lê o valor digitado como o resto do app (parseBRL): "1.200" = 1200, "1.200,50" = 1200,50, "45,9" = 45,90.
+  function numBR(t) { const x = String(t || '').replace(/[^\d,.-]/g, ''); return typeof window.parseBRL === 'function' ? window.parseBRL(x) : (parseFloat(x.includes(',') ? x.replace(/\./g, '').replace(',', '.') : (/^\d{1,3}(\.\d{3})+$/.test(x) ? x.replace(/\./g, '') : x)) || 0); }
   function ligar(c) {
     c.querySelectorAll('[data-mes]').forEach(b => b.addEventListener('click', () => { G.mes += +b.getAttribute('data-mes'); if (G.mes < 0) { G.mes = 11; G.ano--; } if (G.mes > 11) { G.mes = 0; G.ano++; } G.dia = ''; desenhar(); }));
     c.querySelectorAll('[data-ano]').forEach(b => b.addEventListener('click', () => { G.ano += +b.getAttribute('data-ano'); desenhar(); }));
@@ -15643,7 +15658,7 @@ window.aceitarConviteFamilia = async function() {
     const pok = c.querySelector('#gm-pf-ok'); if (pok) pok.addEventListener('click', async () => {
       const pf = G.pf.tipo ? G.pf : G.perfil; if (!pf || !pf.tipo || !pf.ramo) return;
       const antes = G.perfil; G.perfil = { tipo: pf.tipo, ramo: pf.ramo, em: hojeISO() }; G.pf = { tipo: '', ramo: '' };
-      try { await userCol('empconfig').doc('geral').set({ centros: G.centros, aliquota: G.aliq, perfil: G.perfil }); mostrarToast('Pronto! As categorias já estão no Lançar.', 'success'); G.aba = 'notas'; }
+      G.gen = (G.gen || 0) + 1; try { await userCol('empconfig').doc('geral').set({ centros: G.centros, aliquota: G.aliq, perfil: G.perfil }); mostrarToast('Pronto! As categorias já estão no Lançar.', 'success'); G.aba = 'notas'; }
       catch (e) { G.perfil = antes; mostrarToast('Não consegui salvar agora.', 'error'); }
       desenhar();
     });
@@ -15673,7 +15688,7 @@ window.aceitarConviteFamilia = async function() {
     if (frOk) frOk.addEventListener('click', preencher);
     if (fr) fr.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); preencher(); } });
     c.querySelectorAll('[data-pago]').forEach(b => b.addEventListener('click', async () => { const n = G.notas.find(x => x.id === b.getAttribute('data-pago')); if (!n) return; n.pago = !n.pago; n.pagoEm = n.pago ? hojeISO() : ''; try { await salvarNota(n); } catch (e) { n.pago = !n.pago; mostrarToast('Não consegui salvar.', 'error'); } desenhar(); }));
-    c.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => { if (!b.dataset.sim) { b.dataset.sim = '1'; b.textContent = 'Apagar?'; return; } const id = b.getAttribute('data-del'); try { await col().doc(id).delete(); G.notas = G.notas.filter(x => x.id !== id); } catch (e) { mostrarToast('Não consegui apagar.', 'error'); } desenhar(); }));
+    c.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => { if (!b.dataset.sim) { b.dataset.sim = '1'; b.textContent = 'Apagar?'; return; } const id = b.getAttribute('data-del'); G.gen = (G.gen || 0) + 1; try { await col().doc(id).delete(); G.notas = G.notas.filter(x => x.id !== id); } catch (e) { mostrarToast('Não consegui apagar.', 'error'); } desenhar(); }));
     const add = c.querySelector('#gm-add'); if (add) add.addEventListener('click', async () => {
       const g = id => c.querySelector('#' + id).value; const tipo = g('gm-tipo'), valor = numBR(g('gm-val')), msg = c.querySelector('#gm-msg');
       if (!(valor > 0)) { msg.textContent = 'Informe o valor.'; return; }
@@ -15720,13 +15735,13 @@ window.aceitarConviteFamilia = async function() {
     let _tent = 0;
     const _auto = setInterval(() => {
       try {
-        if (++_tent > 60) { clearInterval(_auto); return; }
+        if (++_tent > 240) { clearInterval(_auto); return; } // v6.02 confere a cada 250 ms (antes 1 s), mesmo limite de 60 s
         if (typeof usuarioAtivo === 'undefined' || !usuarioAtivo || !getEmpresaAtiva()) return;
         const ls = document.getElementById('login-screen'), ob = document.getElementById('onboarding-screen');
         if ((ls && !ls.classList.contains('hidden')) || (ob && !ob.classList.contains('hidden'))) return;
         clearInterval(_auto); abrir();
       } catch (e) {}
-    }, 1000);
+    }, 250);
   }
 })();
 
@@ -15944,11 +15959,15 @@ async function inicializarFamilia() {
       const data = userDoc.data();
       const cod = data && data.familiaAtiva ? data.familiaAtiva : null;
       // Só reinicia o sync se a família mudou — evita loop ~40x/min
+      // v6.02: a sincronização já começou com o código guardado no aparelho; antes ela era refeita
+      // inteira 1 s depois de abrir (tudo baixado duas vezes). No espaço Empresa os dados não são da
+      // família, então lá ela nunca é refeita por isso.
+      const syncUsou = getFamiliaCodigo();
       if (cod && cod !== _familiaAtiva) {
         setFamiliaCodigo(cod);
         _familiaAtiva = cod;
         renderBadgeFamilia();
-        if (typeof _origSyncFamilia === 'function') _origSyncFamilia();
+        if (cod !== syncUsou && !getEmpresaAtiva() && typeof _origSyncFamilia === 'function') _origSyncFamilia();
       }
     }
     if (window.carregarPlanoFamilia) window.carregarPlanoFamilia(); // v5.91: plano da família
@@ -19237,6 +19256,9 @@ window.parseBRL = function parseBRL(str) {
     if (partes.length === 2 && partes[1].length === 3 && partes[0].length >= 1) {
       // Ambíguo como "1.234" — assume milhar (valor inteiro)
       s = s.replace('.', '');
+    } else if (partes.length > 2 && partes.slice(1).every(p => p.length === 3)) {
+      // "1.200.000" — só milhar
+      s = s.replace(/\./g, '');
     }
     // "45.9", "1234.56" → ponto já é decimal, não faz nada
   }
