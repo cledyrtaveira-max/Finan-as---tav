@@ -7473,6 +7473,7 @@ function _executarLimparLancamentos() {
     (appData.lancamentos || []).forEach(l => {
       userCol('lancamentos').doc(String(l.id)).delete().catch(()=>{});
     });
+    if ((appData.lancamentos || []).length) registrarAtividade('limpou', null, { qtd: appData.lancamentos.length });
   }
   appData.lancamentos = [];
   saveData(appData);
@@ -9207,6 +9208,16 @@ function setStatusLanc(itemKey, novoStatus) {
   if (novoStatus === 'pago') gameSfx('coin'); // M44
   const cfg = cfgPeriodo();
   if (!cfg.status) cfg.status = {};
+  try { // v6.05 histórico: pago / tirou o pago
+    const _ant = cfg.status[String(itemKey)], _k = String(itemKey);
+    if ((novoStatus === 'pago') !== (_ant === 'pago')) {
+      const _l = _k.indexOf('lanc_') === 0 ? (appData.lancamentos || []).find(l => 'lanc_' + l.id === _k) : null;
+      const _b = !_l && /^\d+$/.test(_k) && typeof DESPESAS_BASE !== 'undefined' ? DESPESAS_BASE[Number(_k)] : null;
+      const _it = _l || (_b ? { desc: _b.desc, tipo: _b.tipo, val: (typeof valBase === 'function' ? valBase(Number(_k)) : 0) } : (_k.indexOf('ben_') === 0 ? { desc: _k.slice(4), tipo: 'entrada' } : (_k.indexOf('extra_') === 0 ? ((appCfg.extras || [])[Number(_k.slice(6))] || { desc: 'conta' }) : { desc: 'conta' })));
+      const _ac = novoStatus === 'pago' ? (_it.tipo === 'entrada' ? 'recebido' : 'pago') : 'desmarcou';
+      registrarAtividade(_ac, Object.assign({ mes: mesSelecionado, ano: anoSelecionado }, _it));
+    }
+  } catch (e) {}
   cfg.status[String(itemKey)] = novoStatus;
   // v5.95: guarda o dia em que foi marcado Pago/Recebido (usado em "Últimos 7 dias" e "Esta semana")
   if (!cfg.pagoEm) cfg.pagoEm = {};
@@ -9546,6 +9557,7 @@ function salvarModalEditarLanc() {
   const desc = document.getElementById('mel-desc').value.trim();
   const val  = lerBRL('mel-val');
   if (!desc || isNaN(val) || val < 0) return;
+  const _antes = Object.assign({}, it);
   it.desc  = desc;
   it.val   = val;
   it.tipo  = document.getElementById('mel-tipo').value;
@@ -9553,6 +9565,7 @@ function salvarModalEditarLanc() {
   const melConta = document.getElementById('mel-conta');
   it.conta = melConta ? melConta.value : (it.conta || '');
   if (dbRef) { userCol('lancamentos').doc(String(id)).set(it).catch(()=>{}); }
+  { const _m = _histDiff(_antes, it); if (_m) registrarAtividade('editou', it, { mudou: _m }); }
   saveData(appData);
   fecharModalEditarLanc();
   renderLancamentos();
@@ -9616,6 +9629,7 @@ function ocultarBasePeriodo(idx) {
 function removerManual(id) {
   if (dbRef) {
     userCol('lancamentos').doc(String(id)).delete().catch(()=>{});
+    registrarAtividade('apagou', (appData.lancamentos || []).find(l => String(l.id) === String(id)) || { id });
   }
   appData.lancamentos = appData.lancamentos.filter(l => String(l.id) !== String(id));
   saveData(appData);
@@ -10454,6 +10468,91 @@ function userCfgDoc() {
   return fbDb.collection('users').doc(usuarioAtivo).collection('config').doc('cfg_full');
 }
 
+// ── v6.05 Histórico de atividades (Família e Empresa): quem lançou, editou, apagou ou marcou pago, e quando ──
+// Grava em {espaço}/atividades. Só nos espaços compartilhados (no pessoal só existe uma pessoa).
+function _histEspaco() { return getEmpresaAtiva() ? 'empresa' : (getFamiliaCodigo() ? 'familia' : null); }
+function _histNome() {
+  const u = (typeof fbAuth !== 'undefined' && fbAuth) ? fbAuth.currentUser : null;
+  return String((u && (u.displayName || String(u.email || '').split('@')[0])) || 'Alguém').trim().split(/\s+/)[0].slice(0, 40) || 'Alguém';
+}
+function registrarAtividade(acao, itens, extra) {
+  try {
+    if (typeof dbRef === 'undefined' || !dbRef || !usuarioAtivo || !_histEspaco()) return;
+    const arr = (Array.isArray(itens) ? itens : [itens]).filter(Boolean);
+    const p = arr[0] || {};
+    const doc = {
+      uid: usuarioAtivo, nome: _histNome(), acao: String(acao).slice(0, 30), em: Date.now(),
+      desc: String(p.desc || p.numero || p.parte || p.cat || '').slice(0, 80),
+      val: Number(p.val != null ? p.val : p.valor) || 0,
+      tipo: String(p.tipo || ''), mes: String(p.mes || ''), ano: String(p.ano || ''), qtd: arr.length
+    };
+    if (extra) Object.keys(extra).forEach(k => { if (extra[k] !== undefined) doc[k] = extra[k]; });
+    userCol('atividades').add(doc).catch(() => {});
+  } catch (e) {}
+}
+window.registrarAtividade = registrarAtividade;
+// O que mudou numa edição (para mostrar "valor 50,00 → 80,00")
+function _histDiff(antes, depois) {
+  const m = [], f = v => (Number(v) || 0).toFixed(2).replace('.', ',');
+  if (!antes || !depois) return '';
+  if (Number(antes.val) !== Number(depois.val)) m.push('valor ' + f(antes.val) + ' → ' + f(depois.val));
+  if (String(antes.desc || '') !== String(depois.desc || '')) m.push('nome "' + String(antes.desc || '').slice(0, 30) + '" → "' + String(depois.desc || '').slice(0, 30) + '"');
+  if (String(antes.cat || '') !== String(depois.cat || '')) m.push('categoria ' + (antes.cat || '-') + ' → ' + (depois.cat || '-'));
+  if (String(antes.tipo || '') !== String(depois.tipo || '')) m.push('tipo ' + (antes.tipo || '-') + ' → ' + (depois.tipo || '-'));
+  return m.join(' · ').slice(0, 200);
+}
+function _histTexto(a) {
+  const f = v => 'R$ ' + (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const verbo = { criou: 'lançou', editou: 'editou', apagou: 'apagou', pago: 'marcou como pago', recebido: 'marcou como recebido', desmarcou: 'tirou o pago de', limpou: 'apagou todos os lançamentos' }[a.acao] || a.acao;
+  let t = verbo;
+  if (a.acao !== 'limpou') {
+    if (a.qtd > 1) t += ' ' + a.qtd + ' lançamentos, começando por';
+    t += ' "' + (a.desc || 'lançamento') + '"';
+    if (a.val) t += ' (' + f(a.val) + ')';
+    if (a.mes) t += ' em ' + a.mes + (a.ano ? '/' + a.ano : '');
+  } else if (a.qtd) t += ' (' + a.qtd + ')';
+  return t;
+}
+window.abrirHistoricoAtividades = async function () {
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let m = document.getElementById('modal-historico-ativ');
+  if (!m) { m = document.createElement('div'); m.id = 'modal-historico-ativ'; m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9600;display:flex;align-items:center;justify-content:center;padding:16px'; document.body.appendChild(m); m.addEventListener('click', e => { if (e.target === m) m.style.display = 'none'; }); }
+  const caixa = c => '<div style="background:var(--surface);color:var(--fg1);border-radius:14px;max-width:480px;width:100%;max-height:88vh;overflow:auto;padding:18px">' + c + '<button class="btn" style="width:100%;margin-top:12px" onclick="document.getElementById(\'modal-historico-ativ\').style.display=\'none\'">Fechar</button></div>';
+  m.style.display = 'flex';
+  const titulo = '<div style="font-weight:700;font-size:16px;margin-bottom:4px">🕑 Histórico de atividades</div>';
+  if (!_histEspaco()) { m.innerHTML = caixa(titulo + '<div style="font-size:13px;color:var(--fg2);margin-top:8px">O histórico aparece na Família e no espaço Empresa, onde mais de uma pessoa lança.</div>'); return; }
+  m.innerHTML = caixa(titulo + '<div style="font-size:13px;color:var(--fg2)">Carregando…</div>');
+  let lista = [];
+  try {
+    const sn = await userCol('atividades').orderBy('em', 'desc').limit(150).get();
+    sn.forEach(d => lista.push(d.data()));
+  } catch (e) {
+    m.innerHTML = caixa(titulo + '<div style="font-size:13px;color:var(--fg2);margin-top:8px">Não consegui abrir o histórico agora. Tente de novo em instantes.</div>');
+    return;
+  }
+  const pessoas = [...new Set(lista.map(a => a.nome || 'Alguém'))];
+  const filtro = window._histFiltro && pessoas.includes(window._histFiltro) ? window._histFiltro : '';
+  const vis = filtro ? lista.filter(a => (a.nome || 'Alguém') === filtro) : lista;
+  let h = titulo + '<div style="font-size:12px;color:var(--fg2);margin-bottom:10px">Quem lançou, editou ou apagou o quê, e quando. Começa a contar a partir desta versão.</div>';
+  if (pessoas.length > 1) {
+    h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">' + ['', ...pessoas].map(p => '<button class="btn' + (p === filtro ? ' btn-primary' : ' btn-ghost') + '" style="font-size:12px;padding:4px 10px" onclick="window._histFiltro=' + esc(JSON.stringify(p)) + ';abrirHistoricoAtividades()">' + (p ? esc(p) : 'Todos') + '</button>').join('') + '</div>';
+  }
+  if (!vis.length) h += '<div style="font-size:13px;color:var(--fg2);padding:8px 0">Nada registrado ainda. Assim que alguém lançar, editar ou apagar, aparece aqui.</div>';
+  let dia = '';
+  vis.forEach(a => {
+    const d = new Date(Number(a.em) || 0);
+    const diaTxt = d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+    if (diaTxt !== dia) { dia = diaTxt; h += '<div style="font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;margin:12px 0 4px">' + esc(diaTxt) + '</div>'; }
+    const cor = a.acao === 'apagou' || a.acao === 'limpou' ? 'var(--red,#ef4444)' : a.acao === 'editou' ? 'var(--accent,#60a5fa)' : 'var(--green,#22c55e)';
+    h += '<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">'
+      + '<span style="color:var(--fg3);font-size:12px;min-width:40px">' + esc(d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })) + '</span>'
+      + '<span style="flex:1;min-width:0"><b>' + esc(a.nome || 'Alguém') + '</b> <span style="color:' + cor + '">' + esc(_histTexto(a)) + '</span>'
+      + (a.mudou ? '<div style="font-size:11px;color:var(--fg3);margin-top:2px">' + esc(a.mudou) + '</div>' : '') + '</span></div>';
+  });
+  if (lista.length >= 150) h += '<div style="font-size:11px;color:var(--fg3);margin-top:8px">Mostrando as 150 atividades mais recentes.</div>';
+  m.innerHTML = caixa(h);
+};
+
 // v5.89: redesenha a tela que estiver aberta quando chegam dados novos. Antes só Painel, Lançamentos
 // e Mês a mês mudavam sozinhos (e Gráficos nunca, por um nome errado); o resto só atualizava saindo e entrando.
 let _rvaTimer = null;
@@ -10747,6 +10846,7 @@ window.salvarLancamentoSynced = function() {
       const { id, ...dados } = it;
       userCol('lancamentos').doc(id).set(dados).catch(e => console.error('Erro ao salvar lançamento:', e));
     });
+    registrarAtividade('criou', lancamentos);
   } else {
     lancamentos.forEach(it => appData.lancamentos.push(it));
     saveData(appData);
@@ -11135,6 +11235,7 @@ function confirmarPagamentoPendente() {
       const { id, ...dados } = it;
       userCol('lancamentos').doc(id).set(dados).catch(e => console.error('Erro ao salvar lançamento:', e));
     });
+    registrarAtividade('criou', lancamentos);
   } else {
     if (!appData.lancamentos) appData.lancamentos = [];
     lancamentos.forEach(it => appData.lancamentos.push(it));
@@ -12062,6 +12163,7 @@ window.cancelarRecorrencia = async function(recId) {
   if (!confirm(`Cancelar ${aRemover.length} lançamentos futuros desta recorrência?`)) return;
   if (dbRef) {
     aRemover.forEach(l => userCol('lancamentos').doc(l.id).delete().catch(()=>{}));
+    registrarAtividade('apagou', aRemover);
   } else {
     appData.lancamentos = lancs.filter(l => !aRemover.find(r => r.id === l.id));
     saveData(appData);
@@ -15594,10 +15696,17 @@ window.aceitarConviteFamilia = async function() {
   }
   function cfgObj() { const o = { centros: G.centros, aliquota: G.aliq }; if (G.perfil) o.perfil = G.perfil; if (G.caixa) o.caixa = G.caixa; if (G.tetoMei !== 81000) o.tetoMei = G.tetoMei; return o; }
   async function salvarCfg() { G.gen = (G.gen || 0) + 1; try { await userCol('empconfig').doc('geral').set(cfgObj()); } catch (x) { mostrarToast('Não consegui salvar agora.', 'error'); } }
-  async function salvarNota(n) {
+  async function salvarNota(n, acao) {
     G.gen = (G.gen || 0) + 1;
+    const novo = !n.id, antes = n.id ? G.notas.find(x => x.id === n.id) : null;
     const ref = n.id ? col().doc(n.id) : col().doc(); const o = Object.assign({}, n); delete o.id;
     await ref.set(o); n.id = ref.id; if (!G.notas.find(x => x.id === n.id)) G.notas.push(n);
+    try { // v6.05 histórico de atividades
+      const it = { desc: n.parte || n.numero || n.cat || '', val: n.valor, tipo: n.tipo, mes: n.venc ? MESES_G[Number(String(n.venc).slice(5, 7)) - 1] || '' : '', ano: n.venc ? String(n.venc).slice(0, 4) : '' };
+      let ex = null;
+      if (!acao && antes && antes !== n) { const d = _histDiff({ val: antes.valor, desc: antes.parte || antes.numero, cat: antes.cat, tipo: antes.tipo }, { val: n.valor, desc: n.parte || n.numero, cat: n.cat, tipo: n.tipo }); if (d) ex = { mudou: d }; }
+      registrarAtividade(acao || (novo ? 'criou' : 'editou'), it, ex);
+    } catch (x) {}
   }
   function fechar() { const m = document.getElementById('fnv-gm-modal'); if (m) m.remove(); }
 
@@ -15664,6 +15773,7 @@ window.aceitarConviteFamilia = async function() {
     h += it('gm-m-pessoas', '🤝', 'Clientes e fornecedores', 'Quem ainda deve para a empresa e a quem ela deve');
     h += it('gm-m-caixa', '💰', 'Saldo em caixa e bancos', G.caixa ? 'Informado em ' + G.caixa.data.split('-').reverse().join('/') : 'Informe quanto a empresa tem hoje');
     h += it('gm-m-centros', '🏗', 'Centros de custo', 'Separe o resultado por obra, loja, veículo ou setor');
+    h += it('gm-m-historico', '🕑', 'Histórico de atividades', 'Quem lançou, editou ou apagou o quê, e quando');
     if (G.pode) h += it('gm-m-perfil', '🧭', 'Tipo do negócio', G.perfil ? (PERFIL_TIPOS.find(t => t[0] === G.perfil.tipo) || ['', ''])[1] + ' · ' + (PERFIL_RAMOS.find(t => t[0] === G.perfil.ramo) || ['', ''])[1] : 'Escolha MEI, autônomo ou empresa');
     h += it('gm-m-planilha', '📋', 'Planilha completa', 'Lançamentos, mês a mês e gráficos da empresa');
     if (document.getElementById('fnv-emp-equipe')) h += it('gm-m-equipe', '👥', 'Equipe', 'Convide sócios, financeiro ou contador');
@@ -15889,6 +15999,7 @@ window.aceitarConviteFamilia = async function() {
     const ppu = c.querySelector('#gm-pf-pular'); if (ppu) ppu.addEventListener('click', () => { G.pularPerfil = true; G.pf = { tipo: '', ramo: '' }; G.aba = 'resumo'; desenhar(); });
     const mm = (id, fn) => { const b = c.querySelector('#' + id); if (b) b.addEventListener('click', fn); };
     mm('gm-m-centros', () => { G.aba = 'centros'; desenhar(); });
+    mm('gm-m-historico', () => window.abrirHistoricoAtividades());
     mm('gm-m-perfil', () => { G.pf = { tipo: '', ramo: '' }; G.aba = 'perfil'; desenhar(); });
     mm('gm-m-planilha', fechar);
     mm('gm-m-equipe', () => { fechar(); const e = document.getElementById('fnv-emp-equipe'); if (e) e.click(); });
@@ -15911,8 +16022,8 @@ window.aceitarConviteFamilia = async function() {
     };
     if (frOk) frOk.addEventListener('click', preencher);
     if (fr) fr.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); preencher(); } });
-    c.querySelectorAll('[data-pago]').forEach(b => b.addEventListener('click', async () => { const n = G.notas.find(x => x.id === b.getAttribute('data-pago')); if (!n) return; n.pago = !n.pago; n.pagoEm = n.pago ? hojeISO() : ''; try { await salvarNota(n); } catch (e) { n.pago = !n.pago; mostrarToast('Não consegui salvar.', 'error'); } desenhar(); }));
-    c.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => { if (!b.dataset.sim) { b.dataset.sim = '1'; b.textContent = 'Apagar?'; return; } const id = b.getAttribute('data-del'); G.gen = (G.gen || 0) + 1; try { await col().doc(id).delete(); G.notas = G.notas.filter(x => x.id !== id); } catch (e) { mostrarToast('Não consegui apagar.', 'error'); } desenhar(); }));
+    c.querySelectorAll('[data-pago]').forEach(b => b.addEventListener('click', async () => { const n = G.notas.find(x => x.id === b.getAttribute('data-pago')); if (!n) return; n.pago = !n.pago; n.pagoEm = n.pago ? hojeISO() : ''; try { await salvarNota(n, n.pago ? (n.tipo === 'emitida' ? 'recebido' : 'pago') : 'desmarcou'); } catch (e) { n.pago = !n.pago; mostrarToast('Não consegui salvar.', 'error'); } desenhar(); }));
+    c.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => { if (!b.dataset.sim) { b.dataset.sim = '1'; b.textContent = 'Apagar?'; return; } const id = b.getAttribute('data-del'); G.gen = (G.gen || 0) + 1; try { await col().doc(id).delete(); const _n = G.notas.find(x => x.id === id); if (_n) registrarAtividade('apagou', { desc: _n.parte || _n.numero || _n.cat || '', val: _n.valor, tipo: _n.tipo }); G.notas = G.notas.filter(x => x.id !== id); } catch (e) { mostrarToast('Não consegui apagar.', 'error'); } desenhar(); }));
     const add = c.querySelector('#gm-add'); if (add) add.addEventListener('click', async () => {
       const g = id => c.querySelector('#' + id).value; const tipo = g('gm-tipo'), valor = numBR(g('gm-val')), msg = c.querySelector('#gm-msg');
       if (!(valor > 0)) { msg.textContent = 'Informe o valor.'; return; }
@@ -20151,6 +20262,7 @@ window.confirmarImportacao = function() {
   });
 
   if (paraNuvem.length) {
+    registrarAtividade('criou', paraNuvem, { mudou: 'importado do extrato' });
     const col = userCol('lancamentos');
     for (let k = 0; k < paraNuvem.length; k += 400) {
       const lote = fbDb.batch();
@@ -20694,7 +20806,7 @@ window.iniciarViewFamilia = async function() {
 
       <!-- Membros -->
       <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px">
-        <div style="font-size:13px;font-weight:700;color:var(--fg1);margin-bottom:12px">👥 Membros da família</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px"><div style="font-size:13px;font-weight:700;color:var(--fg1)">👥 Membros da família</div><button class="btn btn-ghost" style="font-size:12px;padding:4px 10px" onclick="abrirHistoricoAtividades()">🕑 Histórico</button></div>
         ${membros.length > 0 ? membros.map((uidM, iM) => {
           // "membros" é uma lista de uids; o nome vem de famData.nomes[uid] quando existe.
           const nomeM = (famData.nomes && typeof famData.nomes[uidM] === 'string' && famData.nomes[uidM]) || ('Membro ' + (iM + 1));
