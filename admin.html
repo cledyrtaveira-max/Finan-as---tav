@@ -870,6 +870,7 @@ select.search-input{cursor:pointer;}
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px">
             <label style="font-size:11px;color:var(--fg2)">Família<input id="lim-familia" type="number" min="0" class="search-input" style="width:100%" value="35"></label>
             <label style="font-size:11px;color:var(--fg2)">Premium<input id="lim-premium" type="number" min="0" class="search-input" style="width:100%" value="125"></label>
+            <label style="font-size:11px;color:var(--fg2)">Empresarial<input id="lim-empresarial" type="number" min="0" class="search-input" style="width:100%" value="125"></label>
             <label style="font-size:11px;color:var(--fg2)">Teste 7 dias (conta nova)<input id="lim-teste" type="number" min="0" class="search-input" style="width:100%" value="15"></label>
           </div>
           <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
@@ -949,6 +950,7 @@ select.search-input{cursor:pointer;}
               <option value="pro">Básico</option>
               <option value="familia">Família</option>
               <option value="premium" selected>Premium</option>
+              <option value="empresarial">Empresarial</option>
             </select>
             <button class="icon-btn" onclick="fnvAddVitalicio()">+ Adicionar</button>
           </div>
@@ -1264,7 +1266,7 @@ window.fnvRenderSim = function() {
     // Usa contagem real se houver dados, senão distribui o slider
     const nPlano = totalReal > 0
       ? (contagem[p.id] || 0)
-      : Math.round(n * (p.id==='basico' ? 0.4 : p.id==='familia' ? 0.3 : p.id==='premium' ? 0.2 : 0.1));
+      : Math.round(n * (p.id==='basico' ? 0.4 : p.id==='familia' ? 0.35 : p.id==='premium' ? 0.25 : 0)); // Empresarial só entra com venda real
 
     const receita = preco * nPlano;
     const hotmart = (receita * HOTMART_TAXA) + (HOTMART_FIXO * nPlano);
@@ -1402,7 +1404,7 @@ window.fnvJfPrevia = async function() {
       `<div style="margin-bottom:8px">Onde estão os dados de ${esc(jfNome(pessoa))}:${blocos.join('')}</div>` +
       `<div style="color:var(--fg3);margin-bottom:8px">Ao juntar, o que estiver marcado é copiado para a família ${esc(destino)}, sem repetir o que já está lá e sem apagar nada. ${esc(jfNome(pessoa))} entra na lista de membros e, ao abrir o app de novo, vê tudo junto.</div>` +
       (ehMembro && !totalNovos ? `<div style="margin-bottom:8px">✅ Não falta nada para copiar.</div>` : `<button class="icon-btn" onclick="fnvJfExecutar()">✅ Confirmar e juntar</button> `) +
-      (fd.planoDono === 'premium' ? '' : `<button class="icon-btn" onclick="fnvJfPlanoPremium()">⭐ Pôr a família no Premium</button>`);
+      (fd.planoDono === 'premium' || fd.planoDono === 'empresarial' ? '' : `<button class="icon-btn" onclick="fnvJfPlanoPremium()">⭐ Pôr a família no Premium</button>`);
   } catch (e) { r.textContent = '❌ Não consegui ler os dados: ' + e.message; }
 };
 window.fnvJfPlanoPremium = async function() {
@@ -2593,13 +2595,13 @@ window.fnvCarregarLimitesIA = async function() {
     const d = await db.collection('admin_config').doc('limitesIA').get();
     if (!d.exists) return;
     const x = d.data();
-    [['familia','lim-familia'],['premium','lim-premium'],['teste','lim-teste']].forEach(([k, id]) => { const el = document.getElementById(id); if (el && typeof x[k] === 'number') el.value = x[k]; });
+    [['familia','lim-familia'],['premium','lim-premium'],['empresarial','lim-empresarial'],['teste','lim-teste']].forEach(([k, id]) => { const el = document.getElementById(id); if (el && typeof x[k] === 'number') el.value = x[k]; });
   } catch (e) {}
 };
 window.fnvSalvarLimitesIA = async function() {
   const msg = document.getElementById('lim-msg');
   const v = id => parseInt(document.getElementById(id).value, 10);
-  const dados = { familia: v('lim-familia'), premium: v('lim-premium'), teste: v('lim-teste') };
+  const dados = { familia: v('lim-familia'), premium: v('lim-premium'), empresarial: v('lim-empresarial'), teste: v('lim-teste') };
   if (Object.values(dados).some(n => !(n >= 0) || n > 100000)) { msg.style.color = 'var(--red)'; msg.textContent = 'Use números de 0 a 100000.'; return; }
   try {
     await db.collection('admin_config').doc('limitesIA').set(dados, { merge: true });
