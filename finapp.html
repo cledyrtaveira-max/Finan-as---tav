@@ -5044,8 +5044,9 @@ async function enviarRecuperacao() {
 // SISTEMA DE VERSÃO — controle de atualizações
 // Para lançar nova versão: atualize APP_VERSION e APP_NOTAS abaixo
 // ══════════════════════════════════════════════════════════════
-const APP_VERSION = 'v6.05'; // v6.05 Premium com até 12 pessoas em todo lugar (site com 6 no Família e 12 no Premium, Admin mostra quantos membros cada família pode ter); v6.04 espaço Empresa: saldo em caixa hoje e previsto no fim do mês, saldo dia a dia, clientes e fornecedores, retirada do dono fora do resultado, termômetro e DAS do MEI, repetir e editar lançamento, pago e recebido no mês; tela de Afiliados com 4% só na 1ª venda no Família e no Premium (Básico sem afiliados) e botões de afiliação dos dois; v6.03 preços novos e plano Empresarial (tudo do Premium + espaço Empresa), pronto para o checkout da Hotmart; v6.02 espaço Empresa abre mais rápido (Gestão lê tudo de uma vez, reabre na hora, sincronização não é refeita ao abrir); campo de valor da Gestão lê 1.200 como mil e duzentos; v6.01 item fixo acrescentado (ex.: Spotify) ganha valor ao criar e botão ✏ para mudar o valor em Configurações e Lançamentos; sugestões aceitam PDF (cada página vira imagem, até 3 ao todo); v6.00 Detector de vazamentos não aponta como repetida a conta marcada Vencido (conta atrasada lançada agora); v5.99 três botões prontos no Filanzin (Destruidor de dívidas, Detector de vazamentos, Reserva no automático) com os dados do espaço aberto; IA do chat conta saída com categoria Dívida como dívida; v5.98 entradas só contam no saldo quando marcadas como Recebido; v5.97 Gráficos e conquistas sem os meses antes do primeiro lançamento; setas vs mês anterior com a mesma regra de renda; v5.96 saídas com categoria Dívida contam como dívida (Painel, Dívidas, Estratégia); alerta de vencidas sem contas apagadas; semáforo e sobra mostram o que fica se pagar tudo; setas vs mês anterior voltam; meses sem lançamento ficam sem dados; v5.95 todos os cartões benefício com valor entram como renda; Recebido do cartão vale no Painel; saldo só desconta o que está marcado Pago; filtro Vencidos e total a pagar; v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
+const APP_VERSION = 'v6.05'; // v6.05 Exportar puxa os lançamentos do mês aberto (antes comparava o mês com número e saía vazio), planilha com ponto e vírgula, PDF com botão de salvar; Premium com até 12 pessoas em todo lugar (site com 6 no Família e 12 no Premium, Admin mostra quantos membros cada família pode ter); v6.04 espaço Empresa: saldo em caixa hoje e previsto no fim do mês, saldo dia a dia, clientes e fornecedores, retirada do dono fora do resultado, termômetro e DAS do MEI, repetir e editar lançamento, pago e recebido no mês; tela de Afiliados com 4% só na 1ª venda no Família e no Premium (Básico sem afiliados) e botões de afiliação dos dois; v6.03 preços novos e plano Empresarial (tudo do Premium + espaço Empresa), pronto para o checkout da Hotmart; v6.02 espaço Empresa abre mais rápido (Gestão lê tudo de uma vez, reabre na hora, sincronização não é refeita ao abrir); campo de valor da Gestão lê 1.200 como mil e duzentos; v6.01 item fixo acrescentado (ex.: Spotify) ganha valor ao criar e botão ✏ para mudar o valor em Configurações e Lançamentos; sugestões aceitam PDF (cada página vira imagem, até 3 ao todo); v6.00 Detector de vazamentos não aponta como repetida a conta marcada Vencido (conta atrasada lançada agora); v5.99 três botões prontos no Filanzin (Destruidor de dívidas, Detector de vazamentos, Reserva no automático) com os dados do espaço aberto; IA do chat conta saída com categoria Dívida como dívida; v5.98 entradas só contam no saldo quando marcadas como Recebido; v5.97 Gráficos e conquistas sem os meses antes do primeiro lançamento; setas vs mês anterior com a mesma regra de renda; v5.96 saídas com categoria Dívida contam como dívida (Painel, Dívidas, Estratégia); alerta de vencidas sem contas apagadas; semáforo e sobra mostram o que fica se pagar tudo; setas vs mês anterior voltam; meses sem lançamento ficam sem dados; v5.95 todos os cartões benefício com valor entram como renda; Recebido do cartão vale no Painel; saldo só desconta o que está marcado Pago; filtro Vencidos e total a pagar; v5.94 lançamentos antigos em Outros/Lazer vão sozinhos para Assinaturas, Pet, Beleza, Saúde (desfazível); lista de categorias completa ao lançar e editar (Pet, Beleza...); editar não troca mais a categoria sem querer; salão, manicure, estética vão sozinhos para Beleza; v5.93 gráfico de gastos mostra todas as categorias; categoria Pet reconhecida sozinha (ração, veterinário, pet shop); v5.92 categoria Assinaturas (Netflix, Spotify, Prime Vídeo) como gasto não essencial; cartão de benefício Coopermeta (refeição e alimentação) e Coopermeta na lista de contas; v5.91 quem está numa família usa o plano da família (sem o limite de lançamentos do plano próprio); link ou código de uma família que o dono já deixou não coloca mais ninguém lá; resumo do mês no Modo Família deixa de mostrar R$ 0,00; dono vitalício grava o plano dele na família; v5.90 botão Salvar não fica mais atrás da barra de baixo no celular; botão Lançar na tela de Lançamentos; frases do painel passam sozinhas e há muitas mais; sugestões aceitam até 3 prints, com marcação no print; v5.89 painel e lançamentos usam a mesma regra de pago; telas atualizam sozinhas quando chegam dados (e a escuta religa se cair); entradas somadas sozinhas no painel; mês no negativo com barra vermelha abaixo do zero e aviso; painel com os 5 últimos lançamentos do mês; sugestões resolvidas saem da lista; v5.88 botão de mais com o nome Lançar; modo família vira etiqueta no topo (não cobre mais a tela); topo respeita a barra de status do celular; conquistas de dinheiro guardado contam só investimentos e objetivos; v5.87 celular: um botão de mais na barra de baixo junta Lançar, Filanzin, Espaço, Sugestão e Instalar (sem botões flutuantes); v5.86 Gestão: lançar por frase, resumo para o sócio, próximos 7 dias, relatórios do ano e CSV do ano; logo no menu; dica na caixa de sugestão; v5.85 espaço Empresa: abre na Gestão com barra própria, começo guiado (MEI/autônomo/empresa), agenda de contas, sem telas de família; v5.84 texto de exemplo legível no login; grupos de financiamento com nomes diferentes; v5.83 tela de novidades com o que mudou de verdade; v5.82 sair da conta pede confirmação; Filanzin não cobre o login; espaço no fim da página no celular; modelos sem Esposo/Esposa; v5.81 checklist e termômetro leem os lançamentos e dívidas de verdade; topo do Painel legível no tema claro; título do Checklist; aba certa marcada na barra de baixo; login sem 'Acesso privado' e sem link de reset; v5.80 dono vê o app como cada plano (simulador); v5.79 ler QR da nota fiscal por foto (Empresa); v5.78 mover lançamentos para a Empresa (cópia, nada apagado, desfazer 30 dias); v5.77 trazer dados pessoais também completa a configuração (renda, períodos);  v5.76 limite de membros do Premium segue a tabela de planos (12); v5.75 família leva dívidas, investimentos, metas e objetivos; v5.74 anexo de print na opinião; família leva dívidas/investimentos/metas e botão para trazer dados pessoais;  v5.74 aviso de convite na tela de login; v5.73 v5.73 primeira tela de conta nova aceita código de convite da família; v5.72 v5.72 faixa do topo mostra a família ativa; v5.71 entrar na família não trava se o perfil não gravar; v5.70 resumo mensal sem renda lançada não elogia; Lista completa de categorias ao lançar/editar (Beleza, Automóvel, Viagem, Filhos, Pet...); Pacote extra de IA (botão quando acaba o limite); Gestão da empresa (notas, contas, fluxo, resultado); Modelo de partida da Empresa; Equipe da empresa (convite por link); visual novo dos botões e do modal Espaço; Empresa liga pela conta; Monitor de capacidade (uso_diario); pirâmide de indicação 15/30/45/60/60
 const APP_NOTAS = [
+  '📤 Exportar: o relatório do mês (texto, planilha e PDF) traz os lançamentos e as contas fixas do mês aberto no app; antes saía vazio.',
   '👨‍👩‍👧‍👦 O Premium agora reúne até 12 pessoas na mesma conta (o Família segue com até 6).',
   '🏢 Empresa: o Resumo mostra quanto a empresa tem hoje e quanto vai ter no fim do mês, e avisa o dia em que o caixa ficaria negativo.',
   '🤝 Empresa: veja quanto cada cliente ainda deve e quanto falta pagar a cada fornecedor.',
@@ -6007,6 +6008,7 @@ function navTo(view, el) {
   document.getElementById('page-title').textContent = (titles[view]||['',view])[1];
 
   if (view === 'mensal') renderMensal();
+  if (view === 'exportar' && typeof _expRotuloMes === 'function') _expRotuloMes(); // v6.05
   if (view === 'lancamentos') renderLancamentos();
   if (view === 'dashboard') renderDashboard();
   if (view === 'config') renderConfig();
@@ -17332,194 +17334,252 @@ function renderProjecoesView() {
 
 let _expFiltro = 'mes';
 
+// v6.05: o filtro "mês" segue o mês aberto no app e o botão mostra o nome dele
+function _expRotuloMes() {
+  const el = document.getElementById('exp-filtro-mes');
+  if (el) el.textContent = `${mesSelecionado} ${anoSelecionado}`;
+}
 window.setExportFiltro = function(f) {
   _expFiltro = f;
   ['mes','trim','ano','tudo'].forEach(x => {
     const el = document.getElementById('exp-filtro-' + x);
     if (el) el.classList.toggle('active', x === f);
   });
+  _expRotuloMes();
 };
 
-function getLancamentosExport() {
+// v6.05: meses que entram no período escolhido, como [mes, ano] (mes pelo nome, igual aos lançamentos)
+function _expMesesDoPeriodo() {
+  const sel = _idxPeriodo(mesSelecionado, anoSelecionado);
   const hoje = new Date();
-  const mes  = hoje.getMonth() + 1;
-  const ano  = hoje.getFullYear();
-  const todos = appData.lancamentos || [];
+  const idxHoje = hoje.getFullYear() * 12 + hoje.getMonth();
+  let ultimoLanc = -Infinity;
+  (appData.lancamentos || []).forEach(l => {
+    const mi = MESES.indexOf(l.mes);
+    if (mi >= 0 && Number(l.ano)) ultimoLanc = Math.max(ultimoLanc, Number(l.ano) * 12 + mi);
+  });
+  let ini, fim;
+  if (_expFiltro === 'mes')       { ini = sel; fim = sel; }
+  else if (_expFiltro === 'trim') { ini = sel - 2; fim = sel; }
+  else if (_expFiltro === 'ano')  { ini = anoSelecionado * 12; fim = Math.min(anoSelecionado * 12 + 11, Math.max(sel, idxHoje, ultimoLanc)); }
+  else { ini = Math.max(inicioAcumulado(), ANO_BASE * 12); fim = Math.max(sel, idxHoje, ultimoLanc); }
+  // meses antes do primeiro lançamento ficam sem dados (mesma regra dos Gráficos, v5.96)
+  ini = Math.max(ini, inicioAcumulado());
+  const lista = [];
+  for (let i = ini; i <= fim && isFinite(i); i++) lista.push([MESES[i % 12], Math.floor(i / 12)]);
+  return lista;
+}
 
-  if (_expFiltro === 'mes')  return todos.filter(l => l.mes === mes && l.ano === ano);
-  if (_expFiltro === 'trim') {
-    const limite = new Date(hoje); limite.setMonth(hoje.getMonth() - 2);
-    return todos.filter(l => {
-      const d = new Date(l.ano||ano, (l.mes||1)-1, 1);
-      return d >= new Date(limite.getFullYear(), limite.getMonth(), 1);
-    });
+// v6.05: itens de um mês com a mesma regra da tela Lançamentos (fixos visíveis + lançados à mão)
+function _expItensDoMes(mes, ano) {
+  const m0 = mesSelecionado, a0 = anoSelecionado;
+  const k = ano + '/' + mes; const existia = !!(appCfg.periodos && appCfg.periodos[k]);
+  try {
+    mesSelecionado = mes; anoSelecionado = ano;
+    const cfg = cfgPeriodo();
+    const st = cfg.status || {};
+    const nomeSt = chave => statusPago(st, chave) ? 'pago' : (st[chave] === 'vencido' ? 'vencido' : 'apagar');
+    const resumo = resumoMes();
+    const base = despesasEfetivas ? despesasEfetivas() : DESPESAS_BASE;
+    let fixos = baseVisivelDoMes(base, cfg)
+      .map(l => ({ mes, ano, desc: l.desc, val: Number(l.val) || 0, tipo: tipoContabil(tipoDoItem(l, cfg), l.cat),
+                   cat: l.cat || 'Outros', conta: l.conta || '', fixo: true, status: nomeSt(chaveStatusItem(l, l._pos)) }))
+      .filter(l => l.val > 0);
+    // renda informada no mês substitui a renda fixa (igual ao Painel)
+    if (resumo.rendaMesVal > 0) {
+      fixos = fixos.filter(l => l.tipo !== 'entrada');
+      fixos.unshift({ mes, ano, desc: 'Renda do mês (informada)', val: rendaMesEfetiva(mes, ano), tipo: 'entrada', cat: 'Salário', conta: '', fixo: true, status: 'pago' });
+    }
+    const manuais = (appData.lancamentos || []).filter(l => lancDoMes(l, mes, ano))
+      .map(l => ({ mes, ano, desc: l.desc, val: Number(l.val) || 0, tipo: tipoContabil(l.tipo, l.cat),
+                   cat: l.cat || 'Outros', conta: l.conta || '', fixo: false, status: nomeSt('lanc_' + l.id) }));
+    return { itens: fixos.concat(manuais), resumo };
+  } finally {
+    mesSelecionado = m0; anoSelecionado = a0;
+    if (!existia && appCfg.periodos) delete appCfg.periodos[k];
   }
-  if (_expFiltro === 'ano')  return todos.filter(l => (l.ano||ano) === ano);
-  return todos;
+}
+
+// v6.05: antes comparava o mês com número (12) e os lançamentos guardam o nome ("Dezembro"),
+// então o relatório saía sempre vazio. Agora usa o nome do mês e inclui as contas fixas do mês.
+function _expDados() {
+  const meses = _expMesesDoPeriodo();
+  const r2 = v => Math.round(v * 100) / 100;
+  let itens = [], entradas = 0, saidas = 0, dividas = 0, saldoPago = 0;
+  meses.forEach(([m, a]) => {
+    const d = _expItensDoMes(m, a);
+    itens = itens.concat(d.itens);
+    entradas += d.resumo.entradasPrev; saidas += d.resumo.prevSai; dividas += d.resumo.prevDiv;
+    saldoPago += d.resumo.saldoAtual;
+  });
+  entradas = r2(entradas); saidas = r2(saidas); dividas = r2(dividas);
+  const catMap = {};
+  itens.filter(l => l.tipo !== 'entrada').forEach(l => { const c = l.cat || 'Outros'; catMap[c] = r2((catMap[c] || 0) + l.val); });
+  const cats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+  let titulo;
+  if (_expFiltro === 'mes') titulo = `${mesSelecionado} ${anoSelecionado}`;
+  else if (meses.length) titulo = meses.length === 1 ? `${meses[0][0]} ${meses[0][1]}` : `${meses[0][0]} ${meses[0][1]} a ${meses[meses.length-1][0]} ${meses[meses.length-1][1]}`;
+  else titulo = { trim: 'Último trimestre', ano: `Ano ${anoSelecionado}`, tudo: 'Todo o período' }[_expFiltro] || 'Período';
+  const slug = (_expFiltro === 'mes' ? `mes-${mesSelecionado}-${anoSelecionado}` : _expFiltro === 'ano' ? `ano-${anoSelecionado}` : _expFiltro)
+    .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return { itens, entradas, saidas, dividas, saldo: r2(entradas - saidas - dividas), saldoPago: r2(saldoPago), cats, titulo, slug, meses };
+}
+function getLancamentosExport() { return _expDados().itens; }
+
+const _expBRL = v => 'R$ ' + (Number(v||0) < 0 ? '-' : '') + Math.abs(Number(v||0)).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const _expData = l => `${String(MESES.indexOf(l.mes) + 1).padStart(2,'0')}/${l.ano}`;
+const _expTipo = t => t === 'entrada' ? 'Entrada' : t === 'divida' ? 'Dívida' : 'Saída';
+const _expSt = l => l.tipo === 'entrada' ? (l.status === 'pago' ? 'Recebido' : 'A receber') : (l.status === 'pago' ? 'Pago' : l.status === 'vencido' ? 'Vencido' : 'A pagar');
+
+// v6.05: baixa o arquivo deixando o link na página até o download começar (no Android,
+// apagar o endereço logo depois do clique podia cancelar o download)
+function _expBaixar(conteudo, nome, tipo) {
+  const blob = new Blob([conteudo], { type: tipo });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = nome; a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { try { document.body.removeChild(a); } catch (e) {} URL.revokeObjectURL(url); }, 4000);
 }
 
 window.exportarCSV = function() {
-  const lancs = getLancamentosExport();
-  if (!lancs.length) { alert('Nenhum lançamento no período selecionado.'); return; }
-
-  const header = 'Data,Descrição,Tipo,Valor,Categoria,Conta';
-  const linhas = lancs.map(l => {
-    const data = `${String(l.mes||1).padStart(2,'0')}/${l.ano||new Date().getFullYear()}`;
-    const desc = `"${(l.desc||'').replace(/"/g,'""')}"`;
-    const tipo = l.tipo === 'entrada' ? 'Entrada' : 'Saída';
-    const val  = Number(l.val||0).toFixed(2).replace('.',',');
-    const cat  = `"${(l.cat||'').replace(/"/g,'""')}"`;
-    const conta = `"${(l.conta||'').replace(/"/g,'""')}"`;
-    return [data, desc, tipo, val, cat, conta].join(',');
-  });
-  const csv = [header, ...linhas].join('\n');
-  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href = url; a.download = `finanvo-lancamentos-${_expFiltro}.csv`;
-  a.click(); URL.revokeObjectURL(url);
+  const d = _expDados();
+  if (!d.itens.length) { mostrarToast('Nenhum lançamento em ' + d.titulo + '.'); return; }
+  const q = s => `"${String(s||'').replace(/"/g,'""')}"`;
+  const num = v => Number(v||0).toFixed(2).replace('.',',');
+  // ponto e vírgula: o Excel em português abre cada coisa na sua coluna (com vírgula tudo ficava numa coluna só)
+  const header = ['Data','Descrição','Tipo','Valor','Categoria','Conta','Situação','Origem'].join(';');
+  const linhas = d.itens.map(l => [_expData(l), q(l.desc), _expTipo(l.tipo), num(l.val), q(l.cat), q(l.conta), _expSt(l), l.fixo ? 'Fixa' : 'Lançada'].join(';'));
+  const csv = [header, ...linhas, '',
+    ['', 'ENTRADAS', '', num(d.entradas)].join(';'),
+    ['', 'SAÍDAS', '', num(d.saidas)].join(';'),
+    ['', 'DÍVIDAS', '', num(d.dividas)].join(';'),
+    ['', 'SALDO', '', num(d.saldo)].join(';')].join('\r\n');
+  _expBaixar('\uFEFF' + csv, `finanvo-lancamentos-${d.slug}.csv`, 'text/csv;charset=utf-8');
+  if (typeof fecharModalExportar === 'function') try { fecharModalExportar(); } catch (e) {}
 };
 
 window.exportarPDF = function() {
-  const lancs = getLancamentosExport();
-  const hoje  = new Date();
-  const ano   = hoje.getFullYear();
-  const mes   = hoje.getMonth() + 1;
-  const brl = v => 'R$ ' + Number(v||0).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-  const labels = { mes:`Mês ${mes}/${ano}`, trim:'Último Trimestre', ano:`Ano ${ano}`, tudo:'Todo o período' };
-  const titulo = labels[_expFiltro] || 'Período';
-
-  const entradas = lancs.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+(l.val||0),0);
-  const saidas   = lancs.filter(l=>l.tipo!=='entrada').reduce((s,l)=>s+(l.val||0),0);
-  const saldo    = entradas - saidas;
-
-  const catMap = {};
-  lancs.filter(l=>l.tipo!=='entrada').forEach(l => { const c=l.cat||'Outros'; catMap[c]=(catMap[c]||0)+(l.val||0); });
-  const cats = Object.entries(catMap).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  const maxCat = cats[0]?.[1] || 1;
-
-  // Monta HTML para o PDF
-  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  try { fecharModalExportar(); } catch (e) {}
+  const d = _expDados();
+  const hoje = new Date();
+  const esc2 = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const maxCat = d.cats[0]?.[1] || 1;
+  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Relatório Finanvô — ${esc2(d.titulo)}</title>
   <style>
     body{font-family:Arial,sans-serif;color:#1a1a2e;margin:0;padding:24px;font-size:12px}
     h1{font-size:22px;font-weight:900;color:#4f7fff;margin:0 0 4px}
     .sub{font-size:11px;color:#888;margin-bottom:20px}
-    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
-    .card{border:1px solid #e5e7eb;border-radius:10px;padding:12px;text-align:center}
+    .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+    .card{border:1px solid #e5e7eb;border-radius:10px;padding:10px;text-align:center}
     .card-label{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
-    .card-val{font-size:18px;font-weight:800}
-    .verde{color:#22c55e} .vermelho{color:#ef4444} .azul{color:#4f7fff}
+    .card-val{font-size:15px;font-weight:800}
+    .verde{color:#16a34a} .vermelho{color:#dc2626} .roxo{color:#7c3aed}
     h2{font-size:13px;font-weight:700;color:#333;margin:16px 0 8px;border-bottom:1px solid #e5e7eb;padding-bottom:4px}
     .bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-    .bar-label{width:140px;font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .bar-label{width:120px;font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .bar-wrap{flex:1;height:10px;background:#f1f5f9;border-radius:5px;overflow:hidden}
     .bar-fill{height:10px;border-radius:5px;background:#4f7fff}
-    .bar-val{width:80px;text-align:right;font-size:11px;font-weight:700;color:#333}
+    .bar-val{width:90px;text-align:right;font-size:11px;font-weight:700;color:#333}
     table{width:100%;border-collapse:collapse;font-size:11px}
-    th{background:#f8fafc;color:#666;font-weight:600;text-align:left;padding:6px 8px;border-bottom:1px solid #e5e7eb}
-    td{padding:5px 8px;border-bottom:1px solid #f1f5f9}
-    tr:nth-child(even){background:#fafafa}
-    .entrada{color:#22c55e;font-weight:700} .saida{color:#ef4444;font-weight:700}
+    th{background:#f8fafc;color:#666;font-weight:600;text-align:left;padding:6px 6px;border-bottom:1px solid #e5e7eb}
+    td{padding:5px 6px;border-bottom:1px solid #f1f5f9}
+    .entrada{color:#16a34a;font-weight:700} .saida{color:#dc2626;font-weight:700} .divida{color:#7c3aed;font-weight:700}
     footer{margin-top:24px;font-size:10px;color:#aaa;text-align:center;border-top:1px solid #e5e7eb;padding-top:10px}
+    .acoes{position:sticky;top:0;background:#fff;padding:8px 0 12px;text-align:center}
+    .acoes button{background:#4f7fff;color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:15px;font-weight:700}
+    @media (max-width:560px){ .cards{grid-template-columns:repeat(2,1fr)} body{padding:14px} }
+    @media print{ .acoes{display:none} }
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   </style></head><body>
+  <div class="acoes"><button onclick="window.print()">Salvar como PDF ou imprimir</button></div>
   <h1>📊 Finanvô — Relatório Financeiro</h1>
-  <div class="sub">${titulo} · Gerado em ${hoje.toLocaleDateString('pt-BR')} às ${hoje.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div>
-
+  <div class="sub">${esc2(d.titulo)} · Gerado em ${hoje.toLocaleDateString('pt-BR')} às ${hoje.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div>
   <div class="cards">
-    <div class="card"><div class="card-label">Entradas</div><div class="card-val verde">${brl(entradas)}</div></div>
-    <div class="card"><div class="card-label">Saídas</div><div class="card-val vermelho">${brl(saidas)}</div></div>
-    <div class="card"><div class="card-label">Saldo</div><div class="card-val ${saldo>=0?'verde':'vermelho'}">${brl(saldo)}</div></div>
+    <div class="card"><div class="card-label">Entradas</div><div class="card-val verde">${_expBRL(d.entradas)}</div></div>
+    <div class="card"><div class="card-label">Saídas</div><div class="card-val vermelho">${_expBRL(d.saidas)}</div></div>
+    <div class="card"><div class="card-label">Dívidas</div><div class="card-val roxo">${_expBRL(d.dividas)}</div></div>
+    <div class="card"><div class="card-label">Saldo previsto</div><div class="card-val ${d.saldo>=0?'verde':'vermelho'}">${_expBRL(d.saldo)}</div></div>
   </div>
-
-  ${cats.length ? `<h2>Gastos por Categoria</h2>
-  ${cats.map(([c,v])=>`<div class="bar-row">
-    <div class="bar-label">${c}</div>
-    <div class="bar-wrap"><div class="bar-fill" style="width:${Math.round((v/maxCat)*100)}%"></div></div>
-    <div class="bar-val">${brl(v)}</div>
+  ${d.cats.length ? `<h2>Gastos por categoria</h2>
+  ${d.cats.slice(0,10).map(([c,v])=>`<div class="bar-row">
+    <div class="bar-label">${esc2(c)}</div>
+    <div class="bar-wrap"><div class="bar-fill" style="width:${Math.max(2,Math.round((v/maxCat)*100))}%"></div></div>
+    <div class="bar-val">${_expBRL(v)}</div>
   </div>`).join('')}` : ''}
-
-  <h2>Lançamentos (${lancs.length})</h2>
-  <table>
-    <tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th></tr>
-    ${lancs.map(l=>`<tr>
-      <td>${String(l.mes||1).padStart(2,'0')}/${l.ano||ano}</td>
-      <td>${(l.desc||'').replace(/</g,'&lt;')}</td>
-      <td>${l.cat||'—'}</td>
-      <td class="${l.tipo==='entrada'?'entrada':'saida'}">${l.tipo==='entrada'?'Entrada':'Saída'}</td>
-      <td style="text-align:right;font-weight:700">${brl(l.val||0)}</td>
+  <h2>Lançamentos (${d.itens.length})</h2>
+  ${d.itens.length ? `<table>
+    <tr><th>Mês</th><th>Descrição</th><th>Categoria</th><th>Situação</th><th style="text-align:right">Valor</th></tr>
+    ${d.itens.map(l=>`<tr>
+      <td>${_expData(l)}</td>
+      <td>${esc2(l.desc)}${l.fixo ? ' <span style="color:#999;font-size:9px">fixa</span>' : ''}</td>
+      <td>${esc2(l.cat)}</td>
+      <td>${_expSt(l)}</td>
+      <td style="text-align:right" class="${l.tipo}">${l.tipo==='entrada'?'+':'-'} ${_expBRL(l.val)}</td>
     </tr>`).join('')}
-  </table>
+  </table>` : '<p style="color:#888">Nenhum lançamento neste período.</p>'}
   <footer>Finanvô · appfinanvo.com.br · Relatório gerado automaticamente</footer>
+  <script>setTimeout(function(){ try { window.print(); } catch(e){} }, 600);<\/script>
   </body></html>`;
 
-  // Abre janela de impressão com o HTML gerado
   const win = window.open('', '_blank');
-  if (!win) { alert('Permita pop-ups para gerar o PDF.'); return; }
-  win.document.write(html);
-  win.document.close();
-  win.focus();
-  setTimeout(() => { win.print(); }, 500);
+  if (win && win.document) {
+    win.document.open(); win.document.write(html); win.document.close();
+    try { win.focus(); } catch (e) {}
+    return;
+  }
+  // sem janela nova (app instalado ou bloqueio de pop-up): baixa a página do relatório para abrir e salvar como PDF
+  _expBaixar(html, `finanvo-relatorio-${d.slug}.html`, 'text/html;charset=utf-8');
+  mostrarToast('📄 Relatório baixado. Abra o arquivo e toque em "Salvar como PDF".');
 };
 
-window.exportarRelatorio = function() {
-  const lancs = getLancamentosExport();
-  const hoje  = new Date();
-  const ano   = hoje.getFullYear();
-  const mes   = hoje.getMonth() + 1;
-
-  const entradas = lancs.filter(l => l.tipo==='entrada').reduce((s,l)=>s+(l.val||0),0);
-  const saidas   = lancs.filter(l => l.tipo!=='entrada').reduce((s,l)=>s+(l.val||0),0);
-  const saldo    = entradas - saidas;
-  const brl = v => 'R$ ' + Number(v||0).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-
-  const catMap = {};
-  lancs.filter(l=>l.tipo!=='entrada').forEach(l => {
-    const c = l.cat||'Outros'; catMap[c]=(catMap[c]||0)+(l.val||0);
-  });
-  const catLinhas = Object.entries(catMap).sort((a,b)=>b[1]-a[1]).slice(0,8)
-    .map(([c,v]) => `  ${c.padEnd(20)} ${brl(v)}`).join('\n');
-
-  const labels = { mes:`Mês ${mes}/${ano}`, trim:'Último Trimestre', ano:`Ano ${ano}`, tudo:'Todo o período' };
-  const titulo = labels[_expFiltro]||'Período';
-
+// formato: 'csv' (modal do Painel), 'texto' (copiar resumo) ou nada (baixar TXT na tela Exportar)
+window.exportarRelatorio = function(formato) {
+  if (formato === 'csv') return window.exportarCSV();
+  const d = _expDados();
+  const hoje = new Date();
   const txt = [
-    '╔══════════════════════════════════════╗',
-    `║      FINANVÔ — RELATÓRIO ${titulo.toUpperCase().slice(0,14).padEnd(14)} ║`,
-    '╚══════════════════════════════════════╝',
-    '',
+    'FINANVÔ — RELATÓRIO FINANCEIRO',
+    d.titulo,
     `Gerado em: ${hoje.toLocaleDateString('pt-BR')} às ${hoje.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`,
     '',
     '── RESUMO ─────────────────────────────',
-    `  Entradas:   ${brl(entradas)}`,
-    `  Saídas:     ${brl(saidas)}`,
-    `  Saldo:      ${brl(saldo)}`,
+    `  Entradas:        ${_expBRL(d.entradas)}`,
+    `  Saídas:          ${_expBRL(d.saidas)}`,
+    `  Dívidas:         ${_expBRL(d.dividas)}`,
+    `  Saldo previsto:  ${_expBRL(d.saldo)}`,
+    `  Saldo com o que já foi pago e recebido: ${_expBRL(d.saldoPago)}`,
     '',
-    `  Total de lançamentos: ${lancs.length}`,
+    `  Total de lançamentos: ${d.itens.length}`,
     '',
     '── GASTOS POR CATEGORIA ────────────────',
-    catLinhas || '  (sem dados)',
+    ...(d.cats.length ? d.cats.map(([c,v]) => `  ${c.padEnd(20)} ${_expBRL(v)}`) : ['  (sem dados)']),
     '',
     '── LANÇAMENTOS ────────────────────────',
-    ...lancs.map(l => {
-      const tipo = l.tipo==='entrada'?'+':'-';
-      const data = `${String(l.mes||1).padStart(2,'0')}/${l.ano||ano}`;
-      return `  ${data} [${tipo}] ${(l.desc||'').padEnd(22)} ${brl(l.val||0)}`;
-    }),
+    ...(d.itens.length ? d.itens.map(l => {
+      const sinal = l.tipo === 'entrada' ? '+' : '-';
+      return `  ${_expData(l)} [${sinal}] ${(l.desc||'').padEnd(24)} ${_expBRL(l.val).padStart(14)}  ${_expSt(l)}${l.fixo ? ' · fixa' : ''}`;
+    }) : ['  (nenhum lançamento neste período)']),
     '',
     '───────────────────────────────────────',
     'Finanvô — appfinanvo.com.br',
   ].join('\n');
 
-  // Mostrar preview
   const prev = document.getElementById('exp-preview');
   const prevTxt = document.getElementById('exp-preview-texto');
   if (prev && prevTxt) { prev.style.display='block'; prevTxt.textContent = txt; }
 
-  const blob = new Blob([txt], { type: 'text/plain;charset=utf-8;' });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href = url; a.download = `finanvo-relatorio-${_expFiltro}.txt`;
-  a.click(); URL.revokeObjectURL(url);
+  if (formato === 'texto') {
+    try { fecharModalExportar(); } catch (e) {}
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => mostrarToast('📋 Relatório copiado!')).catch(() => { prompt('Copie o relatório:', txt); });
+    } else { prompt('Copie o relatório:', txt); }
+    return;
+  }
+  _expBaixar('\uFEFF' + txt, `finanvo-relatorio-${d.slug}.txt`, 'text/plain;charset=utf-8');
 };
 
 // ══════════════════════════════════════════════════════════════
