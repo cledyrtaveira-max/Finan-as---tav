@@ -17484,6 +17484,7 @@ function renderProjecoesView() {
 let _expFiltro = 'mes';
 
 // v6.05: o filtro "mês" segue o mês aberto no app e o botão mostra o nome dele
+window._expRotuloMes = _expRotuloMes; // v6.07: a tela Exportar não achava esta função (o botão do mês não mostrava o mês aberto)
 function _expRotuloMes() {
   const el = document.getElementById('exp-filtro-mes');
   if (el) el.textContent = `${mesSelecionado} ${anoSelecionado}`;
