@@ -103,7 +103,9 @@
       history.replaceState(null, '', location.pathname + (_r2 ? '?' + _r2 : '') + location.hash);
     }
     if (q.has('empresa')) {
-      localStorage.setItem('finvo_empresa_on', q.get('empresa') === '0' ? '' : '1');
+      // v6.06: o endereço só desliga o espaço Empresa (?empresa=0). Ligar vem do plano Empresarial, da equipe
+      // de uma empresa ou da lista do Admin; antes qualquer pessoa ligava com ?empresa=1 sem pagar.
+      if (q.get('empresa') === '0') localStorage.setItem('finvo_empresa_on', '');
       q.delete('empresa');
       var rest = q.toString();
       history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
@@ -3871,37 +3873,14 @@ body.em-empresa .nav-item[onclick*="navTo('checklist'"],body.em-empresa .nav-ite
             <div id="ind-lista"></div>
           </div>
 
-          <!-- Pirâmide de níveis -->
+          <!-- Regra do prêmio (v6.06: igual ao que o servidor faz) -->
           <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:16px">
-            <div style="font-size:13px;font-weight:700;color:var(--fg1);margin-bottom:4px">🏆 Pirâmide de recompensas</div>
-            <div style="font-size:11px;color:var(--fg3);margin-bottom:14px">Indicações contabilizadas em até <strong>60 dias</strong> a partir da primeira</div>
-            <div style="display:flex;flex-direction:column;gap:8px">
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(148,163,184,0.08);border-radius:8px">
-                <div style="font-size:12px;color:var(--fg2)">1–6 indicações</div>
-                <div style="font-size:12px;font-weight:700;color:var(--fg1)">+15 dias cada</div>
-              </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(148,163,184,0.12);border-radius:8px">
-                <div style="font-size:12px;color:var(--fg2)">7–15 indicações · 🥈 Embaixador Prata</div>
-                <div style="font-size:12px;font-weight:700;color:var(--fg1)">+30 dias cada</div>
-              </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(245,158,11,0.08);border-radius:8px">
-                <div style="font-size:12px;color:var(--fg2)">16–25 indicações · 🥇 Embaixador Ouro</div>
-                <div style="font-size:12px;font-weight:700;color:#f59e0b">+45 dias cada</div>
-              </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(139,92,246,0.08);border-radius:8px">
-                <div style="font-size:12px;color:var(--fg2)">26–29 indicações · 💎 Super Embaixador</div>
-                <div style="font-size:12px;font-weight:700;color:#a78bfa">+60 dias cada</div>
-              </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:linear-gradient(135deg,rgba(251,191,36,0.12),rgba(245,158,11,0.08));border:1px solid rgba(251,191,36,0.25);border-radius:8px">
-                <div style="font-size:12px;font-weight:700;color:var(--fg1)">30+ indicações · 👑 Lenda Finanvô</div>
-                <div style="font-size:12px;font-weight:800;color:#fbbf24">+60 dias cada</div>
-              </div>
+            <div style="font-size:13px;font-weight:700;color:var(--fg1);margin-bottom:8px">🏆 Como você ganha</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(245,158,11,0.08);border-radius:8px">
+              <div style="font-size:12px;color:var(--fg2)">Cada amigo que assinar um plano pago</div>
+              <div style="font-size:12px;font-weight:800;color:#f59e0b">+30 dias de Premium</div>
             </div>
-          </div>
-
-          <!-- Dica -->
-          <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--fg2)">
-            💡 <strong>Desafio:</strong> Indique 25–30 pessoas em <strong>60 dias</strong> e acumule 120 dias de Premium por indicação — anos de app grátis!
+            <div style="font-size:11px;color:var(--fg3);margin-top:10px;line-height:1.5">Os dias entram quando o pagamento do amigo é confirmado, depois do prazo de garantia. Se a compra for reembolsada, os 30 dias saem. Não há limite de amigos.</div>
           </div>
         </div>
       </div>
@@ -15315,7 +15294,7 @@ window.aceitarConviteFamilia = async function() {
 
 
 // ── Espaço Empresa: trocar entre Pessoal e Empresa, criar empresa ───────────
-// Por enquanto só aparece para quem ligou com ?empresa=1 no endereço (teste).
+// Aparece para o dono, para quem tem o Empresarial, para quem está na equipe de uma empresa e para a lista do Admin (v6.06).
 (function() {
   // v6.03: quem assina o Empresarial tem o espaço Empresa ligado (o plano chega depois do login, por isso é conferido sempre)
   function temPlanoEmpresarial() { try { const pl = window.getPlanoAtual && window.getPlanoAtual(); return !!(pl && typeof PLANOS !== 'undefined' && PLANOS[pl] && PLANOS[pl].espacoEmpresa); } catch (e) { return false; } }
@@ -15515,10 +15494,11 @@ window.aceitarConviteFamilia = async function() {
         const emDono = ((fbAuth.currentUser && fbAuth.currentUser.email) || '').toLowerCase();
         if (typeof ADMINS_VITALICIOS !== 'undefined' && ADMINS_VITALICIOS.indexOf(emDono) >= 0) liga = true;
       } catch (e) {}
+      let _consultou = true;
       if (!liga) try {
         const m = await fbDb.collection('empresas').where('membrosUids', 'array-contains', usuarioAtivo).limit(1).get();
         if (!m.empty) liga = true;
-      } catch (e) {}
+      } catch (e) { _consultou = false; }
       if (!liga) {
         try {
           const d = await fbDb.collection('admin_config').doc('empresaBeta').get();
@@ -15527,7 +15507,13 @@ window.aceitarConviteFamilia = async function() {
             const em = ((fbAuth.currentUser && fbAuth.currentUser.email) || '').toLowerCase();
             if (x.todos === true || (Array.isArray(x.emails) && x.emails.map(function(t){ return String(t).toLowerCase().trim(); }).indexOf(em) >= 0)) liga = true;
           }
-        } catch (e) {}
+        } catch (e) { _consultou = false; }
+      }
+      // v6.06: quem não é dono, não está numa equipe, nem na lista do Admin, nem tem o Empresarial
+      // perde o espaço Empresa que ficou ligado de antes (só quando as consultas responderam)
+      if (!liga && _consultou && !temPlanoEmpresarial()) {
+        try { if (localStorage.getItem('finvo_empresa_on') === '1') localStorage.setItem('finvo_empresa_on', ''); } catch (e) {}
+        try { botao(); } catch (e) {}
       }
       if (liga) {
         const jaEstava = ligado();
@@ -16453,7 +16439,7 @@ const PLANOS = {
     emoji: '👨‍👩‍👧',
     preco: 'R$ 29,90/mês',
     precoAnual: 'R$ 249,90/ano',
-    precoAnualMes: 'R$ 20,82/mês',     // 249,90/12 ≈ 20,82
+    precoAnualMes: 'R$ 20,83/mês',     // 249,90/12 = 20,825, arredondado para cima como a Hotmart faz no Premium
     hotmartUrl: 'https://pay.hotmart.com/U108265754P',
     hotmartOfferKeyAnual: '3ywhnhdz', // M7 FIX: offer_hash anual Família (Hotmart Precificação)
     limites: {
@@ -16480,7 +16466,7 @@ const PLANOS = {
     emoji: '👑',
     preco: 'R$ 44,90/mês',
     precoAnual: 'R$ 399,90/ano',
-    precoAnualMes: 'R$ 33,32/mês',     // 399,90/12 ≈ 33,32
+    precoAnualMes: 'R$ 33,33/mês',     // 399,90/12 = 33,325 (Hotmart mostra 12x de 33,33)
     hotmartUrl: 'https://pay.hotmart.com/A108265910E',
     hotmartOfferKeyAnual: 'p1tt51nh', // M7 FIX: offer_hash anual Premium (Hotmart Precificação)
     limites: {
@@ -20390,21 +20376,10 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(injetarBotaoImpor
 // PROGRAMA DE INDICAÇÃO — PIRÂMIDE DE RECOMPENSAS
 // ══════════════════════════════════════════════════
 
-// Pirâmide: quantas indicações em 60 dias → dias por indicação + bônus
-// Regra: indicações devem ocorrer dentro de 60 dias do início
-// Pirâmide: quantas indicações em 60 dias → dias por indicação acumulados
-// Sem vitalício — recompensa em dias que o usuário usa enquanto durar
-const PIRAMIDE_INDICACAO = [
-  { min: 1,  max: 6,  diasPorInd: 15,  badge: null,                  bonus: null, prazo: 60 },
-  { min: 7,  max: 15, diasPorInd: 30,  badge: 'Embaixador Prata 🥈', bonus: null, prazo: 60 },
-  { min: 16, max: 25, diasPorInd: 45,  badge: 'Embaixador Ouro 🥇',  bonus: null, prazo: 60 },
-  { min: 26, max: 29, diasPorInd: 60,  badge: 'Super Embaixador 💎', bonus: null, prazo: 60 },
-  { min: 30, max: 999,diasPorInd: 60,  badge: 'Lenda Finanvô 👑',    bonus: null, prazo: 60 },
-];
-
-function getNivelIndicacao(total) {
-  return PIRAMIDE_INDICACAO.find(n => total >= n.min && total <= n.max) || PIRAMIDE_INDICACAO[0];
-}
+// v6.06: a recompensa é a mesma que o finanvo-webhook dá: +30 dias de Premium por assinatura
+// confirmada (PURCHASE_COMPLETE), retirados em reembolso ou chargeback. A tela antiga mostrava uma
+// pirâmide de 15/30/45/60 dias que o servidor nunca usou.
+const BONUS_INDICACAO_DIAS = 30;
 
 function gerarCodigoIndicacao(uid) {
   // Código curto baseado no UID do usuário
@@ -20427,62 +20402,52 @@ window.iniciarViewIndicacao = async function() {
   // Item 28: "ativo" = indicado com 7+ dias desde cadastro (verificarIndicacoesAtivas já faz flip)
   try {
     const db = firebase.firestore();
-    const docSnap = await db.collection('users').doc(usuarioAtivo).get();
-    const dados = docSnap.data() || {};
-    const indicacoes = dados.indicacoes || [];
+    // v6.06: lê as indicações onde o servidor marca a compra confirmada (coleção indicacoes)
+    let indicacoes = [];
+    try {
+      const q = await db.collection('indicacoes').where('indicadorUid', '==', usuarioAtivo).get();
+      q.forEach(d => {
+        const x = d.data() || {};
+        const dc = x.dataCadastro && x.dataCadastro.toDate ? x.dataCadastro.toDate() : (x.dataCadastro ? new Date(x.dataCadastro) : null);
+        indicacoes.push({ nome: x.indicadoNome || '', email: '', ativo: x.ativo === true && x.revogada !== true,
+                          revogada: x.revogada === true, data: dc && !isNaN(dc) ? dc.toLocaleDateString('pt-BR') : '' });
+      });
+    } catch (e) {
+      // sem acesso à coleção: usa a lista antiga do perfil, contando só o que já foi confirmado
+      const docSnap = await db.collection('users').doc(usuarioAtivo).get();
+      indicacoes = ((docSnap.data() || {}).indicacoes || []).map(i => ({ nome: i.nome || '', email: i.email || '', ativo: i.ativo === true,
+        data: i.data || (i.dataCadastroIndicado ? new Date(i.dataCadastroIndicado).toLocaleDateString('pt-BR') : '') }));
+    }
     const total = indicacoes.length;
-
-    // ativo:true já foi flipado por verificarIndicacoesAtivas no login
-    // Mas garantimos também pelo tempo caso o flip não tenha rodado
-    const agora = Date.now();
-    const SETE_DIAS = 7 * 24 * 60 * 60 * 1000;
-    const ativos = indicacoes.filter(i => {
-      if (i.ativo) return true;
-      const dataCad = i.dataCadastroIndicado ? new Date(i.dataCadastroIndicado).getTime() : 0;
-      return dataCad && (agora - dataCad) >= SETE_DIAS;
-    }).length;
-
-    const nivel = getNivelIndicacao(total);
-    const diasGanhos = ativos * nivel.diasPorInd;
+    const ativos = indicacoes.filter(i => i.ativo).length;
+    const diasGanhos = ativos * BONUS_INDICACAO_DIAS;
 
     document.getElementById('ind-total').textContent = total;
     document.getElementById('ind-ativos').textContent = ativos;
-    document.getElementById('ind-dias').textContent = diasGanhos >= 999 ? '∞' : diasGanhos;
+    document.getElementById('ind-dias').textContent = diasGanhos;
 
     // Lista de indicados
     if (indicacoes.length > 0) {
       const wrap = document.getElementById('ind-lista-wrap');
       const lista = document.getElementById('ind-lista');
+      const escI = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       if (wrap) wrap.style.display = '';
       if (lista) lista.innerHTML = indicacoes.map(i => {
-        const dataCad = i.dataCadastroIndicado ? new Date(i.dataCadastroIndicado).getTime() : 0;
-        const ativo = i.ativo || (dataCad && (agora - dataCad) >= SETE_DIAS);
-        const data = i.data || (i.dataCadastroIndicado ? new Date(i.dataCadastroIndicado).toLocaleDateString('pt-BR') : '');
+        const rot = i.ativo ? '✅ Assinou' : (i.revogada ? '↩️ Reembolsou' : '⏳ Ainda não assinou');
         return `
         <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
           <div>
-            <div style="font-size:13px;font-weight:600;color:var(--fg1)">${i.nome || i.email || 'Usuário'}</div>
-            <div style="font-size:11px;color:var(--fg3)">${data}</div>
+            <div style="font-size:13px;font-weight:600;color:var(--fg1)">${escI(i.nome || i.email || 'Usuário')}</div>
+            <div style="font-size:11px;color:var(--fg3)">${escI(i.data)}</div>
           </div>
-          <div style="font-size:12px;padding:3px 10px;border-radius:20px;background:${ativo ? 'rgba(34,197,94,0.1)' : 'rgba(156,163,175,0.1)'};color:${ativo ? '#22c55e' : 'var(--fg3)'}">
-            ${ativo ? '✅ Ativo' : '⏳ Aguardando uso'}
+          <div style="font-size:12px;padding:3px 10px;border-radius:20px;background:${i.ativo ? 'rgba(34,197,94,0.1)' : 'rgba(156,163,175,0.1)'};color:${i.ativo ? '#22c55e' : 'var(--fg3)'}">
+            ${rot}
           </div>
         </div>`;
       }).join('');
     }
-
-    // Mostrar nível/badge atual
     const badgeExist = document.getElementById('ind-badge-nivel');
     if (badgeExist) badgeExist.remove();
-    if (nivel.badge) {
-      const badge = document.createElement('div');
-      badge.id = 'ind-badge-nivel';
-      badge.style.cssText = 'background:linear-gradient(135deg,rgba(245,158,11,0.12),rgba(245,158,11,0.05));border:1px solid rgba(245,158,11,0.25);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--fg1);margin-bottom:14px;display:flex;align-items:center;gap:8px';
-      const emoji = nivel.badge.split(' ').pop();
-      badge.innerHTML = `<span style="font-size:18px">${emoji}</span> <strong>Nível: ${nivel.badge}</strong> — você ganha ${nivel.diasPorInd} dias por indicação ativa`;
-      const wrap = document.getElementById('ind-lista-wrap');
-      if (wrap) wrap.parentNode.insertBefore(badge, wrap);
-    }
 
   } catch(e) {
     console.warn('Indicação Firestore:', e.message);

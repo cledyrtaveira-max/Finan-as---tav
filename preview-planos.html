@@ -194,7 +194,7 @@ input:checked+.toggle-slider:before{transform:translateX(22px)}
     <div class="plan-tag" style="color:#8b5cf6">FINANVÔ</div>
     <div class="plan-name" style="color:#e8ecf4">Família</div>
     <div class="plan-price-wrap">
-      <div class="plan-price" id="price-familia" style="color:#8b5cf6">R$<span>20,82</span><sub>/mês</sub></div>
+      <div class="plan-price" id="price-familia" style="color:#8b5cf6">R$<span>20,83</span><sub>/mês</sub></div>
       <div class="plan-price-note" id="note-familia">R$ 249,90/ano · <s style="opacity:.5">R$ 29,90/mês</s></div>
       <div class="plan-price-annual" id="economy-familia">💰 R$ 3,47 por pessoa/mês (6 pessoas)</div>
     </div>
@@ -255,7 +255,7 @@ input:checked+.toggle-slider:before{transform:translateX(22px)}
     <div class="plan-tag" style="color:#f59e0b">FINANVÔ</div>
     <div class="plan-name" style="color:#e8ecf4">Premium</div>
     <div class="plan-price-wrap">
-      <div class="plan-price" id="price-premium" style="color:#f59e0b">R$<span>33,32</span><sub>/mês</sub></div>
+      <div class="plan-price" id="price-premium" style="color:#f59e0b">R$<span>33,33</span><sub>/mês</sub></div>
       <div class="plan-price-note" id="note-premium">R$ 399,90/ano · <s style="opacity:.5">R$ 44,90/mês</s></div>
       <div class="plan-price-annual" id="economy-premium">💰 R$ 2,78 por pessoa/mês (12 pessoas)</div>
     </div>
@@ -306,14 +306,14 @@ function togglePeriodo(anual) {
   document.getElementById('economy-basico').style.display = anual ? 'block' : 'none';
 
   // Família
-  document.getElementById('price-familia').querySelector('span').textContent = anual ? '20,82' : '29,90';
+  document.getElementById('price-familia').querySelector('span').textContent = anual ? '20,83' : '29,90';
   document.getElementById('note-familia').innerHTML = anual
     ? 'R$ 249,90/ano · <s style="opacity:.5">R$ 29,90/mês</s>'
     : 'Cobrado mensalmente';
   document.getElementById('economy-familia').style.display = anual ? 'block' : 'none';
 
   // Premium
-  document.getElementById('price-premium').querySelector('span').textContent = anual ? '33,32' : '44,90';
+  document.getElementById('price-premium').querySelector('span').textContent = anual ? '33,33' : '44,90';
   document.getElementById('note-premium').innerHTML = anual
     ? 'R$ 399,90/ano · <s style="opacity:.5">R$ 44,90/mês</s>'
     : 'Cobrado mensalmente';

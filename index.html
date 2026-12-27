@@ -946,7 +946,8 @@ function fnvFiltroRec(cat, btn) {
     document.getElementById('lbl-mensal').classList.toggle('ativo', !anual);
     document.getElementById('lbl-anual').classList.toggle('ativo', anual);
     Object.entries(planos).forEach(([k, v]) => {
-      const mensal = anual ? (v.anual / 12) : v.mensal;
+      // arredonda o centavo como a Hotmart mostra as 12 parcelas (399,90 -> 12x de 33,33, lido na Hotmart em 24/12; 249,90 -> 20,83)
+      const mensal = anual ? Math.round(Math.round(v.anual * 100) / 12) / 100 : v.mensal;
       const riscado = anual ? `R$${v.mensal.toFixed(2).replace('.',',')}` : '';
       const anualFmt = v.anual.toFixed(2).replace('.',',');
       const anualText = anual ? `R$${anualFmt}/ano` : `ou R$${anualFmt}/ano`;
