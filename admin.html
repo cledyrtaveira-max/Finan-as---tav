@@ -180,6 +180,17 @@ main{max-width:1100px;margin:0 auto;padding:28px 20px;}
 /* ── TABELAS ── */
 .table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow-x:auto;-webkit-overflow-scrolling:touch;}
 @media (max-width:720px){.tabs{padding:0 8px}.tab{padding:10px 10px;font-size:12px}}
+/* Admin no celular: nada passa da largura da tela */
+[style*="grid-template-columns"] > *{min-width:0;}
+[style*="grid-template-columns"] .search-input{min-width:0;}
+@media (max-width:720px){
+  header{flex-wrap:wrap;gap:8px;padding:10px 12px;}
+  .header-left{flex-wrap:wrap;gap:8px;}
+  .header-logo{font-size:18px;}
+  .header-user{flex-wrap:wrap;gap:6px;width:100%;justify-content:flex-end;}
+  #user-name{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  main{padding:20px 12px;}
+}
 table{width:100%;border-collapse:collapse;font-size:13px;}
 thead th{padding:11px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--fg3);text-transform:uppercase;letter-spacing:.7px;border-bottom:1px solid var(--border);background:var(--bg3);}
 tbody tr{border-bottom:1px solid var(--border);transition:background .15s;}
@@ -3218,7 +3229,8 @@ function toast(msg, err=false) {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw-admin.js', { scope: '/admin.html' }).catch(e => console.warn('sw-admin:', e));
     }
-    if (pedido) { const b = document.getElementById('fnv-admin-instalar'); if (b) b.style.display = ''; }
+    const jaInstalado = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+    if (pedido || !jaInstalado) { const b = document.getElementById('fnv-admin-instalar'); if (b) b.style.display = ''; }
   };
   let pedido = null;
   window.addEventListener('beforeinstallprompt', e => {
@@ -3231,7 +3243,7 @@ function toast(msg, err=false) {
   });
   window.fnvInstalarAdmin = async function() {
     if (!liberado) return;
-    if (!pedido) { alert('No Chrome do Android: toque nos três pontinhos e depois em "Instalar app" ou "Adicionar à tela inicial".'); return; }
+    if (!pedido) { alert('No Chrome do Android: toque nos três pontinhos (⋮) e depois em "Instalar app" ou "Adicionar à tela inicial".\n\nSe só aparecer "Abrir no app Finanvô", o Chrome ainda não atualizou o app Finanvô do seu celular. Abra o app Finanvô uma vez e tente de novo mais tarde (pode levar até um dia).\n\nNo iPhone: no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".'); return; }
     pedido.prompt();
     try { await pedido.userChoice; } catch(e) {}
     pedido = null;
