@@ -4,7 +4,7 @@
   "short_name": "Finanvô",
   "description": "Controle financeiro inteligente para sua família. Lançamentos, metas, planejamento e visão familiar em um só lugar.",
   "start_url": "/finapp.html",
-  "scope": "/",
+  "scope": "/finapp.html",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#0f1117",
