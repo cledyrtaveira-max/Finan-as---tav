@@ -234,6 +234,26 @@ select.search-input{cursor:pointer;}
 #toast.show{transform:translateX(-50%) translateY(0);}
 
 #app{display:none;}
+
+/* v6.06 iPhone: o Safari dá zoom em todo campo com letra menor que 16px, e a tela fica ampliada
+   e cortada dos lados. No celular os campos do admin ficam com 16px (mesma regra do app). */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+@media (pointer:coarse){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),
+  select,textarea{font-size:16px!important;}
+}
+/* v6.06 Visão Geral no celular: as 14 barras de acessos cabem no cartão (antes as duas últimas
+   passavam da tela e a página andava para o lado). Mostra a data de uma barra sim, outra não. */
+.chart-bar-wrap{min-width:0;}
+@media (max-width:520px){
+  .chart-bars{gap:2px;}
+  .chart-bar-label{font-size:8px;}
+  .chart-bar-val{font-size:9px;}
+  .chart-bar-wrap:nth-child(odd):not(:last-child) .chart-bar-label{visibility:hidden;}
+}
+/* v6.06 Financeiro, simulador: em telas de 380 a 480px (a maioria dos Android) a régua do número de
+   assinantes passava da tela e a página andava para o lado. */
+#sim-slider{min-width:0;width:100%;}
 </style>
 </head>
 <body>
