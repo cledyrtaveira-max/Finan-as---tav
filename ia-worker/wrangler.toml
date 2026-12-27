@@ -1,7 +1,19 @@
+# finanvo-ia — Worker do Cloudflare (Filanzin, análise IA, assistente do admin, push, conector)
+#
+# Este arquivo e o worker.js ao lado são uma cópia do que roda no Cloudflare
+# (versão no ar em 27/12/2026: e22484c4-157f-4867-a3ed-9bc16ddee240).
+# Nada aqui é publicado sozinho: o GitHub Actions não faz deploy desta pasta.
+#
+# Segredos (ficam só no Cloudflare, nunca neste repositório):
+#   ANTHROPIC_API_KEY, ADMIN_PUSH_KEY, ADMIN_PIN, FCM_SA, CONECTOR_CHAVE
+
 name = "finanvo-ia"
 main = "worker.js"
-compatibility_date = "2024-01-01"
+compatibility_date = "2026-11-04"
 
-# Workers AI binding (gratuito até 10.000 req/dia)
+# Workers AI binding (existe no Worker no ar)
 [ai]
 binding = "AI"
+
+[vars]
+FIREBASE_PROJECT_ID = "finanvo-4e9e0"
